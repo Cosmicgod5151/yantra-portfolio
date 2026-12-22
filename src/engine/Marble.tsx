@@ -4,6 +4,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
+import type { V3 } from "./contract";
 import type { Night } from "./night";
 import { rgb } from "./palette";
 import { CASTS, SHADOW_GLSL, shared } from "./toon";
@@ -15,7 +16,7 @@ CASTS_AND_SEEN.enable(CASTS);
 
 export const marbleMaterial = new THREE.ShaderMaterial({
   glslVersion: THREE.GLSL3,
-  uniforms: { ...shared, uRed: { value: new THREE.Vector3(...rgb("#E5372A")) }, uDeep: { value: new THREE.Vector3(...rgb("#9A1A1B")) } },
+  uniforms: { ...shared, uRed: { value: new THREE.Vector3(...rgb("#E5372A")) }, uDeep: { value: new THREE.Vector3(...rgb("#9A1A1B")) }, uFlat: { value: 0 } },
   vertexShader: /* glsl */ `
 uniform mat4 uShadowMatrix;
 uniform float uShadowBias;
@@ -31,6 +32,7 @@ void main() {
 }`,
   fragmentShader: /* glsl */ `
 uniform vec3 uRed, uDeep, uLight;
+uniform float uFlat;
 ${SHADOW_GLSL}
 in vec3 vN, vView, vLocal;
 in vec4 vS;
@@ -51,9 +53,27 @@ void main() {
   // Two hard highlights: the light, and its window.
   c = mix(c, vec3(1., .93, .89), edge(.21 - length((d - vec2(.36, .42)) * vec2(1., 1.18))));
   c = mix(c, vec3(1., .75, .68), edge(.075 - length(d - vec2(.63, .1))));
-  color = vec4(c, 1.);
+  color = vec4(mix(c, uRed, uFlat), 1.);
 }`,
 });
+
+/** What a station may change about the marble. at is in the world. */
+export interface Guided {
+  at: V3;
+  /** Its size, and how far it has turned from a shiny ball into a flat disc: 0 to 1. */
+  radius: number;
+  flat: number;
+  /** Which way up it is, as a quaternion. */
+  turn: [number, number, number, number];
+  /** Does it throw a shadow? */
+  casts: boolean;
+}
+/**
+ * A station can take the marble by the hand while it is there: steer it at a fork, or let it grow into the
+ * sun. Set guide[slug] when the scene mounts and delete it when it unmounts. It runs every frame, forwards
+ * and backwards, so it must depend only on u and on what the visitor has pressed.
+ */
+export const guide: Record<string, ((marble: Guided, u: number) => void) | undefined> = {};
 
 /** Length of the falling star's tail, in units. */
 const TAIL = { wide: 9, tall: 6 };
@@ -71,10 +91,14 @@ export function Marble({ night }: { night: Night }) {
     const m = ball.current, t = tail.current, place = world.place;
     if (!m || !t || !place) return;
     const { segment, u } = place, at = night.marble(segment, u), { star } = segment, falling = star !== null && u < star[1];
-    m.position.set(...at);
-    m.quaternion.set(...night.turn(segment, u, RADIUS));
     // High above the ground it is still a star, and throws no shadow.
-    m.layers.mask = falling ? 1 : CASTS_AND_SEEN.mask;
+    const now: Guided = { at, radius: RADIUS, flat: 0, turn: night.turn(segment, u, RADIUS), casts: !falling };
+    guide[segment.station.slug]?.(now, u);
+    m.position.set(...now.at);
+    m.scale.setScalar(now.radius / RADIUS);
+    m.quaternion.set(...now.turn);
+    m.layers.mask = now.casts ? CASTS_AND_SEEN.mask : 1;
+    marbleMaterial.uniforms.uFlat.value = now.flat;
     t.visible = falling;
     if (!falling) return;
     // The tail is one flat sliver along the way it came. It is gone when the marble lands.

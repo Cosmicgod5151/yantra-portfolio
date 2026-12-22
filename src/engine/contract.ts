@@ -54,6 +54,8 @@ export interface FormationKey {
   /** The grains leave their last place at from and have arrived at to (0 to 1 along the station). */
   from: number;
   to: number;
+  /** Where they pour through on the way, in station units: one point, or one for each of the five colour families. */
+  spouts?: V3[];
 }
 
 export interface Station {

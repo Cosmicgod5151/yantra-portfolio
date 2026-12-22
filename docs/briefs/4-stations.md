@@ -17,6 +17,9 @@ Only `src/stations/<slug>/` and `content/stations/<slug>/`. Nobody edits the eng
 See "Joins" in `docs/briefs/joins.md`. In short: the marble arrives at your `path[0]` rolling to the right on a sandstone channel, and leaves the same way. Keep your buildings away from both ends so your neighbours never stand in your picture.
 To work on your station alone, `shoot` and the browser can jump to it: `--at <slug>:0.5`. In your copy the neighbours are whatever is on `main` at the start.
 
+## A head start
+`src/instruments` holds five plain, ready-made instruments (well, towers, arc, dial, bowl) for quick future projects, with a good way in and way out. Pictures: `.claude/worktrees/instruments/shots/instruments.jpg` in the main folder. Use its `Setting`, `WAY_IN` and `OUT` or copy from it freely, but your own instrument must go far beyond it.
+
 ## Phones
 `tall` in `station.ts` can change path, camera and notes for tall screens. Words sit at the bottom, the instrument in the upper half. Compose for it; don't crop.
 

@@ -4,6 +4,10 @@ import Lenis from "lenis";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { clamp, find, lerp } from "@/engine/math";
 import { world } from "@/engine/world";
+import * as sound from "@/audio";
+import { pause, runStep, running } from "./run";
+
+const TAKES_OVER = ["wheel", "touchmove", "keydown"] as const;
 
 export interface Stop { slug: string; title: string; start: number; end: number; posterAt?: number }
 
@@ -78,16 +82,33 @@ export function Driver({ stops }: { stops: Stop[] }) {
       world.seek(p);
       requestAnimationFrame(() => requestAnimationFrame(() => { held = world.still ? p : null; }));
     };
-    world.scrollTo = (p, seconds) => {
+    world.jump = seek;
+    world.glide = (p, seconds) => {
       held = null;
+      pause();
       if (lenis) lenis.scrollTo(scrollFor(p), { duration: seconds, force: true, easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) });
       else scrollTo({ top: scrollFor(p), behavior: "instant" });
     };
 
-    let frame = 0, last = performance.now();
+    // A visitor who scrolls, swipes or uses the arrow keys takes the marble back.
+    const taken = (e: Event) => { if (running.value && !(e instanceof KeyboardEvent && !/^(Arrow|Page|Home|End| )/.test(e.key))) { pause(); held = null; } };
+    for (const e of TAKES_OVER) addEventListener(e, taken, { passive: true });
+
+    let frame = 0, last = performance.now(), wasRunning = false;
     const loop = (t: number) => {
+      const dt = Math.min(0.1, (t - last) / 1000), auto = runStep(dt);
+      if (auto !== null) {
+        // The page follows the marble, instead of the other way round.
+        held = auto;
+        world.target = auto;
+        const y = scrollFor(auto);
+        if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+        else scrollTo({ top: y, behavior: "instant" });
+      } else if (wasRunning) requestAnimationFrame(() => { held = null; });
+      wasRunning = auto !== null;
       lenis?.raf(t);
-      world.step(Math.min(0.1, (t - last) / 1000));
+      world.step(dt);
+      sound.tick(dt);
       last = t;
       frame = requestAnimationFrame(loop);
     };
@@ -104,6 +125,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
       (window as unknown as { __world: unknown }).__world = {
         seek, get progress() { return world.progress; }, get ready() { return world.ready; }, get place() { return world.place && { slug: world.place.segment.station.slug, u: world.place.u, time: world.place.time }; },
         stops, scrollFor, world, settled: () => world.ready && world.loading === 0, stats: () => world.stats?.() ?? { calls: 0, triangles: 0 }, quality: () => world.qualityName?.() ?? "none",
+        record: async (o: object) => (await import("@/audio/record")).record(o),
       };
     }
 
@@ -123,7 +145,9 @@ export function Driver({ stops }: { stops: Stop[] }) {
       gone = true;
       off(); cancelAnimationFrame(frame); sizes.disconnect(); lenis?.destroy();
       removeEventListener("resize", fit); removeEventListener("scroll", read);
-      world.scrollTo = null;
+      world.glide = world.jump = null;
+      for (const e of TAKES_OVER) removeEventListener(e, taken);
+      pause();
     };
   }, [stops]);
 

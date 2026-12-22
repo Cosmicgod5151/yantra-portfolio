@@ -6,6 +6,7 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import type { V3 } from "./contract";
 import { clamp, lerp, randomFrom, smooth } from "./math";
+import { markBuffer, markUniforms } from "./marks";
 import type { Night } from "./night";
 import { GRAINS, blend, mood } from "./palette";
 import { loadPapers, papers, type Papers } from "./papers";
@@ -15,6 +16,7 @@ import { world } from "./world";
 
 const STEPS = 256;
 export const skyMatrix = new THREE.Matrix4();
+export const grainsAt: { now: (p: number) => { mix: number; height: number; pan: number } } = { now: (p) => ({ mix: p, height: 0.5, pan: 0 }) };
 
 interface Stop { start: number; end: number; file: string | null; at: V3 }
 
@@ -55,6 +57,7 @@ function load(file: string | null, count: number) {
 }
 
 export const grainUniforms = {
+  ...markUniforms,
   uFrom: { value: new THREE.Matrix4() },
   uTo: { value: new THREE.Matrix4() },
   uStars: { value: skyMatrix },
@@ -69,6 +72,8 @@ export const grainUniforms = {
   /** Size of a grain at rest in a shape, in units, and of a star, in pixels. */
   uGrain: { value: 0.16 },
   uStar: { value: 1.7 },
+  /** The star someone is pointing at: drawn larger. */
+  uPicked: { value: -1 },
   /** Where the visitor points, on screen (-1 to 1), and how strongly grains move aside. */
   uPointer: { value: new THREE.Vector3(9, 9, 0) },
   uAspect: { value: 1 },
@@ -79,9 +84,12 @@ in vec2 star;
 in vec4 a;
 in vec4 b;
 in float delay;
+in float mark;
 in vec4 look;
 uniform mat4 uFrom, uTo, uStars;
-uniform float uMix, uDrift, uStarAlpha, uScale, uPixel, uGrain, uStar, uAspect;
+uniform float uMix, uDrift, uStarAlpha, uScale, uPixel, uGrain, uStar, uAspect, uPicked;
+uniform float uMark, uDim, uMarkSize;
+uniform vec3 uMarkColors[3];
 uniform vec3 uSpout, uPointer;
 uniform vec3 uColors[5];
 out vec4 vColor;
@@ -107,6 +115,11 @@ void main() {
   float size = .62 + look.y * .76;
   gl_PointSize = max(uPixel * .9, mix(uGrain * uScale / clip.w, uStar * uPixel, resting) * size);
   vColor = vec4(uColors[int(look.x * 255. + .5)], mix(1., uStarAlpha * (.55 + .45 * look.z), resting));
+  if (mark > .5) {
+    vColor = mix(vColor, vec4(uMarkColors[int(mark - .5)], 1.), uMark);
+    gl_PointSize = mix(gl_PointSize, max(3. * uPixel, uMarkSize * uScale / clip.w), uMark);
+  } else vColor.a *= 1. - uDim * uMark;
+  if (abs(float(gl_VertexID) - uPicked) < .5) { gl_PointSize = 13. * uPixel; vColor = vec4(1., .97, .9, 1.); }
   float turn = look.w * 6.283;
   vTurn = vec2(cos(turn), sin(turn));
 }`;
@@ -135,6 +148,7 @@ function Points({ all, night }: { all: Papers; night: Night }) {
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     g.setAttribute("star", new THREE.BufferAttribute(all.star, 2));
     g.setAttribute("look", new THREE.BufferAttribute(look, 4, true));
+    g.setAttribute("mark", markBuffer);
     const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: grainUniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false });
     const p = new THREE.Points(g, m);
     p.frustumCulled = false;
@@ -144,6 +158,15 @@ function Points({ all, night }: { all: Papers; night: Night }) {
   useEffect(() => () => { points.geometry.dispose(); (points.material as THREE.Material).dispose(); }, [points]);
   useEffect(() => { points.geometry.setDrawRange(0, Math.min(count, all.count)); world.touch(); }, [points, count, all]);
 
+  // Tells the sound how the grains move, for any point of the night.
+  useEffect(() => {
+    const at = (p: number) => { let k = 0; while (k < list.length - 1 && p >= list[k + 1].start) k++; return k; };
+    grainsAt.now = (p) => {
+      const k = at(p), s = list[k], mix = k === 0 ? 1 : clamp((p - s.start) / (s.end - s.start || 1e-6));
+      const from = list[Math.max(0, k - 1)].file ? 0.35 : 0.95, to = s.file ? 0.35 : 0.95;
+      return { mix: k + mix, height: lerp(from, to, mix), pan: 0 };
+    };
+  }, [list]);
   const state = useMemo(() => ({ pair: "" }), []);
   useFrame(() => {
     const p = world.progress;
@@ -197,6 +220,19 @@ export function starAt(x: number, y: number, aspect: number, reach = 0.03) {
   return best;
 }
 starAt.camera = null as THREE.PerspectiveCamera | null;
+export function pointStar(i: number) { if (grainUniforms.uPicked.value !== i) { grainUniforms.uPicked.value = i; world.touch(); } }
+/** Set by the stage: is there a building in front of this point of the sky? */
+export let blocked = (_x: number, _y: number) => false;
+export const setBlocked = (fn: typeof blocked) => { blocked = fn; };
+/** Any star that is easy to see right now. */
+export function anyStar() {
+  const all = papers.value;
+  for (let k = 0; all && k < 400; k++) {
+    const i = Math.floor(Math.random() * Math.min(all.count, quality.value.grains)), p = starPlace(i);
+    if (p && Math.abs(p[0]) < 0.8 && p[1] > 0.1 && p[1] < 0.85 && !blocked(p[0], p[1])) return i;
+  }
+  return -1;
+}
 /** Where a star is on screen, -1 to 1. */
 export function starPlace(i: number): [number, number] | null {
   const all = papers.value, view = starAt.camera;

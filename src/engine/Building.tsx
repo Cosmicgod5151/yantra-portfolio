@@ -23,5 +23,5 @@ export function Building({ make, deps = [], ...props }: Props) {
 
 /** Endless flat ground up to the horizon, so shadows have somewhere to fall. */
 export function Ground({ y = 0, size = 400 }: { y?: number; size?: number }) {
-  return <Building make={(m) => m.box({ at: [0, y - 0.5, 0], size: [size, 0.5, size], paint: "floor" })} deps={[y, size]} />;
+  return <Building make={(m) => m.box({ at: [0, y - 0.5, 0], size: [size, 0.5, size], paint: "floor" })} deps={[y, size]} userData={{ floor: true }} />;
 }

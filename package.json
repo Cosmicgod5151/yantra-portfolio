@@ -20,7 +20,9 @@
     "check:claims": "node scripts/check-claims.mjs",
     "check:site": "node scripts/check-site.mjs",
     "shoot": "node scripts/shoot.mjs",
-    "posters": "node scripts/posters.mjs"
+    "posters": "node scripts/posters.mjs",
+    "listen": "node scripts/listen.mjs",
+    "sound": "node scripts/sound.mjs"
   },
   "dependencies": {
     "@mdx-js/loader": "3.1.1",

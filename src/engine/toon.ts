@@ -79,7 +79,12 @@ void main() {
   m = modelMatrix * instanceMatrix;
   #endif
   vec4 w = m * vec4(position, 1.);
-  vN = normalize(mat3(m) * normal);
+  mat3 turn = mat3(m);
+  #ifdef PIECES
+  // Pieces can be stretched, so their normals need straightening.
+  turn = mat3(m[0].xyz / max(dot(m[0].xyz, m[0].xyz), 1e-8), m[1].xyz / max(dot(m[1].xyz, m[1].xyz), 1e-8), m[2].xyz / max(dot(m[2].xyz, m[2].xyz), 1e-8));
+  #endif
+  vN = normalize(turn * normal + vec3(0., 1e-9, 0.));
   vS = uShadowMatrix * vec4(w.xyz + vN * uShadowBias, 1.);
   vPaint = int(paint + .5);
   gl_Position = projectionMatrix * viewMatrix * w;

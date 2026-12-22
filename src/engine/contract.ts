@@ -12,7 +12,8 @@ export type V3 = [number, number, number];
 /** "tall" is a screen higher than it is wide, such as a phone. */
 export type Layout = "wide" | "tall";
 export type Room = "open" | "well" | "tower" | "hall";
-export type Voice = "stone" | "brass" | "wood" | "glass" | "water" | "gate" | "tick";
+/** What the marble touches. stone, brass, wood, glass and bowl have a pitch; the others are plain sounds. */
+export type Voice = "stone" | "brass" | "wood" | "glass" | "bowl" | "water" | "gate" | "tick";
 
 export interface NoteEvent {
   /** Where along the station (0 to 1) the marble touches something. */
@@ -66,12 +67,16 @@ export interface Station {
   path: V3[];
   /** When it passes each point of the path, 0 to 1. Left out: even speed. */
   pace?: number[];
+  /** How long the station takes when the night runs by itself. Track.done() gives it. */
+  seconds?: number;
   /** The main grain formation, or "sky". */
   formation: string;
   /** When there are several, or they need their own timing. */
   formations?: FormationKey[];
   camera: CameraKey[];
   notes: NoteEvent[];
+  /** Stretches (0 to 1) where the marble rolls on something, for the sound of rolling. */
+  rolls?: [number, number][];
   room: Room;
   /** Feeds the astrolabe. */
   skills: string[];
@@ -82,7 +87,7 @@ export interface Station {
   /** Where along the station that picture is taken, 0 to 1. Half way if left out. */
   posterAt?: number;
   /** What changes on a tall screen. */
-  tall?: Partial<Pick<Station, "path" | "pace" | "camera" | "notes" | "formations">>;
+  tall?: Partial<Pick<Station, "path" | "pace" | "camera" | "notes" | "rolls" | "formations">>;
 }
 
 export interface StationProps {

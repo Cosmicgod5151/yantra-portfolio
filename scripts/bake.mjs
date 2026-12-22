@@ -5,7 +5,7 @@
 // or an object of several named ones, for example { main, plot }.
 // Files: <slug>.<name>.<layout>.bin, Int16 x 4 per grain, 256 steps per unit.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readPapers } from "./lib/papers.mjs";
@@ -14,6 +14,9 @@ const root = fileURLToPath(new URL("..", import.meta.url)).replace(/[\\/]$/, "")
 const dir = join(root, "src", "stations"), out = join(root, "public", "formations");
 const STEPS = 256, force = process.argv.includes("--force");
 mkdirSync(out, { recursive: true });
+
+// The sound thread needs its code as a plain file.
+if (existsSync(join(root, "src/audio/worklet.js"))) { mkdirSync(join(root, "public/sound"), { recursive: true }); copyFileSync(join(root, "src/audio/worklet.js"), join(root, "public/sound/worklet.js")); }
 
 /** Same numbers every time: a formation never changes unless its code does. */
 function randomFrom(seed) {

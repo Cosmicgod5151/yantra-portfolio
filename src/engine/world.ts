@@ -24,8 +24,9 @@ class World {
   place: Place | null = null;
   /** True once the first picture is on screen. */
   ready = false;
-  /** Asks the scroll position to go somewhere. Set by the scroll driver. */
-  scrollTo: ((progress: number, seconds: number) => void) | null = null;
+  /** Glides the page to a point in the night, or goes there at once. Set by the scroll driver. */
+  glide: ((progress: number, seconds: number) => void) | null = null;
+  jump: ((progress: number) => void) | null = null;
   private stations: Station[] = [];
   private listeners = new Set<Listener>();
   /** Things still loading. Screenshots wait for zero. */

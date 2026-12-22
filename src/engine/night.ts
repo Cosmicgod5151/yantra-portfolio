@@ -16,6 +16,7 @@ export interface Segment {
   path: V3[];
   pace: number[];
   notes: NoteEvent[];
+  rolls: [number, number][];
   camera: CameraKey[];
 }
 
@@ -33,7 +34,9 @@ function evenPace(path: V3[]) {
 
 export class Night {
   readonly segments: Segment[] = [];
-  constructor(stations: Station[], readonly layout: Layout) {
+  readonly layout: Layout;
+  constructor(stations: Station[], layout: Layout) {
+    this.layout = layout;
     const length = (s: Station) => s.time[1] - s.time[0];
     const all = stations.reduce((sum, s) => sum + length(s), 0) || 1;
     let start = 0, inlet: V3 = [0, 0, 0];
@@ -44,7 +47,7 @@ export class Night {
       this.segments.push({
         station, index, start, end, at, path,
         time: [station.time[0], stations[index + 1]?.time[0] ?? station.time[1]],
-        pace: own.pace ?? evenPace(path), notes: own.notes, camera: own.camera,
+        pace: own.pace ?? evenPace(path), notes: own.notes, rolls: own.rolls ?? [], camera: own.camera,
       });
       inlet = add3(add3(at, path[path.length - 1]), JOIN);
       start = end;
@@ -88,4 +91,27 @@ export function spans(stations: Pick<Station, "slug" | "title" | "time" | "poste
     start = end;
     return one;
   });
+}
+
+/**
+ * Which way up the marble is at every point of a path, as quaternions (x, y, z, w).
+ * Worked out once from the path itself, so it rolls without slipping forwards and backwards.
+ */
+export function rolled(path: V3[], radius: number, first: [number, number, number, number] = [0, 0, 0, 1]) {
+  const out = new Float32Array(path.length * 4);
+  let q = first;
+  out.set(q);
+  for (let i = 1; i < path.length; i++) {
+    const d = sub3(path[i], path[i - 1]), flat = Math.hypot(d[0], d[2]), far = Math.hypot(...d);
+    if (far > 1e-9) {
+      // Turns around the line on the ground square to where it is going. Straight falls don't spin it.
+      const ax = flat > 1e-9 ? d[2] / flat : 0, az = flat > 1e-9 ? -d[0] / flat : 0, half = (far * (flat / far)) / radius / 2, s = Math.sin(half), w = Math.cos(half);
+      const [x, y, z, k] = q, bx = ax * s, bz = az * s;
+      q = [w * x + bx * k - bz * y, w * y + bz * x - bx * z, w * z + bz * k + bx * y, w * k - bx * x - bz * z];
+      const n = Math.hypot(...q);
+      q = [q[0] / n, q[1] / n, q[2] / n, q[3] / n];
+    }
+    out.set(q, i * 4);
+  }
+  return out;
 }

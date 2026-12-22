@@ -14,6 +14,7 @@ export class Track {
   readonly points: V3[] = [];
   readonly times: number[] = [];
   readonly contacts: Contact[] = [];
+  readonly rolls: [number, number][] = [];
   seconds = 0;
 
   constructor(start: V3) { this.points.push(start); this.times.push(0); }
@@ -44,6 +45,7 @@ export class Track {
 
   /** Rolls through points along a smooth curve. Speed follows the slope: downhill faster, uphill slower. */
   roll(through: V3[], { seconds, enter = 1, leave }: { seconds: number; enter?: number; leave?: number }) {
+    const began = this.seconds;
     const line = curve([this.here, ...through]), top = Math.max(...line.map((p) => p[1]));
     const length = [0], cost = [0];
     for (let i = 1; i < line.length; i++) length.push(length[i - 1] + len3(sub3(line[i], line[i - 1])));
@@ -59,13 +61,15 @@ export class Track {
       while (k < cost.length - 2 && cost[k + 1] < c) k++;
       this.put(lerp3(line[k], line[k + 1], Math.min(1, (c - cost[k]) / (cost[k + 1] - cost[k] || 1e-9))), seconds / n);
     }
+    this.rolls.push([began, this.seconds]);
     return this;
   }
 
-  /** The finished track, for a station's path, pace and notes. */
+  /** The finished track, for a station's path, pace, notes and rolls. */
   done() {
     const all = this.seconds || 1;
-    return { path: this.points, pace: this.times.map((t) => t / all), seconds: this.seconds, notes: this.contacts.map(({ seconds, ...n }): NoteEvent => ({ ...n, at: seconds / all })) };
+    return { path: this.points, pace: this.times.map((t) => t / all), seconds: this.seconds, notes: this.contacts.map(({ seconds, ...n }): NoteEvent => ({ ...n, at: seconds / all })),
+      rolls: this.rolls.map(([a, b]): [number, number] => [a / all, b / all]) };
   }
 }
 

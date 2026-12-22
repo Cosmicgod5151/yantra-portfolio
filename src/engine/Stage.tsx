@@ -6,7 +6,9 @@ import * as THREE from "three";
 import { stations } from "@/stations/generated/data";
 import { scenes } from "@/stations/generated/scenes";
 import type { Layout, StationProps } from "./contract";
-import { Grains, grainUniforms, skyMatrix, starAt } from "./Grains";
+import { eyes } from "@/audio";
+import { Grains, grainUniforms, grainsAt, setBlocked, skyMatrix, starAt } from "./Grains";
+import { placeHotspots } from "./hotspots";
 import { FOV, aim, skyPlane, viewAt, type View } from "./lens";
 import { Marble } from "./Marble";
 import { Night } from "./night";
@@ -34,8 +36,28 @@ function Loop({ night }: { night: Night }) {
     gl.info.autoReset = false;
     world.stats = () => ({ calls: now.calls, triangles: now.triangles });
     world.qualityName = () => quality.value.name;
-  }, [camera, gl]);
+    const ray = new THREE.Raycaster(), spot = new THREE.Vector2();
+    setBlocked((x, y) => {
+      ray.setFromCamera(spot.set(x, y), camera);
+      const hits = ray.intersectObjects(scene.children.filter((c) => c.name === "station"), true);
+      // The endless floor is drawn only up to the horizon, so it can't hide a star above it.
+      return hits.some((h) => !(h.object.userData.floor && 0.5 - y / 2 < (now.view?.horizon ?? 1)));
+    });
+  }, [camera, gl, scene]);
   const state = useMemo(() => ({ progress: -1, changes: -1, awake: 0, centre: new THREE.Vector3() }), []);
+
+  // Where things are on screen, for the sound: left, middle or right.
+  useEffect(() => {
+    const probe = new THREE.PerspectiveCamera(), v = new THREE.Vector3();
+    eyes.now = {
+      pan: (p) => {
+        const place = night.locate(p), at = night.marble(place.segment, place.u), aspect = innerWidth / innerHeight;
+        aim(probe, viewAt(night, place, aspect, at), aspect);
+        return Math.max(-1, Math.min(1, v.set(...at).project(probe).x)) || 0;
+      },
+      grains: (p) => grainsAt.now(p),
+    };
+  }, [night]);
 
   // First: read the world (the scroll driver has already moved it on) and point the camera.
   useFrame(() => {
@@ -64,6 +86,7 @@ function Loop({ night }: { night: Night }) {
     const v = now.view!;
     shadow.render(gl, scene, state.centre.set(...v.look), v.radius * 1.35);
     gl.render(scene, camera);
+    placeHotspots(night, world.place!, camera, size.width, size.height);
     now.calls = gl.info.render.calls;
     now.triangles = gl.info.render.triangles;
     watchFrames(dt);

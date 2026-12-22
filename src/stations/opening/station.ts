@@ -28,17 +28,17 @@ const opening: Station = {
   oneLine: "AI/ML engineer and web designer. Final-year B.Tech at Bennett University, open to roles and website projects.",
   ...wide, star: [0, wide.notes[0].at], formation: "sky", formations: [{ name: "sky", from: 0, to: 0 }],
   camera: [
-    { at: 0, look: [49, 12.6, 0], yaw: 25, pitch: 17, fit: [84, 48.5], words: "none", horizon: 0.595 },
-    { at: 0.56, look: [50, 12.4, 0], yaw: 25, pitch: 17, fit: [83, 48], words: "none", horizon: 0.595 },
-    { at: 0.86, look: [80, 9, -22], yaw: 25, pitch: 17, fit: [56, 33], words: "none", horizon: 0.55 },
+    { at: 0, look: [52.4, 12.6, 0], yaw: 25, pitch: 17, fit: [91, 52], words: "none", horizon: 0.595 },
+    { at: 0.56, look: [53.2, 12.4, 0], yaw: 25, pitch: 17, fit: [90, 51.5], words: "none", horizon: 0.595 },
+    { at: 0.86, look: [90, 8.4, -10], yaw: 25, pitch: 17, fit: [56, 33], words: "none", horizon: 0.55 },
   ],
   room: "open", skills: [], claims: [{ text: "Every star is a research paper:", factId: "indence.papers.findable" }], poster: "/posters/opening", posterAt: 0,
   tall: {
     ...tall, star: [0, tall.notes[0].at],
     camera: [
-      { at: 0, look: [19.2, 22.3, 0], yaw: 25, pitch: 17, fit: [38, 42.5], horizon: 0.339 },
-      { at: 0.6, look: [19.2, 22.3, 0], yaw: 25, pitch: 17, fit: [38, 42.5], horizon: 0.339 },
-      { at: 0.88, look: [62, 8, -12], yaw: 25, pitch: 17, fit: [40, 40], words: "none", horizon: 0.42 },
+      { at: 0, look: [20.6, 22.6, 0], yaw: 25, pitch: 17, fit: [40.8, 45], horizon: 0.285 },
+      { at: 0.6, look: [20.6, 22.6, 0], yaw: 25, pitch: 17, fit: [40.8, 45], horizon: 0.285 },
+      { at: 0.88, look: [66, 7, -10], yaw: 25, pitch: 17, fit: [38, 38], words: "none", horizon: 0.38 },
     ],
   },
 };

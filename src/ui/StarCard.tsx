@@ -5,6 +5,11 @@ import { world } from "@/engine/world";
 
 interface Card { i: number; x: number; y: number; kept: boolean; title?: string; year?: number; topic?: string; url?: string }
 
+/** For the keyboard, and for anyone who can't hit a two-pixel star: shows any paper. */
+export function ShowStar() {
+  return <button type="button" className="text-button needs-3d" onClick={() => dispatchEvent(new Event("any-star"))}>Show me a star</button>;
+}
+
 export function StarCard({ station = "opening" }: { station?: string }) {
   const [card, setCard] = useState<Card | null>(null), ref = useRef<HTMLDivElement>(null), kept = useRef(false);
   const show = async (i: number, x: number, y: number, keep: boolean) => {
@@ -52,17 +57,16 @@ export function StarCard({ station = "opening" }: { station?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [station]);
 
-  /** For the keyboard, and for anyone who can't hit a two-pixel star. */
   const any = async () => {
     const g = await import("@/engine/Grains"), i = g.anyStar(), p = g.starPlace(i);
     if (!p) return;
     g.pointStar(i);
     void show(i, (p[0] * 0.5 + 0.5) * innerWidth, (0.5 - p[1] * 0.5) * innerHeight, true);
   };
+  useEffect(() => { const show = () => void any(); addEventListener("any-star", show); return () => removeEventListener("any-star", show); });
   const right = card && card.x > innerWidth / 2, low = card && card.y > innerHeight / 2;
   return (
     <>
-      <button type="button" className="text-button needs-3d" onClick={any}>Show me a star</button>
       {card && (
         <div ref={ref} className="star-card" data-real="public/data/titles" data-kept={card.kept || undefined} role={card.kept ? "dialog" : undefined} aria-label="A paper"
           style={{ [right ? "right" : "left"]: Math.max(12, right ? innerWidth - card.x + 14 : card.x + 14), [low ? "bottom" : "top"]: Math.max(12, low ? innerHeight - card.y + 14 : card.y + 14) }}>

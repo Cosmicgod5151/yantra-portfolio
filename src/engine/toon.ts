@@ -1,7 +1,7 @@
 // One material for every building: three clean tones per shape and one crisp shadow.
 // No lighting model. The tone comes from which way a face points, the colour from palette.ts.
 import * as THREE from "three";
-import { LIT, PAINTS, SHADOW, blend, fillTones, mood, paintIndex, type Mood } from "./palette";
+import { GLOWS, LIT, PAINTS, SHADOW, blend, fillTones, mood, paintIndex, type Mood } from "./palette";
 import { lerp, smooth } from "./math";
 
 const COUNT = PAINTS.length * 4;
@@ -119,7 +119,7 @@ void main() {
   bool lamp = ${LIT.map((p) => `vPaint == ${paintIndex(p)}`).join(" || ")};
   if (!lamp) {
     float facing = smoothstep(.02, .1, dot(n, uLight));
-    if (vPaint == ${paintIndex("spill")}) facing *= 1. - uNight;
+    if (${GLOWS.map((p) => `vPaint == ${paintIndex(p)}`).join(" || ")}) facing *= 1. - uNight;
     c = mix(c, uShadowTo, uShadowAmount * facing * (1. - lightReach(vS)));
   }
   color = vec4(c, 1.);

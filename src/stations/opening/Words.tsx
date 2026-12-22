@@ -5,7 +5,7 @@ import Intro from "@content/stations/opening/intro.mdx";
 import Sky from "@content/stations/opening/sky.mdx";
 import { Beat, Gap } from "@/ui/Beat";
 import { DropButton } from "@/ui/Controls";
-import { StarCard } from "@/ui/StarCard";
+import { ShowStar, StarCard } from "@/ui/StarCard";
 import { Keys } from "./Keys";
 import "./words.css";
 
@@ -15,27 +15,25 @@ const resume = existsSync(join(process.cwd(), "public", "resume.pdf")) ? "/resum
 export default function Words() {
   return (
     <>
-    <Beat from={0} to={0.36} hold={1.1} className="opening">
-      <div className="opening-words" data-quiet>
-        <Intro />
-        <div className="opening-press">
-          <DropButton />
-          <a className="line-button" href="/read">Read instead</a>
-          <ul className="opening-links">
-            <li><a href={resume}>Resume</a></li>
-            <li><a href={profile.links.github}>GitHub</a></li>
-            <li><a href={profile.links.linkedin}>LinkedIn</a></li>
-          </ul>
+      <Beat from={0} to={0.36} hold={1.1} className="opening">
+        <div className="opening-words" data-quiet>
+          <Intro />
+          <div className="opening-press">
+            <DropButton />
+            <a className="line-button" href="/read">Read instead</a>
+            <ul className="opening-links">
+              <li><a href={resume}>Resume</a></li>
+              <li><a href={profile.links.github}>GitHub</a></li>
+              <li><a href={profile.links.linkedin}>LinkedIn</a></li>
+            </ul>
+          </div>
         </div>
-      </div>
-      <div className="opening-imprint">
-        <p className="opening-name" data-quiet>{profile.name}</p>
-        <Sky />
-        <StarCard />
-      </div>
-    </Beat>
-    <Keys />
-    <Gap hold={1.3} />
+      </Beat>
+      <Keys />
+      <Beat from={0.62} to={0.9} hold={0.7} className="opening">
+        <div className="opening-stars"><Sky /><ShowStar /></div>
+      </Beat>
+      <StarCard />
     </>
   );
 }

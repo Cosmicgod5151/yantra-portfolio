@@ -75,6 +75,8 @@ export interface Station {
   formations?: FormationKey[];
   camera: CameraKey[];
   notes: NoteEvent[];
+  /** Where it is a falling star with a trail behind it, 0 to 1. Only the opening uses this. */
+  star?: [number, number];
   /** Stretches (0 to 1) where the marble rolls on something, for the sound of rolling. */
   rolls?: [number, number][];
   room: Room;
@@ -87,7 +89,7 @@ export interface Station {
   /** Where along the station that picture is taken, 0 to 1. Half way if left out. */
   posterAt?: number;
   /** What changes on a tall screen. */
-  tall?: Partial<Pick<Station, "path" | "pace" | "camera" | "notes" | "rolls" | "formations">>;
+  tall?: Partial<Pick<Station, "path" | "pace" | "seconds" | "camera" | "notes" | "rolls" | "star" | "formations">>;
 }
 
 export interface StationProps {

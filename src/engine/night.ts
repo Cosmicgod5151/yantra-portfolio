@@ -17,6 +17,9 @@ export interface Segment {
   pace: number[];
   notes: NoteEvent[];
   rolls: [number, number][];
+  star: [number, number] | null;
+  /** How long it takes when the night runs by itself. */
+  seconds: number;
   camera: CameraKey[];
 }
 
@@ -47,7 +50,8 @@ export class Night {
       this.segments.push({
         station, index, start, end, at, path,
         time: [station.time[0], stations[index + 1]?.time[0] ?? station.time[1]],
-        pace: own.pace ?? evenPace(path), notes: own.notes, rolls: own.rolls ?? [], camera: own.camera,
+        pace: own.pace ?? evenPace(path), notes: own.notes, rolls: own.rolls ?? [], star: own.star ?? null, camera: own.camera,
+        seconds: own.seconds ?? length(station) * 180,
       });
       inlet = add3(add3(at, path[path.length - 1]), JOIN);
       start = end;
@@ -68,6 +72,20 @@ export class Night {
     const s = this.segments.find((x) => x.station.slug === slug);
     return s ? lerp(s.start, s.end, u) : 0;
   }
+
+  /** Which way up the marble is, as a quaternion. Carries on from station to station. */
+  turn(segment: Segment, u: number, radius: number): [number, number, number, number] {
+    const { path, pace, index } = segment;
+    if (!this.turns[index]) {
+      const before = index ? this.turn(this.segments[index - 1], 1, radius) : undefined;
+      this.turns[index] = rolled(path, radius, before);
+    }
+    const q = this.turns[index], i = Math.min(find(pace, u), path.length - 2), t = clamp((u - pace[i]) / (pace[i + 1] - pace[i] || 1e-9));
+    const a = q.subarray(i * 4, i * 4 + 4), b = q.subarray(i * 4 + 4, i * 4 + 8), side = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1;
+    const out = [0, 1, 2, 3].map((k) => a[k] + (b[k] * side - a[k]) * t), n = Math.hypot(...out) || 1;
+    return [out[0] / n, out[1] / n, out[2] / n, out[3] / n];
+  }
+  private turns: Float32Array[] = [];
 
   /** Where the marble is, in the world. */
   marble(segment: Segment, u: number): V3 {

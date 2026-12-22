@@ -7,6 +7,20 @@ import { len3, lerp3, sub3 } from "./math.ts";
 const DT = 1 / 90;
 /** Heavier than life-size, so a stone marble this big still feels quick to watch. */
 const G = 34;
+/** How long stone gives way under the marble, and how far. */
+const GIVE = 0.17;
+export const DEPTH = 0.34;
+
+/**
+ * How far a thing has sunk some seconds after the marble landed on it: down and back with the
+ * marble, then a small shiver. Buildings use the same sum as the track, so the two never part.
+ */
+export function sink(seconds: number, depth = DEPTH) {
+  if (seconds < 0 || seconds > 1.2) return 0;
+  if (seconds < GIVE) return -depth * Math.sin((Math.PI * seconds) / GIVE);
+  const t = seconds - GIVE;
+  return depth * 0.3 * Math.exp(-6.5 * t) * Math.sin((Math.PI * t) / 0.13);
+}
 
 export interface Contact extends Omit<NoteEvent, "at"> { seconds: number }
 
@@ -34,6 +48,14 @@ export class Track {
       this.put([a[0] + (to[0] - a[0]) * f, top - 0.5 * G * (t - t1) ** 2, a[2] + (to[2] - a[2]) * f], all / n);
     }
     return note ? this.touch(note) : this;
+  }
+
+  /** Lands: the thing it hits gives way a little and sends it on. Plays the note at the first touch. */
+  land(note: Omit<NoteEvent, "at">, depth = DEPTH) {
+    this.touch(note);
+    const [x, y, z] = this.here, n = Math.round(GIVE / DT);
+    for (let i = 1; i <= n; i++) this.put([x, y + sink((GIVE * i) / n - 1e-6, depth), z], GIVE / n);
+    return this;
   }
 
   /** Falls in a straight line, faster and faster, like the star. */

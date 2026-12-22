@@ -63,3 +63,15 @@ test("the marble rolls without slipping", () => {
   const dot = Math.abs(q[0] * q[199 * 4] + q[1] * q[199 * 4 + 1] + q[2] * q[199 * 4 + 2] + q[3] * q[199 * 4 + 3]);
   assert.ok(dot > 0.9999, `back to the same way up, got ${dot}`);
 });
+
+test("the marble keeps its turn from one station to the next", () => {
+  const n = new Night(all, "wide");
+  const a = n.turn(n.segments[0], 1, 0.6), b = n.turn(n.segments[1], 0, 0.6);
+  a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-5));
+});
+
+test("landing sinks, comes back up and stays on the ground", () => {
+  const t = new Track([0, 5, 0]).hop([2, 4, 0], 1).land({ voice: "stone", note: "A4" }).hop([4, 3, 0], 1).done(), low = Math.min(...t.path.map((p) => p[1]));
+  assert.equal(t.notes.length, 1);
+  assert.ok(low < 3.99 && t.path.some((p) => Math.abs(p[0] - 2) < 1e-9 && p[1] < 3.8), "it gives way under the marble");
+});

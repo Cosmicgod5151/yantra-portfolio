@@ -2,8 +2,8 @@
 import { clamp, lerp } from "./math.ts";
 import type { Night, Segment } from "./night.ts";
 
-/** Seconds a station takes. The track knows its own length; otherwise a full night is three minutes. */
-export const secondsOf = (s: Segment) => s.station.seconds ?? (s.station.time[1] - s.station.time[0]) * 180;
+/** Seconds a station takes: its own track's length, or its share of a three minute night. */
+export const secondsOf = (s: Segment) => s.seconds;
 export const runLength = (night: Night) => night.segments.reduce((sum, s) => sum + secondsOf(s), 0);
 
 /** Progress after some seconds of running from the start. */

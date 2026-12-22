@@ -231,18 +231,25 @@ src/app/read/                   the plain page
 **The station contract.** New projects plug in by following this. Nothing outside a station's folders may need editing to add one.
 
 ```ts
+// src/stations/<slug>/station.ts: plain data, so the words can load before the 3D does
 export interface Station {
   slug: string; order: number; title: string; oneLine: string;
   time: [number, number];      // start and end, 0 dusk to 1 dawn
-  path: Vector3[];             // the marble's track, inlet to outlet
+  path: V3[];                  // the marble's track, inlet to outlet, as [x, y, z]
+  pace?: number[];             // when it passes each point, so it can be slow at the top and fast below
+  camera: CameraKey[];         // where to look from, and how much of the world must fit
   formation: string;           // baked grain positions, same count and order as papers.bin
   notes: NoteEvent[];          // where along the path the marble touches something
   room: "open" | "well" | "tower" | "hall";
   skills: string[];            // feeds the astrolabe
   claims: Claim[];             // { text, factId }: an unknown factId fails the build
-  Scene: React.FC<StationProps>; poster: string;
+  poster: string;
+  tall?: Partial<Station>;     // what changes on a phone
 }
+// Beside it: Scene.tsx (the 3D), Words.tsx (the words in beats), formation.mjs (where the grains go)
 ```
+
+The full version, with every field explained, is `src/engine/contract.ts`.
 
 **Ready-made instruments for future projects:** `well` (a pipeline), `towers` (a comparison), `arc` (a detector or scanner), `dial` (a website or video), `bowl` (a dataset). The `/add-project` skill asks a few questions, picks one, creates the folders, bakes the formation from an image, SVG or GLB, fits the track, and runs the checks.
 

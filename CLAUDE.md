@@ -28,4 +28,24 @@ The portfolio of Ashirwad Pratap Singh: an observatory that is also a marble mac
 
 ## Commands
 
-The website isn't created yet. Prompt 1 sets it up. When it exists, list its commands here: develop, build, test, `check:claims`, screenshots.
+The site always uses port **3200** (his Indence app uses 3000 and 8000). Pass `--port` to the scripts in a parallel copy.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Develop at http://localhost:3200 |
+| `npm run build`, `npm start` | Build, then serve the built site |
+| `npm run check:claims` | Fails on an unknown fact or a number typed into the words. Reads the built pages too, so build first |
+| `npm run check:site` | Builds, then opens the site at four sizes, by keyboard only, with reduced motion, without WebGL and on a slowed processor. `-- --no-build` and `-- --no-fps` skip parts |
+| `npm run shoot -- --at opening:0.5,0.3 --size laptop,phone --name x` | Repeatable pictures at any point of the night, plus one contact sheet in `docs/morning`. All options are at the top of `scripts/shoot.mjs` |
+| `npm run posters` | Remakes the still picture of every station in `public/posters`. Run it after a station's look changes |
+| `npm run typecheck`, `npm test` | Types, and tests for the engine's maths |
+
+Stations and grain formations are found and baked by themselves before `dev` and `build` (`npm run stations`, `npm run bake`).
+
+## How the code fits together
+
+- **One number.** `src/engine/world.ts` holds `progress`, 0 to 1. Scrolling, "Let it run" and tests set it; everything else reads it. In development, `window.__world.seek(0.4)` jumps anywhere.
+- **A station is a folder.** `src/engine/contract.ts` says what goes in it. No list to edit.
+- **Buildings** come from `Mason` (`src/engine/mason.ts`): add shapes with a paint name and they become one draw call with three clean tones and the one shadow. Colours live in `src/engine/palette.ts`.
+- **The marble's path** comes from `Track` (`src/engine/track.ts`): fall, hop and roll, already timed like something heavy.
+- **Words** are MDX in `content/stations/<slug>`, placed by `Words.tsx` in beats. A beat says which stretch of the path it belongs to, so text can be any length.

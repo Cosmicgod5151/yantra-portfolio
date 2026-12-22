@@ -1,0 +1,49 @@
+{
+  "name": "yantra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The portfolio of Ashirwad Pratap Singh: an observatory that is also a marble machine.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "stations": "node scripts/stations.mjs",
+    "bake": "node scripts/bake.mjs",
+    "predev": "node scripts/stations.mjs && node scripts/bake.mjs",
+    "dev": "next dev -p 3200",
+    "prebuild": "node scripts/stations.mjs && node scripts/bake.mjs",
+    "build": "next build",
+    "start": "next start -p 3200",
+    "typecheck": "node scripts/stations.mjs && tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings --test \"tests/**/*.test.ts\"",
+    "check:claims": "node scripts/check-claims.mjs",
+    "check:site": "node scripts/check-site.mjs",
+    "shoot": "node scripts/shoot.mjs",
+    "posters": "node scripts/posters.mjs"
+  },
+  "dependencies": {
+    "@mdx-js/loader": "3.1.1",
+    "@mdx-js/react": "3.1.1",
+    "@next/mdx": "16.5.3",
+    "@react-three/fiber": "9.8.2",
+    "gsap": "3.15.1",
+    "lenis": "1.3.32",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/anek-latin": "5.3.1",
+    "@types/mdx": "2.0.14",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
+    "fontkit": "3.1.1",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2"
+  }
+}

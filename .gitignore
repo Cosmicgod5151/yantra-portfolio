@@ -24,3 +24,10 @@ __pycache__/
 
 # Copies of the code used by parallel agents
 .claude/worktrees/
+
+# Made by npm run stations and npm run bake
+src/stations/generated/
+public/formations/
+
+# Working screenshots (the chosen ones go in docs/morning)
+/shots/

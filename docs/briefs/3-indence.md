@@ -2,10 +2,10 @@
 
 The main piece of the site: progress 0.12 to 0.42, about a third of the whole night. If a recruiter remembers one thing, it is this: *he built an AI that checks every sentence against the study it came from, and says no when it should.*
 
-Read spec section 3.2 word for word. This brief adds what the data really says and how the story works.
+Read spec section 3.2 word for word. This brief adds what the data really says and how the story works. Then read `docs/briefs/joins.md`: it says how your station meets the world, and the one viewpoint everything shares. The chosen look is in `src/stations/opening` (letters.ts shows the vocabulary: stoops, doorsteps, slits, side doors, lit windows) and in the pictures your task names. The well must look built by the same people.
 
 ## The place
-A stepped well, like Chand Baori: seven landings going down, joined by flights of steps that zigzag left and right, tiny lit doorways, water at the bottom. Seen through a long lens as a stage set you look into, so each level reads as one clear picture. The marble comes in from the opening's track, hops down the steps (each step a soft note) and rolls along each landing to that level's instrument. Night falls on the way down. The sky above gets smaller, the walls get taller. On a phone the well is narrower and deeper, one level per screen.
+A stepped well, like Chand Baori: seven landings going down, joined by flights of steps that zigzag left and right, tiny lit doorways, water at the bottom. Seen through a long lens as a stage set you look into, so each level reads as one clear picture. It is cut into the cliff at the right end of the first terrace and open towards us, like a doll's house or a section drawing, so we look straight in while the camera sinks past the levels. The marble comes in at `[0, 0, 0]`, rolling right along a channel; the first terrace's floor is 2.9 below that point and its cliff edge is at x = 2.6 (z runs from -150 to 80 there). It hops down the steps (each step a soft note) and rolls along each landing to that level's instrument. Night falls on the way down. The sky above gets smaller, the walls get taller. On a phone the well is narrower and deeper, one level per screen.
 
 Seven levels, seven different instruments, one family of shapes. Each must be understood from its shape alone, before reading: a door that shuts, tiles in slots, two beams, a shelf that drops things, a drawing on the wall, a carved tablet, a pair of scales.
 
@@ -52,6 +52,8 @@ Small doors in the wall that open a short story, without leaving the well. Use r
 ## Rules of thumb
 - One idea per screen. If a level needs more than about 70 words at once, cut or fold it.
 - The scene stays under 90 draw calls and 200,000 triangles in the busiest place.
+- Words go where your picture leaves calm room: on a wall of the well, on the dark ground, or on a `.slab` (a block of stone, `src/app/globals.css`). They stand still while the marble works, and light and shadow bring them in and out by themselves.
+- The well leaves through a channel at its foot, onto the plain: last path point at the right edge of your own ground.
 - Test every question, forwards and backwards, on a laptop and a phone, with the keyboard only, and with reduced motion.
 
 ## Done means

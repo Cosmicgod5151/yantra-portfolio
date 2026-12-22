@@ -31,10 +31,11 @@ export function Ground({ y = 0, size = 400 }: { y?: number; size?: number }) {
  * these. The top has the same colour as the plain behind it, so it seems to run on to the horizon;
  * in front and at the ends it drops away as a cliff.
  */
-export function Terrace({ from, to, y, front, back = -70, drop = 90, make }: {
+export function Terrace({ from, to, y, front, back = -14, drop = 90, make }: {
   /** Left and right ends, and the floor's height, in station units. */
   from: number; to: number; y: number;
-  /** How far it comes towards us, and how far it goes back. */
+  /** How far it comes towards us, and how far it goes back. Keep the back close behind your buildings: the plain
+      beyond has the same colour, and a deep terrace would stand like a wall beside the next, lower station. */
   front: number; back?: number;
   /** Height of the cliff. */
   drop?: number;

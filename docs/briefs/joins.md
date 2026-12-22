@@ -18,7 +18,7 @@ The whole night is **one giant staircase of terraces**, going down to the right.
 - Time: 12 to 20 seconds for a small station, up to 60 for the well.
 
 ## The ground
-Use `<Terrace from to y front />` from `src/engine/Building.tsx`. Its top has the colour of the plain behind it, so it seems to run to the horizon. Your floor is about 18 to 24 units below your inlet. Don't use endless floors: they would hide the stations below.
+Use `<Terrace from to y front />` from `src/engine/Building.tsx`. Its top has the colour of the plain behind it, so it seems to run to the horizon. Your floor is about 18 to 24 units below your inlet. **Keep `back` close behind your buildings** (about 10 units): shadows fall forwards, the plain behind has the same colour, and a deep terrace would stand like a dark wall beside the next, lower station. Don't use endless floors: they would hide the stations below.
 
 ## The camera
 - First camera key at 0.10 or later, last key at 0.92 or earlier (the well: 0.04 and 0.97). The engine glides between your neighbour's last key and your first one and follows the marble on the way. Two keys at the same moment would make a jump.

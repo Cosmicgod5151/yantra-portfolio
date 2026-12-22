@@ -113,6 +113,12 @@ function Loop({ night }: { night: Night }) {
   return null;
 }
 
+/** Says that a station's scene has loaded and stands in the world. */
+function Standing({ slug }: { slug: string }) {
+  useEffect(() => { world.standing.add(slug); world.touch(); return () => { world.standing.delete(slug); }; }, [slug]);
+  return null;
+}
+
 /** Only the station we are in and its neighbours exist. */
 function Stations({ night }: { night: Night }) {
   const [here, setHere] = useState(() => world.place?.segment.index ?? 0);
@@ -122,6 +128,7 @@ function Stations({ night }: { night: Night }) {
     return (
       <Suspense key={s.station.slug} fallback={null}>
         <group position={s.at} name="station"><Part station={s.station} layout={night.layout} /></group>
+        <Standing slug={s.station.slug} />
       </Suspense>
     );
   });

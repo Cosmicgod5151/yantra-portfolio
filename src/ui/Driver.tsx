@@ -178,7 +178,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
     if (process.env.NODE_ENV !== "production" || world.still || query.has("test")) {
       (window as unknown as { __world: unknown }).__world = {
         seek, get progress() { return world.progress; }, get ready() { return world.ready; }, get place() { return world.place && { slug: world.place.segment.station.slug, u: world.place.u, time: world.place.time }; },
-        stops, scrollFor, world, settled: () => world.ready && world.loading === 0, stats: () => world.stats?.() ?? { calls: 0, triangles: 0 }, quality: () => world.qualityName?.() ?? "none",
+        stops, scrollFor, world, settled: () => world.settled, stats: () => world.stats?.() ?? { calls: 0, triangles: 0 }, quality: () => world.qualityName?.() ?? "none",
         record: async (o: object) => (await import("@/audio/record")).record(o),
       };
     }
@@ -192,7 +192,9 @@ export function Driver({ stops }: { stops: Stop[] }) {
         if (query.has("quality")) q.setQuality(query.get("quality") as "low"); else q.chooseQuality();
         setStage(() => m.default);
       }).catch(() => { root.dataset.world = "off"; });
-      if (world.still) start(); else setTimeout(start, 60);
+      // The words and the picture must be on screen before the heavy work begins.
+      const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(() => start(), { timeout: 1500 }) : setTimeout(start, 200));
+      if (world.still) start(); else if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });
     }
     const off = world.listen(() => {
       if (world.ready && root.dataset.world !== "on") root.dataset.world = "on";

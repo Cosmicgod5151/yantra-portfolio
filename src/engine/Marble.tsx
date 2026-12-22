@@ -7,9 +7,10 @@ import type { Night } from "./night";
 import { rgb } from "./palette";
 import { skyUniforms } from "./Sky";
 import { CASTS, SHADOW_GLSL, shared } from "./toon";
+import { RADIUS } from "./track";
 import { world } from "./world";
 
-export const RADIUS = 0.62;
+export { RADIUS };
 
 export const marbleMaterial = new THREE.ShaderMaterial({
   glslVersion: THREE.GLSL3,

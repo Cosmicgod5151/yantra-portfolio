@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { stations } from "@/stations/generated/data";
 import { scenes } from "@/stations/generated/scenes";
 import type { Layout, StationProps } from "./contract";
-import { Grains, grainUniforms, skyMatrix, starAt } from "./Grains";
+import { Grains, STARS, grainUniforms, skyMatrix, starAt } from "./Grains";
 import { FOV, aim, skyPlane, viewAt, type View } from "./lens";
 import { Marble } from "./Marble";
 import { Night } from "./night";
@@ -35,7 +35,7 @@ function Loop({ night }: { night: Night }) {
     world.stats = () => ({ calls: now.calls, triangles: now.triangles });
     world.qualityName = () => quality.value.name;
   }, [camera, gl]);
-  const state = useMemo(() => ({ progress: -1, changes: -1, awake: 0, centre: new THREE.Vector3() }), []);
+  const state = useMemo(() => ({ progress: -1, changes: -1, awake: 0 }), []);
 
   // First: read the world (the scroll driver has already moved it on) and point the camera.
   useFrame(() => {
@@ -52,6 +52,7 @@ function Loop({ night }: { night: Night }) {
     grainUniforms.uScale.value = (size.height * dpr) / (2 * Math.tan((FOV * Math.PI) / 360));
     grainUniforms.uPixel.value = dpr;
     grainUniforms.uAspect.value = aspect;
+    STARS.share = (size.width * size.height * view.horizon) / (1440 * 560);
   }, 1);
 
   // Last: draw, but only if something changed. A still world costs nothing.
@@ -62,7 +63,7 @@ function Loop({ night }: { night: Night }) {
     state.changes = world.changes;
     gl.info.reset();
     const v = now.view!;
-    shadow.render(gl, scene, state.centre.set(...v.look), v.radius * 1.35);
+    shadow.render(gl, scene, v.cover);
     gl.render(scene, camera);
     now.calls = gl.info.render.calls;
     now.triangles = gl.info.render.triangles;

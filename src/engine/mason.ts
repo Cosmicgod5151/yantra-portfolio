@@ -42,15 +42,37 @@ export class Mason {
     const s = Array.isArray(shape) ? new THREE.Shape(shape.map(([x, y]) => new THREE.Vector2(x, y))) : shape;
     return this.add(new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: curve }).translate(0, 0, -depth), o.paint, this.place(o));
   }
+  /**
+   * A wall with niches cut into its front: letters, doors, slits. Outlines are measured from the
+   * wall's bottom left corner. Everything is sunk to the same depth, so every edge throws the same shadow.
+   * at is the middle of the wall's foot, on its front face; the wall goes back from there.
+   */
+  wall({ size: [w, h, d], cut, niches, curve = 16, ...o }: Placed & { size: V3; cut: number; curve?: number; niches: { shapes: THREE.Shape[]; paint: Paint }[] }) {
+    const skin = new THREE.Shape([[0, 0], [w, 0], [w, h], [0, h]].map(([x, y]) => new THREE.Vector2(x, y))), islands: THREE.Shape[] = [];
+    const place = this.place(o).multiply(new THREE.Matrix4().makeTranslation(-w / 2, 0, 0));
+    for (const { shapes, paint } of niches) for (const s of shapes) {
+      const outline = s.getPoints(curve), box = new THREE.Box2().setFromPoints(outline).expandByScalar(0.05);
+      skin.holes.push(new THREE.Path(outline));
+      for (const hole of s.holes) islands.push(new THREE.Shape(hole.getPoints(curve)));
+      this.add(new THREE.PlaneGeometry(box.max.x - box.min.x, box.max.y - box.min.y).translate((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2, 0.01 - cut), paint, place);
+    }
+    this.add(new THREE.ExtrudeGeometry([skin, ...islands], { depth: cut, bevelEnabled: false, curveSegments: curve }).translate(0, 0, -cut), o.paint, place);
+    return this.add(new THREE.BoxGeometry(w, h, d - cut).translate(w / 2, h / 2, -cut - (d - cut) / 2), o.paint, place);
+  }
   /** A right-angled wedge that climbs from its left end to its right end. Turn it to face other ways. */
   wedge({ size: [w, h, d], ...o }: Placed & { size: V3 }) {
-    return this.slab({ ...o, at: [o.at[0], o.at[1], o.at[2] + d / 2], shape: [[-w / 2, 0], [w / 2, 0], [w / 2, h]], depth: d });
+    return this.profile([[-w / 2, 0], [w / 2, 0], [w / 2, h]], d, o);
   }
   /** Steps climbing from left to right. */
   stairs({ size: [w, h, d], steps, ...o }: Placed & { size: V3; steps: number }) {
     const p: [number, number][] = [[-w / 2, 0], [w / 2, 0], [w / 2, h]];
     for (let i = steps - 1; i >= 0; i--) p.push([-w / 2 + (w * i) / steps, (h * (i + 1)) / steps], [-w / 2 + (w * i) / steps, (h * i) / steps]);
-    return this.slab({ ...o, at: [o.at[0], o.at[1], o.at[2] + d / 2], shape: p, depth: d });
+    return this.profile(p, d, o);
+  }
+  /** A side view given depth, half of it on each side of `at`, so it turns on the spot. */
+  private profile(line: [number, number][], d: number, o: Placed) {
+    const s = new THREE.Shape(line.map(([x, y]) => new THREE.Vector2(x, y)));
+    return this.add(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2), o.paint, this.place(o));
   }
   /** A round tower. top smaller than bottom makes a cone. */
   drum({ radius, top = radius, height, sides = 64, ...o }: Placed & { radius: number; top?: number; height: number; sides?: number }) {

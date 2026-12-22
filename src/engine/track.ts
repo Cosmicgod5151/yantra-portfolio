@@ -4,6 +4,9 @@
 import type { NoteEvent, V3 } from "./contract.ts";
 import { len3, lerp3, sub3 } from "./math.ts";
 
+/** The marble's radius, in units: a stone ball a little wider than a doorway. */
+export const RADIUS = 0.8;
+
 const DT = 1 / 90;
 /** Heavier than life-size, so a stone marble this big still feels quick to watch. */
 const G = 34;

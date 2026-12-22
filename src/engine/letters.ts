@@ -3,7 +3,8 @@ import * as THREE from "three";
 import outlines from "./letters.json";
 
 type Command = [string, ...number[]];
-export type LetterWidth = "narrow" | "normal" | "wide";
+/** "monument" has only the letters of the name, drawn for carving: see scripts/letters.mjs. */
+export type LetterWidth = "narrow" | "normal" | "wide" | "monument";
 
 export function letterShapes(letter: string, { height = 1, width = "normal" }: { height?: number; width?: LetterWidth } = {}) {
   const glyph = (outlines as unknown as Record<LetterWidth, Record<string, { width: number; path: Command[] }>>)[width][letter];

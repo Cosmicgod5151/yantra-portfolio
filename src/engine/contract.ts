@@ -39,10 +39,23 @@ export interface CameraKey {
   pitch: number;
   /** How much of the world must fit in the free part of the screen: [width, height] in units. */
   fit: [number, number];
-  /** Where the words are, so the subject sits in the free part. On phones words are at the bottom. */
-  words?: "left" | "right" | "none";
+  /**
+   * Where the words are, so the subject sits in the free part. On phones words are at the bottom.
+   * "below": the words stand on the ground in front of the scene, and `look` is then the scene's
+   * bottom left corner instead of its middle. frame.ts gives the page the same grid.
+   */
+  words?: "left" | "right" | "below" | "none";
   /** Height of the horizon on screen, 0 top to 1 bottom. Below it is flat ground colour. 0 means no sky. */
   horizon?: number;
+  /** Or how far behind `look` the ground ends, in units. The horizon is then worked out from it. */
+  ground?: number;
+  /**
+   * 1 keeps the camera square to the front, like an architecture photograph: every wall stands
+   * upright and level, and yaw and pitch only let you see a little of the sides and tops. 0 turns it.
+   */
+  square?: number;
+  /** Points the shadow has to reach, in station units. Left out: a ball around what fits on screen. */
+  cover?: V3[];
   /** 0 to 1: how much the camera keeps the marble in the middle. */
   follow?: number;
 }

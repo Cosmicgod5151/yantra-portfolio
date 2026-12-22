@@ -32,42 +32,107 @@ export const blend = (m: Mood, dusk: RGB, night: RGB, dawn: RGB): RGB =>
   [0, 1, 2].map((i) => dusk[i] * m.dusk + night[i] * m.night + dawn[i] * m.dawn) as RGB;
 
 /**
- * Paints. Each has three clean tones per shape: the top, the face towards us and the side.
- * The fourth tone is the other side, seen on round shapes. Written by hand for dusk, night and dawn.
+ * Paints. Each has three clean tones per shape, the way a poster artist mixes three inks and no more:
+ * the top, the front and the dark side. Whatever stands in shadow borrows the next darker ink.
+ * The fourth tone is the side towards the light, seen on round shapes and in the edges of a carving.
+ * Written by hand for dusk, night and dawn.
  */
 export const PAINTS = [
-  "ground", "cobalt", "bone", "plum", "mint", "brick", "marigold", "sandstone", "ink", "door", "line", "water", "floor",
+  "ground", "floor", "cobalt", "bone", "plum", "mint", "brick", "marigold", "sandstone", "ink",
+  "pink", "pine", "peach", "door", "lamp", "line", "far", "water",
 ] as const;
 export type Paint = (typeof PAINTS)[number];
 export const paintIndex = (p: Paint) => PAINTS.indexOf(p);
 
-type Tones = [top: string, front: string, side: string, far: string];
-const TONES: Record<Paint, { dusk: Tones; night: Tones; dawn: Tones }> = {
-  ground: { dusk: ["#7A2A36", "#5E1F2E", "#4A1829", "#6B2532"], night: ["#1B1436", "#120D28", "#0D0A20", "#171130"], dawn: ["#E9C3AE", "#D3A48D", "#BC8A78", "#DDB29C"] },
-  cobalt: { dusk: ["#4A64D6", "#1D3FBF", "#142A85", "#2E50CC"], night: ["#2F4FC4", "#1A3096", "#121F63", "#2440AC"], dawn: ["#5273E8", "#1D3FBF", "#17308F", "#3558D6"] },
-  bone: { dusk: ["#FFF6E2", "#F8F5EE", "#D8A9A0", "#FFE9CF"], night: ["#C9CCE0", "#A9ABC4", "#6C6F96", "#B9BCD2"], dawn: ["#FFFFFF", "#F8F5EE", "#D3C7CC", "#FDEFE2"] },
-  plum: { dusk: ["#84427A", "#5B2A58", "#3B1A40", "#6E3568"], night: ["#543061", "#40234F", "#291736", "#4A2A58"], dawn: ["#7C4577", "#5B2A58", "#411D45", "#6B3667"] },
-  mint: { dusk: ["#B9E6CF", "#8FD0B5", "#5B9C93", "#A5DBC3"], night: ["#83B7AE", "#689A93", "#406A70", "#75A8A0"], dawn: ["#B4E5D0", "#8FD0B5", "#66AB97", "#A2DAC3"] },
-  brick: { dusk: ["#E26A45", "#C2472F", "#872B2C", "#D4583A"], night: ["#A34638", "#873630", "#56232F", "#953E34"], dawn: ["#D9674E", "#C2472F", "#933327", "#CE573E"] },
-  marigold: { dusk: ["#FFCB5C", "#F7B32B", "#CF7F2A", "#FBBF43"], night: ["#D9A24A", "#C08B3E", "#7F5A44", "#CC9644"], dawn: ["#FFCF66", "#F7B32B", "#D88F22", "#FBC148"] },
-  sandstone: { dusk: ["#F8DCC2", "#EDC7A8", "#C98E78", "#F3D2B5"], night: ["#B7A096", "#9C877F", "#655A68", "#AA948B"], dawn: ["#F2B596", "#DB8463", "#B4614B", "#E79C7C"] },
-  ink: { dusk: ["#33306B", "#221E4E", "#171438", "#2A265C"], night: ["#1C2154", "#121740", "#0C0F2C", "#171C4A"], dawn: ["#33386B", "#22264F", "#171A3A", "#2A2F5D"] },
-  door: { dusk: ["#3A1D4A", "#3A1D4A", "#3A1D4A", "#3A1D4A"], night: ["#FFC861", "#FFC861", "#FFC861", "#FFC861"], dawn: ["#3E3158", "#3E3158", "#3E3158", "#3E3158"] },
-  line: { dusk: ["#A8664F", "#A8664F", "#7D4440", "#A8664F"], night: ["#6A5A66", "#5C4E5C", "#403849", "#635461"], dawn: ["#8F4436", "#7A2A36", "#5E1F2E", "#863B36"] },
-  /** Endless ground: the same colour as ground, but it ends at the horizon. */
-  floor: { dusk: ["#7A2A36", "#5E1F2E", "#4A1829", "#6B2532"], night: ["#1B1436", "#120D28", "#0D0A20", "#171130"], dawn: ["#E9C3AE", "#D3A48D", "#BC8A78", "#DDB29C"] },
-  water: { dusk: ["#4B3F92", "#3B3A8C", "#2B2A6C", "#4B3F92"], night: ["#1A2258", "#141A48", "#0E1236", "#1A2258"], dawn: ["#B7C7E2", "#A4B6D6", "#8CA0C6", "#B7C7E2"] },
+type Tones = [top: string, front: string, light: string, dark: string];
+type Hours = { dusk: Tones; night: Tones; dawn: Tones };
+const flat = (c: string): Tones => [c, c, c, c];
+const GROUND: Hours = {
+  dusk: ["#7A2A36", "#5E1F2E", "#6B2532", "#4A1829"],
+  night: ["#1B1436", "#120D28", "#171130", "#0D0A20"],
+  dawn: ["#E9C3AE", "#D3A48D", "#DDB29C", "#BC8A78"],
+};
+const TONES: Record<Paint, Hours> = {
+  ground: GROUND,
+  /** Endless ground: the same colours, but it ends at the horizon. */
+  floor: GROUND,
+  cobalt: {
+    dusk: ["#5B78E0", "#1D3FBF", "#3657D8", "#152A80"],
+    night: ["#3A57C6", "#1A3394", "#2743AE", "#101E5C"],
+    dawn: ["#5F7FEE", "#1D3FBF", "#3A5BDC", "#17308F"],
+  },
+  bone: {
+    dusk: ["#FFFFFF", "#F8F5EE", "#FFF1D6", "#C596AF"],
+    night: ["#D6D7E4", "#B3B1BA", "#C6C5D0", "#6F6E92"],
+    dawn: ["#FFFFFF", "#F8F5EE", "#FFF4E2", "#C3BAD2"],
+  },
+  plum: {
+    dusk: ["#8E4F82", "#5B2A58", "#763C6E", "#3A183E"],
+    night: ["#5E3A6C", "#45234F", "#523060", "#281436"],
+    dawn: ["#87507F", "#5B2A58", "#733E6E", "#3E1C46"],
+  },
+  mint: {
+    dusk: ["#C6EEDA", "#8FD0B5", "#B0E3C8", "#4C918F"],
+    night: ["#8FC2B5", "#6A9A92", "#7DAFA5", "#3A646C"],
+    dawn: ["#BDEAD6", "#8FD0B5", "#A9DFC7", "#5FA495"],
+  },
+  brick: {
+    dusk: ["#EA7A53", "#C2472F", "#DC6442", "#852830"],
+    night: ["#AF5444", "#8D392F", "#9E473A", "#55212F"],
+    dawn: ["#DE7358", "#C2472F", "#D25F45", "#8F3329"],
+  },
+  marigold: {
+    dusk: ["#FFD877", "#F7B32B", "#FFC853", "#CA7428"],
+    night: ["#FFCB66", "#EDAA38", "#F7BC50", "#8F5F3E"],
+    dawn: ["#FFD877", "#F7B32B", "#FFC853", "#D48A20"],
+  },
+  sandstone: {
+    dusk: ["#FCE6D0", "#EDC7A8", "#F8DABF", "#C48070"],
+    night: ["#C6B0A6", "#AB9389", "#B9A298", "#66586A"],
+    dawn: ["#F6BD9F", "#DB8463", "#E99C7A", "#AC5847"],
+  },
+  ink: {
+    dusk: ["#3B3879", "#221E4E", "#2E2A64", "#171438"],
+    night: ["#222862", "#121740", "#1A2052", "#0B0E2A"],
+    dawn: ["#3D4278", "#22264F", "#2F3463", "#171A3A"],
+  },
+  pink: {
+    dusk: ["#FFCBD2", "#F6A6B2", "#FCBCC5", "#BC6A8A"],
+    night: ["#F5B4C0", "#E397A6", "#ECA6B4", "#7E4B6C"],
+    dawn: ["#FFCBD2", "#F6A6B2", "#FCBCC5", "#CB7C92"],
+  },
+  pine: {
+    dusk: ["#33705B", "#1F4A3D", "#2A5D4C", "#112C30"],
+    night: ["#275A50", "#17403A", "#1F4D45", "#0B2329"],
+    dawn: ["#37745F", "#1F4A3D", "#2B5F4E", "#15352F"],
+  },
+  peach: {
+    dusk: ["#FFF1E4", "#F9DCC6", "#FEE9D8", "#CF9A90"],
+    night: ["#F3DACB", "#DFC2B2", "#E9CFC0", "#84697A"],
+    dawn: ["#FFF1E4", "#F9DCC6", "#FEE9D8", "#D2A394"],
+  },
+  /** Doorways: dark by day, lit at night. */
+  door: { dusk: flat("#2C1640"), night: flat("#FFC861"), dawn: flat("#3A2F57") },
+  /** The first lamps, already lit at dusk. */
+  lamp: { dusk: flat("#FFC861"), night: flat("#FFC861"), dawn: flat("#3A2F57") },
+  /** Engraved marks on sandstone. */
+  line: { dusk: ["#A8664F", "#A8664F", "#A8664F", "#7D4440"], night: ["#6A5A66", "#5C4E5C", "#5C4E5C", "#403849"], dawn: ["#8F4436", "#7A2A36", "#7A2A36", "#5E1F2E"] },
+  /** Silhouettes at the horizon. */
+  far: { dusk: flat("#E58F34"), night: flat("#30336C"), dawn: flat("#F2BFA3") },
+  water: { dusk: ["#4B3F92", "#3B3A8C", "#4B3F92", "#2B2A6C"], night: ["#1A2258", "#141A48", "#1A2258", "#0E1236"], dawn: ["#B7C7E2", "#A4B6D6", "#B7C7E2", "#8CA0C6"] },
 };
 /** Paints that light up and so ignore shadow. */
-export const LIT: Paint[] = ["door"];
+export const LIT: Paint[] = ["door", "lamp"];
 
-const table = PAINTS.map((p) => ({ dusk: TONES[p].dusk.map(rgb), night: TONES[p].night.map(rgb), dawn: TONES[p].dawn.map(rgb) }));
+/** Numbers per paint for the shader: top, front, right side, left side, dark. The sides swap as the light crosses. */
+export const TONES_PER_PAINT = 5;
+const table = PAINTS.map((p) => {
+  const five = ([top, front, light, dark]: Tones) => [top, front, dark, light, dark].map(rgb);
+  return { dusk: five(TONES[p].dusk), night: five(TONES[p].night), dawn: five(TONES[p].dawn) };
+});
 
-/** Fills a flat list with 4 tones x 3 numbers for every paint, for the shader. */
+/** Fills a flat list with 5 tones x 3 numbers for every paint, for the shader. */
 export function fillTones(out: Float32Array, m: Mood) {
   let k = 0;
-  for (const t of table) for (let i = 0; i < 4; i++) for (const v of blend(m, t.dusk[i], t.night[i], t.dawn[i])) out[k++] = v;
+  for (const t of table) for (let i = 0; i < TONES_PER_PAINT; i++) for (const v of blend(m, t.dusk[i], t.night[i], t.dawn[i])) out[k++] = v;
 }
-
-/** The one shadow. Colour it is mixed towards, and how much. */
-export const SHADOW = { dusk: { to: rgb("#33133F"), amount: 0.46 }, night: { to: rgb("#070920"), amount: 0.5 }, dawn: { to: rgb("#6A5C9A"), amount: 0.38 } };

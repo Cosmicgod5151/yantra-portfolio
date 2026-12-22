@@ -14,6 +14,8 @@ import { useSignal } from "./signal";
 import { world } from "./world";
 
 const STEPS = 256;
+/** How much sky there is, next to a laptop's. Set by the stage. */
+export const STARS = { share: 1 };
 export const skyMatrix = new THREE.Matrix4();
 
 interface Stop { start: number; end: number; file: string | null; at: V3 }
@@ -62,13 +64,15 @@ export const grainUniforms = {
   uDrift: { value: 0 },
   uSpout: { value: new THREE.Vector3() },
   uColors: { value: new Float32Array(15) },
+  /** Share of the stars that are out, near the horizon and overhead, and how bright they are. */
+  uStarOut: { value: new THREE.Vector2(0.1, 0.4) },
   uStarAlpha: { value: 0.4 },
   /** Pixels per world unit at distance 1, and pixels per CSS pixel. */
   uScale: { value: 1000 },
   uPixel: { value: 1 },
-  /** Size of a grain at rest in a shape, in units, and of a star, in pixels. */
+  /** Size of a grain at rest in a shape, in units, and of a faint star, in pixels. */
   uGrain: { value: 0.16 },
-  uStar: { value: 1.7 },
+  uStar: { value: 1.25 },
   /** Where the visitor points, on screen (-1 to 1), and how strongly grains move aside. */
   uPointer: { value: new THREE.Vector3(9, 9, 0) },
   uAspect: { value: 1 },
@@ -82,10 +86,12 @@ in float delay;
 in vec4 look;
 uniform mat4 uFrom, uTo, uStars;
 uniform float uMix, uDrift, uStarAlpha, uScale, uPixel, uGrain, uStar, uAspect;
+uniform vec2 uStarOut;
 uniform vec3 uSpout, uPointer;
 uniform vec3 uColors[5];
 out vec4 vColor;
 flat out vec2 vTurn;
+flat out float vStar;
 void main() {
   // The stars wheel slowly as the night passes, and come back round.
   vec2 s = vec2(fract((star.x + uDrift) * .5 + .5) * 2. - 1., star.y);
@@ -104,9 +110,15 @@ void main() {
   float d = length(away);
   clip.xy += normalize(away + 1e-5) / vec2(uAspect, 1.) * uPointer.z * (1. - resting) * .09 * pow(max(0., 1. - d / .16), 2.) * clip.w;
   gl_Position = clip;
-  float size = .62 + look.y * .76;
+  // Like real stars: a few bright ones, many faint ones. They come out one by one, brightest first,
+  // overhead before the horizon, so the sky never turns into noise.
+  float rank = look.z, shine = pow(rank, 22.), cut = 1. - mix(uStarOut.x, uStarOut.y, smoothstep(-1., 1., star.y));
+  float out_ = smoothstep(cut - .015, cut + .015, rank);
+  float size = mix(.62 + look.y * .76, 1. + .5 * pow(rank, 5.) + 1.75 * shine, resting);
   gl_PointSize = max(uPixel * .9, mix(uGrain * uScale / clip.w, uStar * uPixel, resting) * size);
-  vColor = vec4(uColors[int(look.x * 255. + .5)], mix(1., uStarAlpha * (.55 + .45 * look.z), resting));
+  vColor = vec4(uColors[int(look.x * 255. + .5)], mix(1., out_ * uStarAlpha * mix(.5, 1., max(shine, pow(rank, 5.) * .6)), resting));
+  if (resting > .5 && out_ <= 0.) gl_Position = vec4(2., 2., 2., 1.);
+  vStar = resting;
   float turn = look.w * 6.283;
   vTurn = vec2(cos(turn), sin(turn));
 }`;
@@ -114,12 +126,14 @@ void main() {
 const fragmentShader = /* glsl */ `
 in vec4 vColor;
 flat in vec2 vTurn;
+flat in float vStar;
 out vec4 color;
 void main() {
-  // A grain is a small chip, not a dot: a turned square with its corners off.
+  // A grain is a small chip, not a dot: a turned square with its corners off. A star is a small diamond.
   vec2 p = gl_PointCoord * 2. - 1.;
+  float diamond = (abs(p.x) + abs(p.y)) * .96;
   p = vec2(p.x * vTurn.x - p.y * vTurn.y, p.x * vTurn.y + p.y * vTurn.x);
-  float d = max(max(abs(p.x), abs(p.y)) * 1.22, (abs(p.x) + abs(p.y)) * .92);
+  float d = mix(max(max(abs(p.x), abs(p.y)) * 1.22, (abs(p.x) + abs(p.y)) * .92), diamond, vStar);
   float w = fwidth(d);
   float a = 1. - smoothstep(1. - w, 1. + w * .2, d);
   if (a * vColor.a < .02) discard;
@@ -169,7 +183,10 @@ function Points({ all, night }: { all: Papers; night: Night }) {
     u.uSpout.value.set(to.at[0], to.at[1] + 26, to.at[2] - 6);
     u.uDrift.value = (world.place?.time ?? 0) * 0.35;
     for (let i = 0; i < 5; i++) blend(m, GRAINS.night[i], GRAINS.night[i], GRAINS.dawn[i]).forEach((v, c) => { u.uColors.value[i * 3 + c] = v; });
-    u.uStarAlpha.value = m.dusk * 0.42 + m.night * 0.95 + m.dawn * smooth(1, 0.9, m.dawn) * 0.5;
+    u.uStarAlpha.value = m.dusk * 0.8 + m.night + m.dawn * smooth(1, 0.9, m.dawn) * 0.5;
+    // About as many stars to the square inch on every screen, up to all of them.
+    const share = STARS.share;
+    u.uStarOut.value.set(clamp((m.dusk * 0 + m.night * 0.14) * share), clamp((m.dusk * 0.2 + m.night * 0.52) * share));
   }, 3);
   return <primitive object={points} renderOrder={5} />;
 }

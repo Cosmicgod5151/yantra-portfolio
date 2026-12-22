@@ -3,7 +3,7 @@
 /** Every visible text on the page now: its colour, size, place, and whether red is used where nothing can be pressed. */
 export const readPage = () => {
   const out = [], red = new Set(), REDS = ["rgb(229, 55, 42)", "rgb(196, 40, 28)"];
-  const canPress = "a, button, input, label, summary, select, [role=button], .scale-marble";
+  const canPress = "a, button, input, label, summary, select, [role=button], [data-marble]";
   const seen = (el) => { const s = getComputedStyle(el); return s.visibility !== "hidden" && s.display !== "none" && Number(s.opacity) > 0.05; };
   for (const el of document.querySelectorAll("body *")) {
     if (el.closest("svg, canvas, script, style, .stage, .poster") && !el.matches("svg *")) continue;

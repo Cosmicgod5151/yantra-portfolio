@@ -107,3 +107,12 @@ html[data-world="off"] .needs-3d { display: none; }
 html[data-world="off"] .pin { display: none; }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } .block-button, .block-button::before, .block-button::after { transition: none; } }
+
+/* A block of stone for words that need solid ground behind them. Front, top and side, like the buildings. */
+.slab { --face: var(--ink); --cap: #33386B; --cheek: #0B0E2A; --up: 10px; --out: 15px; position: relative; padding: 26px 28px 28px; background: var(--face); color: var(--bone); --text: var(--bone); --text-away: var(--ink); }
+.slab::before, .slab::after { content: ""; position: absolute; }
+.slab::before { left: 0; right: 0; bottom: calc(100% - .5px); height: var(--up); background: var(--cap); transform-origin: 0 100%; transform: skewX(-56.3deg); }
+.slab::after { top: 0; bottom: 0; left: calc(100% - .5px); width: var(--out); background: var(--cheek); transform-origin: 0 0; transform: skewY(-33.7deg); }
+.slab.bone { --face: var(--bone); --cap: #FFFFFF; --cheek: #D3C7CC; color: var(--ink); --text: var(--ink); --text-away: var(--bone); }
+.slab.plum { --face: var(--plum); --cap: #8A4C84; --cheek: #3B1A40; }
+.slab.cobalt { --face: var(--cobalt); --cap: #4F7AEE; --cheek: #142678; }

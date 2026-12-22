@@ -38,6 +38,10 @@ The site always uses port **3200** (his Indence app uses 3000 and 8000). Pass `-
 | `npm run check:site` | Builds, then opens the site at four sizes, by keyboard only, with reduced motion, without WebGL and on a slowed processor. `-- --no-build` and `-- --no-fps` skip parts |
 | `npm run shoot -- --at opening:0.5,0.3 --size laptop,phone --name x` | Repeatable pictures at any point of the night, plus one contact sheet in `docs/morning`. All options are at the top of `scripts/shoot.mjs` |
 | `npm run posters` | Remakes the still picture of every station in `public/posters`. Run it after a station's look changes |
+| `npm run resume` | Prints `public/resume.pdf` from the last build. Run it after changing `content/read/resume.mdx`, `facts.json`, `profile.json` or `certificates.json` |
+| `npm run listen` | Records any stretch of the night without speakers and measures it with earshot |
+| `npm run sound` | Makes the sound bank again with earshot |
+| `npm run lighthouse` | Lighthouse scores for the home page and `/read` |
 | `npm run typecheck`, `npm test` | Types, and tests for the engine's maths |
 
 Stations and grain formations are found and baked by themselves before `dev` and `build` (`npm run stations`, `npm run bake`).

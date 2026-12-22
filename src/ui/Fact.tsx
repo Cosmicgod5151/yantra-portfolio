@@ -16,7 +16,7 @@ export function Fact({ id, children }: { id: string; children?: ReactNode }) {
       <span popover="auto" id={key} role="note" className="source" style={{ positionAnchor: `--${key}` } as never} data-source={id}>
         <span className="source-say">{fact.say}</span>
         <span className="source-from">Source: {source.file}{source.where ? `, ${source.where}` : ""}</span>
-        {source.url ? <a href={source.url} target="_blank" rel="noreferrer">Open the source</a> : <span className="source-own">Read from his own files. Not published online.</span>}
+        {source.url ? <a href={source.url} target="_blank" rel="noreferrer">Open the source</a> : <span className="source-own">Read from the project's own files. Not published online.</span>}
       </span>
     </>
   );

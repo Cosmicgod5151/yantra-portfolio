@@ -19,7 +19,7 @@ export const ALLOWED = [
   /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+20\d\d\b/g, /\b20[12]\d\b(?!\s*(?:papers|passages|tests|questions))/g,
   /\bLevel [1-7]\b/g, /\bLevels [1-7] (?:to|and) [1-7]\b/g,
   /\bHER2\b/g, /\bBGE-M3\b/gi, /\bbge-reranker-v2-m3\b/gi, /\bbge-m3\b/gi, /\bYOLOv?\d+\w?\b/g, /\bGemini(?: [\d.]+)? (?:Flash|Pro|Decision 1)\b/g, /\bDecision 1\b/g,
-  /\bmAP@50(?:-95)?\b/g, /\bCSET431\b/g, /\bCC BY 4\.0\b/g, /\bInnovation Hangar v2\b/g, /\bNext\.js 1\d\b/g, /\bThree\.js\b/g, /\bWebGL ?2\b/g, /\bGPT-\d\b/g, /\b3D\b/g, /\b2D\b/g, /\bF1\b/g, /\bTop 10\b/g,
+  /\bmAP@50(?:-95)?\b/g, /\brecall@10\b/g, /\bCSET431\b/g, /\bCC BY 4\.0\b/g, /\bInnovation Hangar v2\b/g, /\bNext\.js 1\d\b/g, /\bThree\.js\b/g, /\bWebGL ?2\b/g, /\bGPT-\d\b/g, /\b3D\b/g, /\b2D\b/g, /\bF1\b/g, /\bTop 10\b/g,
   /\bINR|24\/7\b/g, /\bPart [1-9]\b/g,
 ];
 const leftOver = (t) => { for (const a of ALLOWED) t = t.replace(a, " "); return t.match(/\S*\d\S*/g) ?? []; };
@@ -63,6 +63,8 @@ const same = (id, value) => { const f = known.get(id); if (f && Math.abs(f.value
 const p = data("papers.json"), r = data("indence-runs.json").answered, a = data("aircraft.json"), d = data("drowsiness.json").models.at(-1);
 same("indence.papers.findable", p.count); same("indence.passages", p.passages); same("indence.papers.stored", p.storedPapers);
 same("indence.run.fused", r.candidates.length); same("indence.run.rightPatients", r.candidates.filter((c) => c.rightPatients).length); same("indence.run.chosen", r.candidates.filter((c) => c.chosen).length);
+const last = (v) => v ?? Infinity, ranks = data("indence-ranks.json").rows;
+same("indence.ranks.better", ranks.filter((x) => last(x[6]) < last(x[5])).length); same("indence.ranks.worse", ranks.filter((x) => last(x[6]) > last(x[5])).length); same("aircraft.target.map50", a.targets.map50);
 same("aircraft.rounds", a.rounds.length); same("aircraft.bestRound", a.best.round); same("aircraft.map50", a.best.map50); same("aircraft.biggerModel.map50", a.biggerModel.best.map50);
 same("drowsiness.tested", d.tested); same("drowsiness.awakeFound", d.awakeRight); same("drowsiness.accuracy", d.accuracy); same("drowsiness.balancedAccuracy", d.balancedAccuracy);
 

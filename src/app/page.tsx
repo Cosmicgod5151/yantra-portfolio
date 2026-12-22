@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <>
       <Driver stops={stops} />
-      <Controls />
+      <div className="ui"><Controls /><Scale stops={stops} /></div>
       <main>
         {stations.map((s, i) => {
           const Words = words[s.slug];
@@ -23,7 +23,6 @@ export default function Home() {
           );
         })}
       </main>
-      <Scale stops={stops} />
     </>
   );
 }

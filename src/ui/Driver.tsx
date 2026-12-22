@@ -16,7 +16,37 @@ let ys: number[] = [0, 1], ps: number[] = [0, 1];
 const progressAt = (y: number) => { const i = Math.min(find(ys, y), ys.length - 2); return clamp(lerp(ps[i], ps[i + 1], clamp((y - ys[i]) / (ys[i + 1] - ys[i] || 1)))); };
 export const scrollFor = (p: number) => { const i = Math.min(find(ps, p), ps.length - 2); return lerp(ys[i], ys[i + 1], clamp((p - ps[i]) / (ps[i + 1] - ps[i] || 1e-9))); };
 
+/** Every block of words, with the scroll positions between which it stands still. */
+let beats: { el: HTMLElement; from: number; to: number; state: string }[] = [];
+
+/**
+ * Words never slide across the picture. They stand still while a slanted edge of light crosses the
+ * screen and brings them in; later a shadow with the same edge takes them away, left to right, the way
+ * it would on a sundial.
+ */
+function light(y: number) {
+  const sweep = Math.max(1, innerHeight * 0.4);
+  for (const b of beats) {
+    const before = b.from - y, after = y - b.to;
+    let state = "out", clip = "polygon(0 0, 0 0, 0 0)", move = "none";
+    if (before <= 0.5 && after <= 0.5) { state = "in"; clip = "none"; }
+    else if (before > 0 && before < sweep) {
+      const edge = (1 - before / sweep) * 122;
+      state = "in"; move = `0 ${(-before).toFixed(1)}px`;
+      clip = `polygon(0 0, ${edge.toFixed(2)}% 0, ${(edge - 22).toFixed(2)}% 100%, 0 100%)`;
+    } else if (after > 0 && after < sweep) {
+      const edge = (after / sweep) * 122;
+      state = "in"; move = `0 ${after.toFixed(1)}px`;
+      clip = `polygon(${edge.toFixed(2)}% 0, 130% 0, 130% 100%, ${(edge - 22).toFixed(2)}% 100%)`;
+    }
+    b.el.style.clipPath = clip;
+    b.el.style.translate = move;
+    if (b.state !== state) b.el.dataset.light = b.state = state;
+  }
+}
+
 function measure(stops: Stop[]) {
+  beats = [];
   const pairs: [number, number][] = [[0, 0]], top = (el: Element) => el.getBoundingClientRect().top + scrollY;
   const end = document.documentElement.scrollHeight - innerHeight;
   stops.forEach((s, i) => {
@@ -24,10 +54,15 @@ function measure(stops: Stop[]) {
     if (!section) return;
     if (i) pairs.push([top(section) - innerHeight / 2, s.start]);
     section.querySelectorAll<HTMLElement>("[data-from]").forEach((beat) => {
-      const stay = beat.firstElementChild as HTMLElement, y = top(beat);
-      pairs.push([y, lerp(s.start, s.end, Number(beat.dataset.from))], [y + Math.max(1, beat.offsetHeight - stay.offsetHeight), lerp(s.start, s.end, Number(beat.dataset.to))]);
+      const stay = beat.firstElementChild as HTMLElement, y = top(beat), end = y + Math.max(1, beat.offsetHeight - stay.offsetHeight);
+      beats.push({ el: stay, from: y, to: end, state: "" });
+      pairs.push([y, lerp(s.start, s.end, Number(beat.dataset.from))], [end, lerp(s.start, s.end, Number(beat.dataset.to))]);
     });
   });
+  // The first words are there from the start and the last ones stay to the end.
+  const last = beats[beats.length - 1];
+  if (beats[0]) beats[0].from = Math.min(beats[0].from, 0);
+  if (last && Number(last.el.parentElement!.dataset.to) >= 1) last.to = Math.max(last.to, end);
   pairs.push([Math.max(1, end), 1]);
   // Both lists must rise, or the marble would jump.
   ys = []; ps = [];
@@ -60,7 +95,16 @@ export function Driver({ stops }: { stops: Stop[] }) {
 
     const lenis = world.still || world.reduced ? null : new Lenis({ lerp: 0.12, wheelMultiplier: 0.9, anchors: false });
     let held: number | null = null, stillAt = -1;
+    /** The words on screen ask the stars behind them to be quiet. Mark them with data-quiet. */
+    const hush = () => {
+      const boxes = [...document.querySelectorAll("[data-quiet]")].filter((el) => !el.closest('[data-light="out"]')).map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width && r.bottom > 0 && r.top < innerHeight).slice(0, 4)
+        .map((r) => [(r.left / innerWidth) * 2 - 1, 1 - (r.top / innerHeight) * 2, (r.right / innerWidth) * 2 - 1, 1 - (r.bottom / innerHeight) * 2]);
+      if (String(boxes) !== String(world.quiet)) { world.quiet = boxes; world.touch(); }
+    };
     const read = () => {
+      light(scrollY);
+      hush();
       if (held !== null) return;
       const p = progressAt(scrollY);
       if (!world.reduced) { world.target = p; return; }
@@ -118,6 +162,16 @@ export function Driver({ stops }: { stops: Stop[] }) {
     sizes.observe(document.querySelector("main")!);
     addEventListener("resize", fit);
     addEventListener("scroll", read, { passive: true });
+    // Tabbing into words that aren't lit brings them into the light.
+    const focus = (e: FocusEvent) => {
+      const b = beats.find((x) => x.el.contains(e.target as Node));
+      if (!b || (scrollY >= b.from - 1 && scrollY <= b.to + 1)) return;
+      pause();
+      held = null;
+      const y = scrollY < b.from ? b.from + 1 : b.to - 1;
+      if (lenis) lenis.scrollTo(y, { duration: 0.5, force: true }); else scrollTo({ top: y, behavior: "instant" });
+    };
+    addEventListener("focusin", focus);
     document.fonts?.ready.then(fit);
     if (location.hash) { const s = stops.find((x) => "#" + x.slug === location.hash); if (s) seek(s.start + 1e-4); }
 
@@ -140,11 +194,18 @@ export function Driver({ stops }: { stops: Stop[] }) {
       }).catch(() => { root.dataset.world = "off"; });
       if (world.still) start(); else setTimeout(start, 60);
     }
-    const off = world.listen(() => { if (world.ready && root.dataset.world !== "on") root.dataset.world = "on"; });
+    const off = world.listen(() => {
+      if (world.ready && root.dataset.world !== "on") root.dataset.world = "on";
+      // Words turn from pale to dark at the moment the sky is halfway to morning.
+      const t = world.place?.time ?? 0, sky = t < 0.18 ? "dusk" : t < 0.82 ? "night" : "dawn";
+      if (root.dataset.sky !== sky) root.dataset.sky = sky;
+      const at = world.place?.segment.station.slug;
+      if (at && root.dataset.at !== at) root.dataset.at = at;
+    });
     return () => {
       gone = true;
       off(); cancelAnimationFrame(frame); sizes.disconnect(); lenis?.destroy();
-      removeEventListener("resize", fit); removeEventListener("scroll", read);
+      removeEventListener("resize", fit); removeEventListener("scroll", read); removeEventListener("focusin", focus);
       world.glide = world.jump = null;
       for (const e of TAKES_OVER) removeEventListener(e, taken);
       pause();

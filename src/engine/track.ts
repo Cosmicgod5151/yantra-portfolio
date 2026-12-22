@@ -4,6 +4,9 @@
 import type { NoteEvent, V3 } from "./contract.ts";
 import { len3, lerp3, sub3 } from "./math.ts";
 
+/** The marble's radius: a bit bigger than a doorway is wide. Every path is drawn for its middle. */
+export const RADIUS = 0.95;
+
 const DT = 1 / 90;
 /** Heavier than life-size, so a stone marble this big still feels quick to watch. */
 const G = 34;

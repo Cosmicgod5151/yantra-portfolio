@@ -1,22 +1,77 @@
 "use client";
-// A plain stand-in, to prove the machine works. The real opening replaces it in step 1.
+// The opening: eight buildings that spell his name, the star about to fall on the first, and the great arc.
+import { useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import * as THREE from "three";
 import type { StationProps } from "@/engine/contract";
 import { Building, Ground } from "@/engine/Building";
-import { LETTERS, STEP } from "./station";
+import { CASTS } from "@/engine/toon";
+import { RADIUS, sink } from "@/engine/track";
+import { world } from "@/engine/world";
+import { greatArc } from "./arc";
+import { letters } from "./hand";
+import { BUILD } from "./letters";
+import { ARC, CATCH, GIVE_WAY, PLAZA, PLOTS } from "./plan";
+
+/**
+ * The shadow is drawn like the rest of the poster: each letter throws the shadow of its front wall alone, so
+ * light still comes through every opening and the ground spells the name again.
+ */
+const SEEN = new THREE.Layers(), THROWS = new THREE.Layers();
+THROWS.set(CASTS);
 
 const PAINT = ["cobalt", "bone", "plum", "mint", "brick", "bone", "cobalt", "mint"] as const;
 
-export default function Scene(_: StationProps) {
+export default function Scene({ layout }: StationProps) {
+  const steps = useRef<(THREE.Group | null)[]>([]), tall = layout === "tall";
+  // A letter gives way under the marble, and again when somebody presses it.
+  useFrame(() => {
+    const place = world.place;
+    if (place?.segment.station.slug !== "opening") return;
+    const { notes, seconds } = place.segment;
+    steps.current.forEach((g, i) => { if (g) g.position.y = sink((place.u - notes[i].at) * seconds, GIVE_WAY) + letters.depth(i, 0.55); });
+  }, 5);
   return (
     <>
-      <Ground />
-      <Building make={(m) => {
-        [...LETTERS].forEach((_, i) => {
-          m.box({ at: [i * STEP.width, 0, 0], size: [STEP.width, STEP.top(i), STEP.depth], paint: PAINT[i] });
-          m.door({ at: [i * STEP.width, 0, STEP.depth / 2], size: [0.9, 1.7] });
-        });
-        m.arc({ at: [86, 22, -30], inner: 18, outer: 22, from: 180, to: 360, depth: 5, paint: "sandstone" });
-      }} />
+      {tall ? <Plazas /> : <Ground />}
+      {PLOTS[layout].map((p, i) => (
+        <group key={layout + i} name={`letter-${i}`} ref={(g) => { steps.current[i] = g; }}>
+          <Building make={(m) => BUILD[p.letter](m, p, PAINT[i])} layers={SEEN} />
+          <Building make={(m) => BUILD[p.letter](m, { ...p, d: 0.04 }, PAINT[i], true)} layers={THROWS} />
+        </group>
+      ))}
+      {/* On a phone a far-off arc closes the first picture; the marble's own arc stands to the right, out of sight. */}
+      {(tall ? [ARC.tall, ARC.near] : [ARC.wide]).map((arc, i) => (
+        <group key={layout + i}>
+          <Building make={(m) => greatArc(m, arc, arc === ARC.tall ? PLAZA.high : 0)} layers={SEEN} />
+          <Building make={(m) => greatArc(m, arc, arc === ARC.tall ? PLAZA.high : 0, true)} layers={THROWS} />
+        </group>
+      ))}
+      <WayOut {...(tall ? CATCH.near : CATCH.wide)} />
     </>
+  );
+}
+
+/** A low wall with a channel on top catches the marble after its jump and leads it to the edge of the terrace. */
+function WayOut({ x, y, z }: { x: number; y: number; z: number }) {
+  return (
+    <Building deps={[x, y, z]} make={(m) => {
+      m.channel({ points: [[x - 1, y + 0.25, z], [x + 3, y, z], [x + 12, y - 0.3, z]], radius: RADIUS, paint: "sandstone" });
+      m.box({ at: [x + 5.5, 0, z], size: [13, y - RADIUS - 0.4, 2.4], paint: "sandstone" });
+      m.box({ at: [x + 5.5, 0, z], size: [14.4, 0.5, 3.8], paint: "brick" });
+      for (let i = 0; i < 3; i++) m.door({ at: [x + 1.5 + i * 4, 0.5, z + 1.2], size: [0.6, 1.1] });
+    }} />
+  );
+}
+
+/** Two flat grounds and the giant steps between them. */
+function Plazas() {
+  return (
+    <Building userData={{ floor: true }} make={(m) => {
+      const { high, edge, steps, tread } = PLAZA, wide = 300, far = 200;
+      m.box({ at: [0, -0.5, 0], size: [wide, 0.5, far], paint: "floor" });
+      for (let i = 0; i < steps; i++) m.box({ at: [-100, 0, edge - tread * (i + 0.5)], size: [wide - 40, (high * (i + 1)) / steps, tread], paint: "floor" });
+      m.box({ at: [-100, 0, edge - tread * steps - far / 2], size: [wide - 40, high, far], paint: "floor" });
+    }} />
   );
 }

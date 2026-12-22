@@ -12,6 +12,7 @@ import { GRAINS, blend, mood } from "./palette";
 import { loadPapers, papers, type Papers } from "./papers";
 import { quality } from "./quality";
 import { useSignal } from "./signal";
+import { skyUniforms } from "./Sky";
 import { world } from "./world";
 
 const STEPS = 256;
@@ -65,22 +66,48 @@ export const grainUniforms = {
   uTo: { value: new THREE.Matrix4() },
   uStars: { value: skyMatrix },
   uMix: { value: 0 },
-  uDrift: { value: 0 },
+  /** How far the sky has turned round its pole, and the chart on the sky: the pole's x and y, then its radius both ways. */
+  uTurn: { value: 0 },
+  uChart: { value: new THREE.Vector4(0, 0, 1, 1) },
+  /** The first stars come out at the top. How much each band of sky shows, and how bright a star must be to be seen. */
+  uEdges: skyUniforms.uEdges,
+  uBandStars: { value: new Float32Array(5) },
+  uFaint: { value: 0 },
+  uPale: { value: 0 },
+  /** The parts of the screen that belong to words: left, top, right, bottom, -1 to 1. Stars step back there. */
+  uQuiet: { value: Array.from({ length: 4 }, () => new THREE.Vector4(9, 9, 9, 9)) },
   uSpout: { value: new THREE.Vector3() },
   uColors: { value: new Float32Array(15) },
-  uStarAlpha: { value: 0.4 },
   /** Pixels per world unit at distance 1, and pixels per CSS pixel. */
   uScale: { value: 1000 },
   uPixel: { value: 1 },
   /** Size of a grain at rest in a shape, in units, and of a star, in pixels. */
   uGrain: { value: 0.16 },
-  uStar: { value: 1.7 },
+  uStar: { value: 1 },
   /** The star someone is pointing at: drawn larger. */
   uPicked: { value: -1 },
   /** Where the visitor points, on screen (-1 to 1), and how strongly grains move aside. */
   uPointer: { value: new THREE.Vector3(9, 9, 0) },
   uAspect: { value: 1 },
 };
+
+/** At dusk the first stars show high up, at night all of them, at dawn the last few. */
+const BAND_STARS = { dusk: [1, 0.75, 0.3, 0, 0], night: [1, 1, 1, 0.9, 0.8], dawn: [0.9, 0.5, 0, 0, 0] };
+/** The sky turns about 70 degrees between dusk and dawn. */
+const turnAt = (time: number) => 0.35 - time * 1.2;
+
+/** Lays the chart over the sky: always the same number of stars per square centimetre, whatever the screen. */
+export function layChart(width: number, skyHeight: number) {
+  const pole = [width * 0.56, skyHeight * 0.3], reach = Math.hypot(Math.max(pole[0], width - pole[0]), Math.max(pole[1], skyHeight - pole[1]));
+  const radius = Math.max(reach * 1.02, 900);
+  grainUniforms.uChart.value.set((pole[0] / width) * 2 - 1, 1 - (pole[1] / skyHeight) * 2, radius / (width / 2), radius / (skyHeight / 2));
+  grainUniforms.uStar.value = Math.min(1.8, Math.max(1, radius / 900));
+}
+/** Where a star is on the sky plane, the same way the shader works it out. */
+function onSky(star: Float32Array, i: number): [number, number] {
+  const { uTurn, uChart } = grainUniforms, c = Math.cos(uTurn.value), n = Math.sin(uTurn.value), x = star[i * 2], y = star[i * 2 + 1], v = uChart.value;
+  return [v.x + v.z * (c * x - n * y), v.y + v.w * (n * x + c * y)];
+}
 
 const vertexShader = /* glsl */ `
 in vec2 star;
@@ -89,17 +116,22 @@ in vec4 b;
 in float delay;
 in float mark;
 in vec4 look;
+in float bright;
 uniform mat4 uFrom, uTo, uStars;
-uniform float uMix, uDrift, uStarAlpha, uScale, uPixel, uGrain, uStar, uAspect, uPicked;
+uniform float uMix, uTurn, uFaint, uPale, uScale, uPixel, uGrain, uStar, uAspect, uPicked;
+uniform vec4 uChart, uQuiet[4];
 uniform float uMark, uDim, uMarkSize;
 uniform vec3 uMarkColors[3];
 uniform vec3 uSpout, uPointer;
 uniform vec3 uColors[5];
+uniform float uEdges[5], uBandStars[5];
 out vec4 vColor;
 flat out vec2 vTurn;
+flat out float vStar;
 void main() {
-  // The stars wheel slowly as the night passes, and come back round.
-  vec2 s = vec2(fract((star.x + uDrift) * .5 + .5) * 2. - 1., star.y);
+  // The sky turns round its pole as the night passes.
+  float c = cos(uTurn), n = sin(uTurn);
+  vec2 s = uChart.xy + uChart.zw * vec2(c * star.x - n * star.y, n * star.x + c * star.y);
   vec3 sky = (uStars * vec4(s, 0., 1.)).xyz;
   vec3 from = mix((uFrom * vec4(a.xyz / ${STEPS}., 1.)).xyz, sky, a.w);
   vec3 to = mix((uTo * vec4(b.xyz / ${STEPS}., 1.)).xyz, sky, b.w);
@@ -115,9 +147,17 @@ void main() {
   float d = length(away);
   clip.xy += normalize(away + 1e-5) / vec2(uAspect, 1.) * uPointer.z * (1. - resting) * .09 * pow(max(0., 1. - d / .16), 2.) * clip.w;
   gl_Position = clip;
-  float size = .62 + look.y * .76;
-  gl_PointSize = max(uPixel * .9, mix(uGrain * uScale / clip.w, uStar * uPixel, resting) * size);
-  vColor = vec4(uColors[int(look.x * 255. + .5)], mix(1., uStarAlpha * (.55 + .45 * look.z), resting));
+  float size = .62 + look.y * .76, grain = uGrain * uScale / clip.w * size, spark = uStar * uPixel * (1. + 2.3 * bright * bright + .5 * bright);
+  gl_PointSize = max(uPixel, mix(grain, spark, resting));
+  float down = (1. - s.y) * .5, shown = down > 1. ? 0. : uBandStars[down < uEdges[0] ? 0 : down < uEdges[1] ? 1 : down < uEdges[2] ? 2 : down < uEdges[3] ? 3 : 4];
+  shown *= smoothstep(uFaint - .06, uFaint + .06, bright + .061) * (.3 + .7 * smoothstep(0., .5, bright));
+  vec2 at = clip.xy / clip.w;
+  for (int i = 0; i < 4; i++) {
+    float off = length(max(max(uQuiet[i].xw - at, at - uQuiet[i].zy), 0.) * vec2(uAspect, 1.)), wide = uQuiet[i].z - uQuiet[i].x;
+    shown *= mix(.25, 1., smoothstep(0., .04 + .1 * wide, off));
+  }
+  vColor = vec4(mix(uColors[int(look.x * 255. + .5)], vec3(1.), uPale * resting), mix(1., shown, resting));
+  vStar = resting;
   if (mark > .5) {
     vColor = mix(vColor, vec4(uMarkColors[int(mark - .5)], 1.), uMark);
     gl_PointSize = mix(gl_PointSize, max(3. * uPixel, uMarkSize * uScale / clip.w), uMark);
@@ -130,12 +170,14 @@ void main() {
 const fragmentShader = /* glsl */ `
 in vec4 vColor;
 flat in vec2 vTurn;
+flat in float vStar;
 out vec4 color;
 void main() {
-  // A grain is a small chip, not a dot: a turned square with its corners off.
+  // A grain is a small chip, not a dot: a turned square with its corners off. A star is a round dot, as on a chart.
   vec2 p = gl_PointCoord * 2. - 1.;
+  float dot = length(p);
   p = vec2(p.x * vTurn.x - p.y * vTurn.y, p.x * vTurn.y + p.y * vTurn.x);
-  float d = max(max(abs(p.x), abs(p.y)) * 1.22, (abs(p.x) + abs(p.y)) * .92);
+  float d = mix(max(max(abs(p.x), abs(p.y)) * 1.22, (abs(p.x) + abs(p.y)) * .92), dot, step(.5, vStar));
   float w = fwidth(d);
   float a = 1. - smoothstep(1. - w, 1. + w * .2, d);
   if (a * vColor.a < .02) discard;
@@ -152,6 +194,7 @@ function Points({ all, night }: { all: Papers; night: Night }) {
     g.setAttribute("star", new THREE.BufferAttribute(all.star, 2));
     g.setAttribute("look", new THREE.BufferAttribute(look, 4, true));
     g.setAttribute("mark", markBuffer);
+    g.setAttribute("bright", new THREE.BufferAttribute(all.bright, 1, true));
     const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: grainUniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false });
     const p = new THREE.Points(g, m);
     p.frustumCulled = false;
@@ -194,9 +237,12 @@ function Points({ all, night }: { all: Papers; night: Night }) {
     u.uTo.value.makeTranslation(...to.at);
     u.uMix.value = k === 0 ? 1 : clamp((p - to.start) / (to.end - to.start || 1e-6));
     u.uSpout.value.set(to.at[0], to.at[1] + 26, to.at[2] - 6);
-    u.uDrift.value = (world.place?.time ?? 0) * 0.35;
+    u.uTurn.value = turnAt(world.place?.time ?? 0);
     for (let i = 0; i < 5; i++) blend(m, GRAINS.night[i], GRAINS.night[i], GRAINS.dawn[i]).forEach((v, c) => { u.uColors.value[i * 3 + c] = v; });
-    u.uStarAlpha.value = m.dusk * 0.42 + m.night * 0.95 + m.dawn * smooth(1, 0.9, m.dawn) * 0.5;
+    BAND_STARS.dusk.forEach((v, i) => { u.uBandStars.value[i] = v * m.dusk + BAND_STARS.night[i] * m.night + BAND_STARS.dawn[i] * m.dawn; });
+    u.uFaint.value = 0.12 * m.dusk + 0.6 * m.dawn;
+    u.uPale.value = m.dawn;
+    u.uQuiet.value.forEach((v, i) => v.fromArray(world.quiet[i] ?? [9, 9, 9, 9]));
   }, 3);
   return <primitive object={points} renderOrder={5} />;
 }
@@ -211,14 +257,15 @@ export function Grains({ night }: { night: Night }) {
 export function starAt(x: number, y: number, aspect: number, reach = 0.03) {
   const all = papers.value;
   if (!all) return -1;
-  const { uDrift } = grainUniforms, e = skyMatrix.elements, view = starAt.camera;
+  const e = skyMatrix.elements, view = starAt.camera;
   if (!view) return -1;
   const v = new THREE.Vector3(), o = new THREE.Vector3(e[12], e[13], e[14]).project(view);
   const dx = v.set(e[12] + e[0], e[13] + e[1], e[14] + e[2]).project(view).x - o.x, dy = v.set(e[12] + e[4], e[13] + e[5], e[14] + e[6]).project(view).y - o.y;
   let best = -1, near = reach * reach;
   for (let i = 0; i < Math.min(all.count, quality.value.grains); i++) {
-    const s = (((all.star[i * 2] + uDrift.value) * 0.5 + 0.5) % 1) * 2 - 1;
-    const px = (o.x + s * dx - x) * aspect, py = o.y + all.star[i * 2 + 1] * dy - y, d = px * px + py * py;
+    const [sx, sy] = onSky(all.star, i);
+    if (sy < -1) continue;
+    const px = (o.x + sx * dx - x) * aspect, py = o.y + sy * dy - y, d = px * px + py * py;
     if (d < near) { near = d; best = i; }
   }
   return best;
@@ -241,7 +288,6 @@ export function anyStar() {
 export function starPlace(i: number): [number, number] | null {
   const all = papers.value, view = starAt.camera;
   if (!all || !view || i < 0) return null;
-  const s = (((all.star[i * 2] + grainUniforms.uDrift.value) * 0.5 + 0.5) % 1) * 2 - 1;
-  const v = new THREE.Vector3(s, all.star[i * 2 + 1], 0).applyMatrix4(skyMatrix).project(view);
+  const v = new THREE.Vector3(...onSky(all.star, i), 0).applyMatrix4(skyMatrix).project(view);
   return [v.x, v.y];
 }

@@ -4,10 +4,14 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { shared } from "./toon";
 
+/** Where each band ends, as a share of the sky. They get thinner towards the horizon, as a real dusk does. */
+export const BANDS = [0.3, 0.6, 0.78, 0.91, 1];
+
 export const skyUniforms = {
   uBands: { value: new Float32Array(15) },
   uHorizon: { value: 0.8 },
   uTones: shared.uTones,
+  uEdges: { value: Float32Array.from(BANDS) },
 };
 
 export function Sky() {
@@ -21,15 +25,15 @@ export function Sky() {
 uniform vec3 uBands[5];
 uniform float uHorizon;
 uniform vec3 uTones[4];
+uniform float uEdges[5];
 in float vY;
 out vec4 color;
 void main() {
-  float y = vY / max(uHorizon, .0001) * 5., px = fwidth(y);
-  int i = int(clamp(floor(y), 0., 4.));
-  vec3 c = uBands[i];
+  float y = vY / max(uHorizon, .0001), px = fwidth(y);
   // One soft pixel between bands, so the edges are clean on every screen.
-  if (i < 4) c = mix(c, uBands[i + 1], smoothstep(1. - px, 1., fract(y)));
-  color = vec4(mix(c, uTones[0], smoothstep(-px, 0., y - 5.)), 1.);
+  vec3 c = uBands[0];
+  for (int i = 0; i < 4; i++) c = mix(c, uBands[i + 1], smoothstep(-px, 0., y - uEdges[i]));
+  color = vec4(mix(c, uTones[0], smoothstep(-px, 0., y - 1.)), 1.);
 }`,
     });
     return [g, m] as const;

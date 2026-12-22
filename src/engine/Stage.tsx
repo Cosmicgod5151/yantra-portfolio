@@ -7,7 +7,7 @@ import { stations } from "@/stations/generated/data";
 import { scenes } from "@/stations/generated/scenes";
 import type { Layout, StationProps } from "./contract";
 import { eyes } from "@/audio";
-import { Grains, grainUniforms, grainsAt, grainsInShape, setBlocked, skyMatrix, starAt } from "./Grains";
+import { Grains, grainUniforms, grainsAt, grainsInShape, layChart, setBlocked, skyMatrix, starAt } from "./Grains";
 import { placeHotspots } from "./hotspots";
 import { FOV, aim, skyPlane, viewAt, type View } from "./lens";
 import { Marble } from "./Marble";
@@ -87,6 +87,7 @@ function Loop({ night }: { night: Night }) {
     shared.uHorizonPx.value = (1 - view.horizon) * size.height * gl.getPixelRatio();
     aim(camera, view, aspect);
     skyPlane(camera, view, skyMatrix);
+    layChart(size.width, size.height * Math.max(0.25, view.horizon));
     const dpr = gl.getPixelRatio();
     grainUniforms.uScale.value = (size.height * dpr) / (2 * Math.tan((FOV * Math.PI) / 360));
     grainUniforms.uPixel.value = dpr;

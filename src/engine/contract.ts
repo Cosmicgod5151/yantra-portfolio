@@ -7,7 +7,7 @@
 //   content/stations/<slug>/*.mdx       the words and claims themselves
 import type { ComponentType } from "react";
 
-/** x to the right, y up, z towards the viewer. One unit is about the height of a small doorway. */
+/** x to the right, y up, z towards the viewer. A doorway is 1 wide and 2 high; the marble's radius is 0.95. */
 export type V3 = [number, number, number];
 /** "tall" is a screen higher than it is wide, such as a phone. */
 export type Layout = "wide" | "tall";

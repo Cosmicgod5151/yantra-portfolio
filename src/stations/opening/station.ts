@@ -1,25 +1,45 @@
 import type { Station, V3 } from "@/engine/contract";
-import { Track } from "@/engine/track";
+import { RADIUS, Track } from "@/engine/track";
+import { ARC, CATCH, GIVE_WAY, PLOTS, landing, type Plot } from "./plan";
 
-export const LETTERS = "ASHIRWAD";
-export const STEP = { width: 6.4, depth: 7, top: (i: number) => 26 - i * 2.1 };
 /** The theme: his name in German note names, A Es H, then home to D. */
-const TUNE = ["A4", "Eb5", "B4", "D5", "D4", "E4", "A4", "D5"];
-export const stepAt = (i: number): V3 => [i * STEP.width, STEP.top(i) + 0.62, 0];
+export const TUNE = ["A4", "Eb5", "B4", "D5", "D4", "E4", "A4", "D5"];
 
-const track = new Track([8, 44, 0]).fall(stepAt(0), 1.3, { voice: "stone", note: TUNE[0], force: 1 });
-for (let i = 1; i < 8; i++) track.hop(stepAt(i), 3.4, { voice: "stone", note: TUNE[i], force: 0.8 });
-track.hop([54, 9, 0], 3).roll([[58, 3, 0], [64, 0.8, 0], [72, 0.7, 0]], { seconds: 2.4 });
-const { path, pace, notes, rolls, seconds } = track.done();
+const on = (p: Plot): V3 => { const [x, y, z] = landing(p); return [x, y + RADIUS, z]; };
+/** The star falls on the first letter and hops down the rest. Each letter gives way and sends it on. */
+function descend(plots: Plot[], from: V3) {
+  const track = new Track(from).fall(on(plots[0]), 1.5).land({ voice: "stone", note: TUNE[0], force: 1 }, GIVE_WAY);
+  for (let i = 1; i < 8; i++) track.hop(on(plots[i]), 2.6 + (i === 4 ? 1.2 : 0)).land({ voice: "stone", note: TUNE[i], force: i === 4 ? 0.9 : 0.78 }, GIVE_WAY);
+  return track;
+}
+/** Into the great arc, down and up its far side, off the horn and into the channel that leads to the well. */
+function swing(track: Track, { x, y, z, r, thick }: typeof ARC.wide, { x: cx, y: cy }: typeof CATCH.wide) {
+  const inside = r - thick - RADIUS, ring = (degrees: number): V3 => { const a = (degrees * Math.PI) / 180; return [x + Math.cos(a) * inside, y + Math.sin(a) * inside, z]; };
+  return track.hop(ring(194), 2.4).touch({ voice: "brass", step: 0, force: 0.75 })
+    .roll([208, 226, 248, 270, 292, 314, 334, 350, 358].map(ring), { seconds: 1.75, enter: 13, leave: 9 })
+    .hop([cx + 2, cy, z], 2.6).touch({ voice: "wood", step: 0, force: 0.7 })
+    .roll([[cx + 6, cy, z], [cx + 12, cy - 0.3, z]], { seconds: 1.5, enter: 9, leave: 4 });
+}
+const wide = swing(descend(PLOTS.wide, [11.6, 35.1, -2.1]), ARC.wide, CATCH.wide).done();
+const tall = swing(descend(PLOTS.tall, [-3.4, 32.8, -38.1]).hop([32, RADIUS, -10], 2).touch({ voice: "stone", step: -3, force: 0.6 }), ARC.near, CATCH.near).done();
 
 const opening: Station = {
   slug: "opening", order: 1, title: "I build instruments", time: [0, 0.12],
   oneLine: "AI/ML engineer and web designer. Final-year B.Tech at Bennett University, open to roles and website projects.",
-  path, pace, notes, rolls, seconds, formation: "sky", formations: [{ name: "sky", from: 0, to: 0.01 }],
+  ...wide, star: [0, wide.notes[0].at], formation: "sky", formations: [{ name: "sky", from: 0, to: 0 }],
   camera: [
-    { at: 0, look: [30, 15, 0], yaw: 14, pitch: 7, fit: [66, 40], words: "none", horizon: 0.8 },
-    { at: 1, look: [44, 12, 0], yaw: 10, pitch: 7, fit: [66, 40], words: "none", horizon: 0.8 },
+    { at: 0, look: [49, 12.6, 0], yaw: 25, pitch: 17, fit: [84, 48.5], words: "none", horizon: 0.595 },
+    { at: 0.56, look: [50, 12.4, 0], yaw: 25, pitch: 17, fit: [83, 48], words: "none", horizon: 0.595 },
+    { at: 0.86, look: [80, 9, -22], yaw: 25, pitch: 17, fit: [56, 33], words: "none", horizon: 0.55 },
   ],
   room: "open", skills: [], claims: [{ text: "Every star is a research paper:", factId: "indence.papers.findable" }], poster: "/posters/opening", posterAt: 0,
+  tall: {
+    ...tall, star: [0, tall.notes[0].at],
+    camera: [
+      { at: 0, look: [19.2, 22.3, 0], yaw: 25, pitch: 17, fit: [38, 42.5], horizon: 0.339 },
+      { at: 0.6, look: [19.2, 22.3, 0], yaw: 25, pitch: 17, fit: [38, 42.5], horizon: 0.339 },
+      { at: 0.88, look: [62, 8, -12], yaw: 25, pitch: 17, fit: [40, 40], words: "none", horizon: 0.42 },
+    ],
+  },
 };
 export default opening;

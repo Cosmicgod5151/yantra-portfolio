@@ -1,5 +1,7 @@
 # How to build this with Claude Code
 
+Two ways to build: step by step with your notes (below), or [overnight in one go](#overnight-one-prompt).
+
 Open a **new session** in the `Portfolio` folder for each prompt. Paste one, look at the result, give notes until you love it, commit, then move on.
 
 | Prompt | You get | You decide |
@@ -93,11 +95,21 @@ preview link first. Do not publish until I say so.
 
 Once Prompt 4 is done: `/add-project` followed by the folder path of the new project.
 
+## Overnight: one prompt
+
+Builds as much as it can alone, most important parts first, following [OVERNIGHT.md](OVERNIGHT.md). Use model Opus, effort High, permission mode Auto. Keep the laptop plugged in, the lid open and the Claude app running.
+
+```
+/goal Build my portfolio website tonight while I sleep. Read CLAUDE.md, docs/SPEC.md and docs/OVERNIGHT.md first, then follow docs/OVERNIGHT.md exactly, step by step, in its order. Don't ask me anything and don't wait for me: decide, write the decision in docs/MORNING.md and keep going. If you were interrupted, read docs/MORNING.md and git log, then continue from the first unfinished step. Commit after every step. Never publish, deploy or push. The goal is met only when docs/MORNING.md marks every step as done, or as skipped with a reason, everything is committed, and your last message shows the real output of npm run build, npm run check:claims and npm run check:site passing. Stop after 80 turns, or when my weekly limit reaches 80%, even if it isn't met, and make sure docs/MORNING.md says where you got to.
+```
+
+In the morning, open [MORNING.md](MORNING.md). Then go back to prompts 1 and 2 with your own notes on the look and the sound.
+
 ## Working well with Claude Code
 
 - **Give notes like a film director.** "Keep the shadows. The arc looks thin, make it feel like stone." One or two changes at a time, with a screenshot.
 - **Don't rush prompts 1 and 2.** They set the quality of everything after them.
-- **`ultracode` runs many agents at once** and uses far more of your plan, so use it only for prompts 4 and 6. A card asks you to approve the run. If no card appears, type the word `ultracode` yourself instead of pasting it. On a Pro plan, turn on "Dynamic workflows" in settings first. It can't ask you questions while it runs, so settle decisions before you start.
+- **`ultracode` runs many agents at once** and uses far more of your plan, so use it only for prompts 4 and 6. On the Pro plan one run can use up a whole 5-hour limit, so start it right after a reset, with no other session running. A card asks you to approve the run. If no card appears, type the word `ultracode` yourself instead of pasting it. On a Pro plan, turn on "Dynamic workflows" in settings first. It can't ask you questions while it runs, so settle decisions before you start.
 - **Commit after every step you like.** Say "commit this". Then you can always go back.
 - **If a fix fails twice, start a new session** and say what you learned. It works better than arguing.
 - **Never paste passwords or API keys** into a chat.

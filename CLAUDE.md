@@ -14,7 +14,7 @@ The portfolio of Ashirwad Pratap Singh: an observatory that is also a marble mac
 
 ## How to work here
 
-- Stop where the prompt says stop. Ashirwad judges the look and the sound himself.
+- Stop where the prompt says stop. Ashirwad judges the look and the sound himself. The one exception is an overnight run he starts with `docs/OVERNIGHT.md`: then never stop to ask.
 - Station work stays inside `src/stations/<slug>` and `content/stations/<slug>`. If a station needs an engine or shared UI change, write it in `docs/requests.md` instead.
 - For UI work, use the `frontend-design` skill. For sound, use `earshot` first and `real-sound` for recordings. If the skill and the spec disagree, the spec wins.
 - Before saying something is done, go through section 9 of the spec and show the evidence: screenshots, frame rates, check results.

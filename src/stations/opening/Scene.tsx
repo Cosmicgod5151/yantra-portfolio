@@ -24,8 +24,11 @@ export default function Scene({ station, layout }: StationProps) {
           drum(m, [end + 5.2, 0, -4], 2.5, 4.6, "bone");
           gnomon(m, [end + 24, 0, -4], [6.4, 5.2, 2.4], "mint", "right");
         } else {
-          arcade(m, { from: -12, to: end + 20, z: arc.at[2] + 2, height: arc.at[1] + 0.2, arch: [1.5, 2.4], pier: 0.8, paint: "brick" });
-          drum(m, [end + 5, 0, 2], 1.8, 3.4, "bone", 6);
+          // In two parts: behind the wall it would show through the lower letters.
+          const o = { z: arc.at[2] + 1.8, height: arc.at[1] + 0.2, arch: [1.5, 2.4] as [number, number], pier: 0.8, paint: "brick" as const };
+          arcade(m, { ...o, from: -20, to: 2 });
+          arcade(m, { ...o, from: end - 1, to: end + 24 });
+          drum(m, [end + 5.4, 0, 1], 1.8, 3.4, "bone", 6);
         }
       }} />
     </>

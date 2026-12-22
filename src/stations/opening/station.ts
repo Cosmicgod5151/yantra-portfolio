@@ -12,7 +12,7 @@ function fall(from: V3, on: V3[], then: V3[]) {
 }
 /** From the last step the marble jumps to the lip of the great arc and rolls to the bottom of it. */
 const wide = fall([17.5, 43.6, -1.7], rests("wide"), [184, 205, 230, 250, 270].map((a) => onArc("wide", a)));
-const tall = fall([19, 50.5, -1.7], rests("tall"), [184, 205, 230, 250, 270].map((a) => onArc("tall", a)));
+const tall = fall([18.8, 47.6, -1.7], rests("tall"), [184, 205, 230, 250, 270].map((a) => onArc("tall", a)));
 
 const opening: Station = {
   slug: "opening", order: 1, title: "I build instruments", time: [0, 0.12],
@@ -26,8 +26,8 @@ const opening: Station = {
   tall: {
     path: tall.path, pace: tall.pace, notes: tall.notes,
     camera: [
-      { at: 0, look: [21.5, 6.4, 0], yaw: 15, pitch: 8, fit: [45, 60], words: "none", horizon: 0.53 },
-      { at: 1, look: [21.5, 6.4, 0], yaw: 15, pitch: 8, fit: [45, 60], words: "none", horizon: 0.53 },
+      { at: 0, look: [22.2, 22, 0], yaw: 15, pitch: 8, fit: [47, 50], words: "left", horizon: 0.51 },
+      { at: 1, look: [22.2, 22, 0], yaw: 15, pitch: 8, fit: [47, 50], words: "left", horizon: 0.51 },
     ],
   },
 };

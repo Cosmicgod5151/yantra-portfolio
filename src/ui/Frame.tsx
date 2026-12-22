@@ -24,7 +24,7 @@ export function Frame({ stops }: { stops: Stop[] }) {
         {away && <a className="ui-read" href="/read">Read instead</a>}
         <button type="button" className="ui-sound" aria-pressed={sound} onClick={() => setSound(!sound)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" />{sound ? <path className="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" /> : <path className="wave" d="m16 9.5 5 5m0-5-5 5" />}</svg>
-          {sound ? "Sound on" : "Sound off"}
+          <span>{sound ? "Sound on" : "Sound off"}</span>
         </button>
       </div>
       <Scale stops={stops} />

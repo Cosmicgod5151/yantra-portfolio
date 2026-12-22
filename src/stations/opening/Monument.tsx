@@ -42,11 +42,11 @@ function reveal(path: THREE.Path, depth: number) {
 }
 
 /** Small flights that climb each giant step. They stand at the back, so the marble has the front to itself. */
-function flights(m: Mason, { steps, deep, z }: Tier) {
+function flights(m: Mason, { steps, deep, z }: Tier, flat = false) {
   steps.forEach((t, i) => {
     if (!i) return;
     const rise = steps[i - 1].top - t.top, run = rise * 1.12;
-    m.stairs({ at: [t.x0 + run / 2, t.top, z - deep + 0.9], size: [run, rise, 1.2], steps: Math.round(rise / 0.42), turn: 180, paint: "cobalt" });
+    m.stairs({ at: [t.x0 + run / 2, t.top, flat ? z - 0.03 : z - deep + 0.9], size: [run, rise, flat ? 0.05 : 1.2], steps: Math.round(rise / 0.42), turn: 180, paint: "cobalt" });
   });
 }
 
@@ -54,6 +54,8 @@ function pavilion(m: Mason, x: number, y: number, z: number) {
   for (const [a, c] of [[-1.1, 1.1], [1.1, 1.1], [-1.1, -1.1], [1.1, -1.1]]) m.box({ at: [x + a, y, z + c], size: [0.32, 1.9, 0.32], paint: "bone" });
   m.box({ at: [x, y + 1.9, z], size: [3, 0.34, 3], paint: "bone" });
   m.dome({ at: [x, y + 2.24, z], radius: 1.18, paint: "bone" });
+  // Whoever keeps watch up there. At night, their lamp.
+  m.door({ at: [x + 0.1, y, z + 0.4], size: [0.62, 1.25] });
 }
 
 export function Monument({ plan }: { plan: Plan }) {
@@ -77,9 +79,10 @@ export function Monument({ plan }: { plan: Plan }) {
         });
         pavilion(m, 2.1, plan.tiers[0].steps[0].top, plan.tiers[0].z - 2.3);
       }} />
-      {/* Only the front of each wall throws the shadow, so the letters of light keep their full strokes. */}
+      {/* Only the front of each wall throws the shadow, and everything on top of it from the same plane. So the letters of
+          light keep their full strokes, and nothing bites into them as the light moves. */}
       <Building layers={CASTS} deps={[plan]} make={(m) => {
-        for (const tier of plan.tiers) { m.slab({ at: [0, 0, tier.z], shape: outline(tier, plan), depth: 0.05, paint: "cobalt" }); flights(m, tier); }
+        for (const tier of plan.tiers) { m.slab({ at: [0, 0, tier.z], shape: outline(tier, plan), depth: 0.05, paint: "cobalt" }); flights(m, tier, true); }
         pavilion(m, 2.1, plan.tiers[0].steps[0].top, plan.tiers[0].z - 0.6);
       }} />
     </>

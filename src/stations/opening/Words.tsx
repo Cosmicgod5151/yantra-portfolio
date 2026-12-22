@@ -15,7 +15,7 @@ const resume = existsSync(join(process.cwd(), "public", "resume.pdf")) ? "/resum
 export default function Words() {
   return (
     <>
-    <Beat from={0} to={0.62} hold={1.5} className="opening">
+    <Beat from={0} to={0.36} hold={1.1} className="opening">
       <div className="opening-words" data-quiet>
         <Intro />
         <div className="opening-press">
@@ -35,7 +35,7 @@ export default function Words() {
       </div>
     </Beat>
     <Keys />
-    <Gap hold={0.9} />
+    <Gap hold={1.3} />
     </>
   );
 }

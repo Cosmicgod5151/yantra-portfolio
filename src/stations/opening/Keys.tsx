@@ -8,7 +8,7 @@ import { letters } from "./hand";
 import { PLOTS } from "./plan";
 import { TUNE } from "./station";
 
-const SHOWN: [number, number] = [0, 0.62];
+const SHOWN: [number, number] = [0, 0.6];
 
 export function Keys() {
   const spots = useMemo(() => PLOTS.wide.map((p, i) => {

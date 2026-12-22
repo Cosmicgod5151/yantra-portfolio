@@ -34,7 +34,7 @@ export default function Scene({ layout }: StationProps) {
   return (
     <>
       {/* The first terrace ends in a cliff just after the channel. The well is cut into it. */}
-      <Terrace from={-160} to={(tall ? CATCH.near : CATCH.wide).x + 14.5} y={0} front={70} back={-150} drop={130} />
+      <Terrace from={-160} to={(tall ? CATCH.near : CATCH.wide).x + 14.5} y={0} front={tall ? 130 : 80} back={-150} drop={140} />
       {tall && <Plaza />}
       {PLOTS[layout].map((p, i) => (
         <group key={layout + i} name={`letter-${i}`} ref={(g) => { steps.current[i] = g; }}>
@@ -72,7 +72,8 @@ function Plaza() {
     <Building userData={{ floor: true }} make={(m) => {
       const { high, edge, steps, tread } = PLAZA, wide = 260, far = 130;
       for (let i = 0; i < steps; i++) m.box({ at: [-100, 0, edge - tread * (i + 0.5)], size: [wide, (high * (i + 1)) / steps, tread], paint: "floor" });
-      m.box({ at: [-100, 0, edge - tread * steps - far / 2], size: [wide, high, far], paint: "floor" });
+      // Only the top: its side would cut a stripe through the sky once the camera has moved on.
+      m.add(new THREE.PlaneGeometry(wide, far).rotateX(-Math.PI / 2).translate(-100, high, edge - tread * steps - far / 2), "floor");
     }} />
   );
 }

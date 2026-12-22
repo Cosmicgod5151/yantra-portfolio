@@ -43,8 +43,7 @@ export function Terrace({ from, to, y, front, back = -70, drop = 90, make }: {
 }) {
   return (
     <Building userData={{ floor: true }} deps={[from, to, y, front, back, drop]} make={(m) => {
-      m.box({ at: [(from + to) / 2, y - 0.4, (front + back) / 2], size: [to - from, 0.4, front - back], paint: "floor" });
-      m.box({ at: [(from + to) / 2, y - drop, (front + back) / 2], size: [to - from, drop - 0.4, front - back], paint: "ground" });
+      m.box({ at: [(from + to) / 2, y - drop, (front + back) / 2], size: [to - from, drop, front - back], paint: "floor" });
       make?.(m);
     }} />
   );

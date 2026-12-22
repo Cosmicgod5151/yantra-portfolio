@@ -108,8 +108,9 @@ flat in int vPaint;
 out vec4 color;
 float edge(float v) { float w = fwidth(v) * .7 + 1e-5; return smoothstep(-w, w, v); }
 void main() {
-  if (vPaint == ${paintIndex("floor")} && gl_FragCoord.y > uHorizonPx) discard;
   vec3 n = normalize(vN);
+  // Flat ground ends at the horizon. Its cliffs do not.
+  if (vPaint == ${paintIndex("floor")} && n.y > .5 && gl_FragCoord.y > uHorizonPx) discard;
   int p = vPaint * 4;
   vec3 side = mix(uTones[p + 3], uTones[p + 2], edge(n.x));
   vec3 c = mix(uTones[p + 1], side, edge(abs(n.x) - abs(n.z) - .02));

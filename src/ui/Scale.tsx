@@ -20,6 +20,8 @@ export function Scale({ stops }: { stops: Stop[] }) {
     <nav className="ui scale" aria-label="Places in the night">
       <div className="dial">
         {PARTS.map((p, i) => <i key={i} className={i % 6 ? "part" : "part long"} style={at(p)} />)}
+        <b className="end" style={at(0)}><span>Dusk</span></b>
+        <b className="end" style={at(1)}><span>Dawn</span></b>
         <ol>
           {stops.map((s) => (
             <li key={s.slug} style={at(s.start)}>

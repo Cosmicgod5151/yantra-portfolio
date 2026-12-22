@@ -4,8 +4,10 @@ import { Sound } from "./Sound";
 export function Header() {
   return (
     <header className="ui header">
-      <Sound />
-      <a className="link" href="/read">Read instead</a>
+      <div className="tools" data-quiet>
+        <Sound />
+        <a className="link" href="/read">Read instead</a>
+      </div>
     </header>
   );
 }

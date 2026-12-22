@@ -18,12 +18,12 @@ interface Frame {
   ground: number;
   /** The camera's usual distance. */
   distance: number;
-  /** Corners of everything in the picture, for the shadow. */
-  cover: V3[];
+  /** Corners of everything in the picture, for the shadow, and of the lettered walls, where it is sharpest. */
+  cover: V3[]; fine: V3[];
 }
 export const FRAME: Record<Layout, Frame> = {
-  wide: { yaw: 11, pitch: 6, fit: [82, 37], ground: 71, distance: 296, cover: [[-3, 0, 1], [0, 31, 0], [0, 31, -8], [52, 0, 1], [108, 0, -72], [96, 21, -60], [0, 0, 60], [12, 0, 96], [40, 0, 60], [80, 0, 96], [104, 0, 30]] },
-  tall: { yaw: 8, pitch: 6, fit: [27.2, 36], ground: 74, distance: 336, cover: [[-3, 0, 1], [-3, 34, -10], [32, 0, 1], [32, 34, -10], [2, 0, 60], [32, 0, 60], [16, 0, 140], [38, 0, 140]] },
+  wide: { yaw: 11, pitch: 6, fit: [82, 37], ground: 71, distance: 296, cover: [[-3, 0, 1], [0, 31, 0], [0, 31, -8], [52, 0, 1], [108, 0, -72], [96, 21, -60], [0, 0, 60], [12, 0, 96], [40, 0, 60], [80, 0, 96], [104, 0, 30]], fine: [[-1, 0, 1], [-1, 31.5, 1], [-1, 31.5, -8], [52, 0, 1], [52, 17, 1], [53, 16, -8]] },
+  tall: { yaw: 8, pitch: 6, fit: [27.2, 36], ground: 74, distance: 336, cover: [[-3, 0, 1], [-3, 34, -10], [32, 0, 1], [32, 34, -10], [2, 0, 60], [32, 0, 60], [16, 0, 140], [38, 0, 140]], fine: [[-1, 0, 1], [-1, 32, -8], [-1, 32, -18], [28, 0, 1], [29, 26, -8], [29, 26, -18]] },
 };
 
 /** Moves a point back into the scene so that it still looks as if it stood at x, y on the front plane. k is how much bigger it has to be. */
@@ -76,3 +76,16 @@ export const landing = (layout: Layout, i: number, radius: number): V3 => {
   const s = STEPS[layout][i];
   return [s.x, s.top + radius, s.front - 2.2];
 };
+
+/** The great arc: half a ring of stone. Its left edge, height and radius are drawn on the front plane. */
+export interface Arc { x: number; R: number; depth: number; /** Height it stands at when it is seen behind the roofs. */ roof?: number }
+export const ARC: Record<Layout, Arc> = {
+  /** Across the plaza, exactly above the second column of words. */
+  wide: { x: 53.6, R: 13.8, depth: 64 },
+  tall: { x: 14.4, R: 5.8, depth: 90, roof: 25.6 },
+};
+/** The arc in the world: its middle, its inner and outer edge, and how thick it is. */
+export function arcAt(layout: Layout, { x, R, depth, roof }: Arc = ARC[layout], distance?: number) {
+  const c = behind(layout, x + R, roof ?? 0, depth, distance), outer = R * c.k, size = R / 13.8;
+  return { x: c.x, y: (roof === undefined ? 2.4 * size : c.y) + outer, z: c.z, outer, inner: outer * 0.78, thick: 6 * size, size };
+}

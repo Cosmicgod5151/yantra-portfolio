@@ -64,6 +64,8 @@ export const grainUniforms = {
   uDrift: { value: 0 },
   uSpout: { value: new THREE.Vector3() },
   uColors: { value: new Float32Array(15) },
+  /** Places on screen (left, bottom, right, top, from -1 to 1) where no star shows, because words stand there. */
+  uQuiet: { value: [new THREE.Vector4(9, 9, 9, 9), new THREE.Vector4(9, 9, 9, 9)] },
   /** Share of the stars that are out, near the horizon and overhead, and how bright they are. */
   uStarOut: { value: new THREE.Vector2(0.1, 0.4) },
   uStarAlpha: { value: 0.4 },
@@ -87,6 +89,7 @@ in vec4 look;
 uniform mat4 uFrom, uTo, uStars;
 uniform float uMix, uDrift, uStarAlpha, uScale, uPixel, uGrain, uStar, uAspect;
 uniform vec2 uStarOut;
+uniform vec4 uQuiet[2];
 uniform vec3 uSpout, uPointer;
 uniform vec3 uColors[5];
 out vec4 vColor;
@@ -117,7 +120,10 @@ void main() {
   float size = mix(.62 + look.y * .76, 1. + .5 * pow(rank, 5.) + 1.75 * shine, resting);
   gl_PointSize = max(uPixel * .9, mix(uGrain * uScale / clip.w, uStar * uPixel, resting) * size);
   vColor = vec4(uColors[int(look.x * 255. + .5)], mix(1., out_ * uStarAlpha * mix(.5, 1., max(shine, pow(rank, 5.) * .6)), resting));
-  if (resting > .5 && out_ <= 0.) gl_Position = vec4(2., 2., 2., 1.);
+  vec2 at = clip.xy / clip.w;
+  bool quiet = false;
+  for (int i = 0; i < 2; i++) quiet = quiet || (all(greaterThan(at, uQuiet[i].xy)) && all(lessThan(at, uQuiet[i].zw)));
+  if (resting > .5 && (quiet || out_ <= 0.)) gl_Position = vec4(2., 2., 2., 1.);
   vStar = resting;
   float turn = look.w * 6.283;
   vTurn = vec2(cos(turn), sin(turn));

@@ -14,10 +14,14 @@ export const shared = {
   uTones: { value: new Float32Array(COUNT * 3) },
   /** Points towards the light. */
   uLight: { value: new THREE.Vector3(-0.5, 0.7, 0.5).normalize() },
+  /** The shadow of the whole picture, and a finer one of the part people look at. */
   uShadowMap: { value: null as THREE.DepthTexture | null },
   uShadowMatrix: { value: new THREE.Matrix4() },
-  uShadowTexel: { value: 1 / 2048 },
-  uShadowBias: { value: 0.05 },
+  uFineMap: { value: null as THREE.DepthTexture | null },
+  uFineMatrix: { value: new THREE.Matrix4() },
+  /** Size of one dot of each map: as a fraction of the map, and in world units. */
+  uShadowTexel: { value: new THREE.Vector2(1 / 2048, 1 / 2048) },
+  uShadowBias: { value: new THREE.Vector2(0.05, 0.05) },
   /** The horizon in pixels from the bottom of the picture. Floor stops there and the sky begins. */
   uHorizonPx: { value: 0 },
 };
@@ -52,23 +56,40 @@ export function setTime(time: number): Mood {
   return m;
 }
 
+/** Finds a point in both shadow maps. For the vertex shader; n is the surface's direction. */
+export const SHADOW_AT = /* glsl */ `
+uniform mat4 uShadowMatrix, uFineMatrix;
+uniform vec2 uShadowBias;
+uniform vec3 uLight;
+out vec3 vWide, vFine;
+void shadowAt(vec3 p, vec3 n) {
+  // Lift the lookup off the surface, more where the light only grazes it.
+  float graze = max(dot(n, uLight), .12), lift = 1.2 + 1.6 * sqrt(1. - graze * graze) / graze;
+  vWide = (uShadowMatrix * vec4(p + n * uShadowBias.x * lift, 1.)).xyz;
+  vFine = (uFineMatrix * vec4(p + n * uShadowBias.y * lift, 1.)).xyz;
+}`;
 /** The shadow lookup, for any material that should catch the one shadow. Returns 1 in light, 0 in shadow. */
 export const SHADOW_GLSL = /* glsl */ `
-uniform sampler2DShadow uShadowMap;
-uniform float uShadowTexel;
-float lightReach(vec4 at) {
-  vec3 p = at.xyz / at.w;
-  if (p.x <= 0. || p.y <= 0. || p.x >= 1. || p.y >= 1. || p.z >= 1.) return 1.;
-  // Nine looks spread over exactly the patch of shadow map this pixel covers, so the edge is one clean
-  // pixel wide on a wall and on ground seen almost from the side. The depth follows the surface.
-  vec3 dx = dFdx(p), dy = dFdy(p);
-  dx *= max(1., 1.3 * uShadowTexel / max(length(dx.xy), 1e-7));
-  dy *= max(1., 1.3 * uShadowTexel / max(length(dy.xy), 1e-7));
+uniform sampler2DShadow uShadowMap, uFineMap;
+uniform vec2 uShadowTexel;
+in vec3 vWide, vFine;
+// Nine looks spread over exactly the patch of map this pixel covers, so the edge is one clean pixel
+// wide on a wall and on ground seen almost from the side. The depth follows the surface.
+float look(sampler2DShadow map, vec3 p, vec3 dx, vec3 dy, float texel) {
+  dx *= max(1., 1.3 * texel / max(length(dx.xy), 1e-7));
+  dy *= max(1., 1.3 * texel / max(length(dy.xy), 1e-7));
   float s = 0.;
-  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) s += texture(uShadowMap, p + (dx * float(x) + dy * float(y)) / 3.);
-  s /= 9.;
-  float w = clamp(fwidth(s) * .75, .02, .5);
-  return smoothstep(.5 - w, .5 + w, s);
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) s += texture(map, p + (dx * float(x) + dy * float(y)) / 3.);
+  return s / 9.;
+}
+float lightReach() {
+  vec3 wx = dFdx(vWide), wy = dFdy(vWide), fx = dFdx(vFine), fy = dFdy(vFine);
+  vec2 f = abs(vFine.xy - .5), w = abs(vWide.xy - .5);
+  float s = 1.;
+  if (max(f.x, f.y) < .499 && vFine.z < 1.) s = look(uFineMap, vFine, fx, fy, uShadowTexel.y);
+  else if (max(w.x, w.y) < .5 && vWide.z < 1.) s = look(uShadowMap, vWide, wx, wy, uShadowTexel.x);
+  float edge = clamp(fwidth(s) * .75, .02, .5);
+  return smoothstep(.5 - edge, .5 + edge, s);
 }`;
 
 export const toon = new THREE.ShaderMaterial({
@@ -76,11 +97,8 @@ export const toon = new THREE.ShaderMaterial({
   uniforms: shared,
   vertexShader: /* glsl */ `
 in float paint;
-uniform mat4 uShadowMatrix;
-uniform float uShadowBias;
-uniform vec3 uLight;
+${SHADOW_AT}
 out vec3 vN;
-out vec4 vS;
 flat out int vPaint;
 void main() {
   mat4 m = modelMatrix;
@@ -89,9 +107,7 @@ void main() {
   #endif
   vec4 w = m * vec4(position, 1.);
   vN = normalize(mat3(m) * normal);
-  // Lift the lookup off the surface, more where the light only grazes it.
-  float graze = max(dot(vN, uLight), .12);
-  vS = uShadowMatrix * vec4(w.xyz + vN * uShadowBias * (1.2 + 1.6 * sqrt(1. - graze * graze) / graze), 1.);
+  shadowAt(w.xyz, vN);
   vPaint = int(paint + .5);
   gl_Position = projectionMatrix * viewMatrix * w;
 }`,
@@ -101,7 +117,6 @@ uniform vec3 uLight;
 uniform float uHorizonPx;
 ${SHADOW_GLSL}
 in vec3 vN;
-in vec4 vS;
 flat in int vPaint;
 out vec4 color;
 float edge(float v) { float w = fwidth(v) * .7 + 1e-5; return smoothstep(-w, w, v); }
@@ -117,7 +132,7 @@ void main() {
   bool lamp = ${LIT.map((p) => `vPaint == ${paintIndex(p)}`).join(" || ")};
   if (!lamp) {
     float facing = smoothstep(.02, .1, dot(n, uLight));
-    c = mix(c, mix(dark, uTones[p + 1], top), facing * (1. - lightReach(vS)));
+    c = mix(c, mix(dark, uTones[p + 1], top), facing * (1. - lightReach()));
   }
   color = vec4(c, 1.);
 }`,
@@ -126,10 +141,10 @@ void main() {
 /** Things on this layer throw a shadow. */
 export const CASTS = 1;
 
-/** Draws the world once from the light, so the toon material knows what is in shadow. */
+/** Draws the world from the light, so the toon material knows what is in shadow: once for the whole picture, once closer. */
 export class ShadowPass {
-  readonly camera = new THREE.OrthographicCamera();
-  private target: THREE.WebGLRenderTarget | null = null;
+  private camera = new THREE.OrthographicCamera();
+  private targets: THREE.WebGLRenderTarget[] = [];
   private box = new THREE.Box3();
   private at = new THREE.Vector3();
   private material = new THREE.ShaderMaterial({
@@ -144,29 +159,45 @@ export class ShadowPass {
     }`,
     fragmentShader: `void main() { gl_FragColor = vec4(1.); }`,
   });
-  constructor() { this.camera.layers.set(CASTS); this.camera.matrixAutoUpdate = true; }
+  constructor() { this.camera.layers.set(CASTS); }
 
+  /** size is the big map's. The fine one needs less, because it covers so much less. */
   resize(size: number) {
-    if (this.target?.width === size) return;
+    if (this.targets[0]?.width === size) return;
     this.dispose();
-    const depth = new THREE.DepthTexture(size, size, THREE.UnsignedIntType);
-    depth.compareFunction = THREE.LessEqualCompare;
-    depth.minFilter = depth.magFilter = THREE.LinearFilter;
-    this.target = new THREE.WebGLRenderTarget(size, size, { depthTexture: depth, format: THREE.RedFormat, generateMipmaps: false });
-    shared.uShadowMap.value = depth;
-    shared.uShadowTexel.value = 1 / size;
+    this.targets = [size, Math.min(size, 3072)].map((n) => {
+      const depth = new THREE.DepthTexture(n, n, THREE.UnsignedIntType);
+      depth.compareFunction = THREE.LessEqualCompare;
+      depth.minFilter = depth.magFilter = THREE.LinearFilter;
+      return new THREE.WebGLRenderTarget(n, n, { depthTexture: depth, format: THREE.RedFormat, generateMipmaps: false });
+    });
+    shared.uShadowMap.value = this.targets[0].depthTexture;
+    shared.uFineMap.value = this.targets[1].depthTexture;
+    shared.uShadowTexel.value.set(1 / this.targets[0].width, 1 / this.targets[1].width);
+  }
+
+  /** cover: points the shadow has to reach. fine: the part of them where it has to be sharpest. */
+  render(gl: THREE.WebGLRenderer, scene: THREE.Scene, cover: V3[], fine: V3[]) {
+    if (!this.targets.length || !cover.length) return;
+    const { overrideMaterial, background } = scene, before = gl.getRenderTarget(), bias = shared.uShadowBias.value;
+    scene.overrideMaterial = this.material;
+    scene.background = null;
+    bias.x = this.draw(gl, scene, this.targets[0], cover, shared.uShadowMatrix.value);
+    bias.y = this.draw(gl, scene, this.targets[1], fine.length ? fine : cover, shared.uFineMatrix.value);
+    gl.setRenderTarget(before);
+    scene.overrideMaterial = overrideMaterial;
+    scene.background = background;
   }
 
   /**
-   * Covers every point given and nothing more, so the whole map is spent on what is on screen.
-   * Its two sides are measured apart: a low light sees the world long and flat.
+   * Covers every point given and nothing more, so the whole map is spent on what is on screen. Its two
+   * sides are measured apart: a low light sees the world long and flat. Returns the size of a dot.
    */
-  render(gl: THREE.WebGLRenderer, scene: THREE.Scene, cover: V3[]) {
-    if (!this.target || !cover.length) return;
-    const { camera, box, at } = this, light = shared.uLight.value, size = this.target.width;
+  private draw(gl: THREE.WebGLRenderer, scene: THREE.Scene, target: THREE.WebGLRenderTarget, cover: V3[], out: THREE.Matrix4) {
+    const { camera, box, at } = this, size = target.width;
     camera.up.set(0, 1, 0);
     camera.position.set(0, 0, 0);
-    camera.lookAt(at.copy(light).negate());
+    camera.lookAt(at.copy(shared.uLight.value).negate());
     camera.updateMatrixWorld();
     box.makeEmpty();
     for (const p of cover) box.expandByPoint(at.set(...p).applyMatrix4(camera.matrixWorldInverse));
@@ -180,19 +211,11 @@ export class ShadowPass {
     camera.near = -box.max.z - 340;
     camera.far = -box.min.z + 20;
     camera.updateProjectionMatrix();
-    shared.uShadowBias.value = Math.max(x, y);
-    shared.uShadowMatrix.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1)
-      .multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse);
-
-    const { overrideMaterial, background } = scene, before = gl.getRenderTarget();
-    scene.overrideMaterial = this.material;
-    scene.background = null;
-    gl.setRenderTarget(this.target);
+    out.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse);
+    gl.setRenderTarget(target);
     gl.clear(true, true, false);
     gl.render(scene, camera);
-    gl.setRenderTarget(before);
-    scene.overrideMaterial = overrideMaterial;
-    scene.background = background;
+    return Math.max(x, y);
   }
-  dispose() { this.target?.depthTexture?.dispose(); this.target?.dispose(); this.target = null; }
+  dispose() { for (const t of this.targets) { t.depthTexture?.dispose(); t.dispose(); } this.targets = []; }
 }

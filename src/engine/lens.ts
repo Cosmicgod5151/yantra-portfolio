@@ -18,8 +18,9 @@ export interface View {
   shift: [number, number];
   /** Height of the horizon on screen: 0 top, 1 bottom. */
   horizon: number;
-  /** World points the shadow has to reach. */
+  /** World points the shadow has to reach, and the ones around the part where it has to be sharpest. */
   cover: V3[];
+  fine: V3[];
   /** 0 turns the camera towards the point, 1 slides it there and keeps it square to the front. */
   square: number;
 }
@@ -47,6 +48,7 @@ function viewOf(key: CameraKey, at: V3, aspect: number, height: number): View {
     shift: [x * 2 - 1, 1 - y * 2],
     horizon: key.ground === undefined ? key.horizon ?? 0.8 : y - (rise * key.ground) / (distance + key.ground) / (2 * T),
     cover: key.cover ? key.cover.map((p) => add3(at, p)) : ball(corner ? add3(look, [key.fit[0] / 2, key.fit[1] / 2, 0]) : look, Math.hypot(...key.fit) * 0.84),
+    fine: key.fine?.map((p) => add3(at, p)) ?? [],
   };
 }
 
@@ -65,7 +67,7 @@ export function viewAt(night: Night, place: Place, aspect: number, marble: V3, h
     yaw: lerp(a.yaw, b.yaw, t), pitch: lerp(a.pitch, b.pitch, t),
     distance: Math.exp(lerp(Math.log(a.distance), Math.log(b.distance), t)),
     shift: [lerp(a.shift[0], b.shift[0], t), lerp(a.shift[1], b.shift[1], t)],
-    horizon: lerp(a.horizon, b.horizon, t), cover: before === after ? a.cover : [...a.cover, ...b.cover], square: lerp(a.square, b.square, t),
+    horizon: lerp(a.horizon, b.horizon, t), cover: before === after ? a.cover : [...a.cover, ...b.cover], fine: t < 0.5 ? a.fine : b.fine, square: lerp(a.square, b.square, t),
   };
 }
 

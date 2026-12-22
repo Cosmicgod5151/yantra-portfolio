@@ -37,6 +37,20 @@ function Loop({ night }: { night: Night }) {
     world.qualityName = () => quality.value.name;
   }, [camera, gl]);
   const state = useMemo(() => ({ progress: -1, changes: -1, awake: 0 }), []);
+  // No stars behind words that never move: anything on the page marked data-quiet.
+  useEffect(() => {
+    const measure = () => {
+      const all = document.querySelectorAll("[data-quiet]"), pad = 10;
+      grainUniforms.uQuiet.value.forEach((v, i) => {
+        const r = all[i]?.getBoundingClientRect();
+        if (r?.width) v.set(((r.left - pad) / size.width) * 2 - 1, 1 - ((r.bottom + pad) / size.height) * 2, ((r.right + pad) / size.width) * 2 - 1, 1 - ((r.top - pad) / size.height) * 2);
+        else v.set(9, 9, 9, 9);
+      });
+      world.touch();
+    };
+    measure();
+    world.wait(document.fonts.ready.then(measure));
+  }, [size]);
 
   // First: read the world (the scroll driver has already moved it on) and point the camera.
   useFrame(() => {
@@ -65,7 +79,7 @@ function Loop({ night }: { night: Night }) {
     state.changes = world.changes;
     gl.info.reset();
     const v = now.view!;
-    shadow.render(gl, scene, v.cover);
+    shadow.render(gl, scene, v.cover, v.fine);
     gl.render(scene, camera);
     now.calls = gl.info.render.calls;
     now.triangles = gl.info.render.triangles;

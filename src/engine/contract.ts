@@ -56,6 +56,8 @@ export interface CameraKey {
   square?: number;
   /** Points the shadow has to reach, in station units. Left out: a ball around what fits on screen. */
   cover?: V3[];
+  /** Corners of the part where shadows have to be sharpest. Left out: the same as cover. */
+  fine?: V3[];
   /** 0 to 1: how much the camera keeps the marble in the middle. */
   follow?: number;
 }

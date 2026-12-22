@@ -58,27 +58,27 @@ const TONES: Record<Paint, Hours> = {
   floor: GROUND,
   cobalt: {
     dusk: ["#5B78E0", "#1D3FBF", "#3657D8", "#152A80"],
-    night: ["#3A57C6", "#1A3394", "#2743AE", "#101E5C"],
+    night: ["#4463D8", "#1C38A6", "#2C4BC2", "#111F63"],
     dawn: ["#5F7FEE", "#1D3FBF", "#3A5BDC", "#17308F"],
   },
   bone: {
     dusk: ["#FFFFFF", "#F8F5EE", "#FFF1D6", "#C596AF"],
-    night: ["#D6D7E4", "#B3B1BA", "#C6C5D0", "#6F6E92"],
+    night: ["#E2E2F0", "#BDBCD2", "#D0CFE2", "#6E6C98"],
     dawn: ["#FFFFFF", "#F8F5EE", "#FFF4E2", "#C3BAD2"],
   },
   plum: {
     dusk: ["#8E4F82", "#5B2A58", "#763C6E", "#3A183E"],
-    night: ["#5E3A6C", "#45234F", "#523060", "#281436"],
+    night: ["#6C4480", "#4C2860", "#5C3570", "#2A163E"],
     dawn: ["#87507F", "#5B2A58", "#733E6E", "#3E1C46"],
   },
   mint: {
     dusk: ["#C6EEDA", "#8FD0B5", "#B0E3C8", "#4C918F"],
-    night: ["#8FC2B5", "#6A9A92", "#7DAFA5", "#3A646C"],
+    night: ["#96CCC0", "#6CA29C", "#80B7AF", "#38646F"],
     dawn: ["#BDEAD6", "#8FD0B5", "#A9DFC7", "#5FA495"],
   },
   brick: {
     dusk: ["#EA7A53", "#C2472F", "#DC6442", "#852830"],
-    night: ["#AF5444", "#8D392F", "#9E473A", "#55212F"],
+    night: ["#BC5A48", "#983C33", "#AA4A3E", "#581F31"],
     dawn: ["#DE7358", "#C2472F", "#D25F45", "#8F3329"],
   },
   marigold: {
@@ -88,7 +88,7 @@ const TONES: Record<Paint, Hours> = {
   },
   sandstone: {
     dusk: ["#FCE6D0", "#EDC7A8", "#F8DABF", "#C48070"],
-    night: ["#C6B0A6", "#AB9389", "#B9A298", "#66586A"],
+    night: ["#DCC5BC", "#BFA59C", "#CEB5AC", "#6E5E76"],
     dawn: ["#F6BD9F", "#DB8463", "#E99C7A", "#AC5847"],
   },
   ink: {

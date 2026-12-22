@@ -28,6 +28,8 @@ main > section { position: relative; }
 .poster { position: absolute; inset: 0; z-index: -1; }
 .poster img { position: sticky; top: 0; display: block; width: 100%; height: 100svh; object-fit: cover; }
 html[data-world="on"] .poster { visibility: hidden; }
+/* A scene that stands on its bottom left corner is cropped from the other side. */
+.poster:has(+ .beat.below) img { object-position: 0 100%; }
 
 /* Words let clicks through to the world behind them; what you can press or select takes them back. */
 .beat { height: calc(100svh * (1 + var(--hold))); min-height: max-content; pointer-events: none; }
@@ -56,10 +58,11 @@ html[data-world="on"] .poster { visibility: hidden; }
 /* Always there: his name, the sound, the plain page and the scale. */
 .ui { position: fixed; z-index: 3; color: var(--say); pointer-events: none; }
 .ui a, .ui button { pointer-events: auto; }
-.header { inset: 0 0 auto auto; display: flex; align-items: center; gap: 28px; padding: clamp(10px, 2.2svh, 28px) var(--edge) 0; font-size: max(18px, 0.95vw); }
+.header { inset: 0 0 auto auto; padding: clamp(10px, 2.2svh, 28px) var(--edge) 0; font-size: max(18px, 0.95vw); }
+.tools { display: flex; align-items: center; gap: 28px; }
 .sound svg { margin-right: 9px; }
 @media (max-aspect-ratio: 4/5) {
-  .header { gap: 14px; }
+  .tools { gap: 14px; }
   .sound { justify-content: center; min-width: 44px; min-height: 44px; }
   .sound svg { margin: 0; }
   .sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -70,9 +73,11 @@ html[data-world="on"] .poster { visibility: hidden; }
 .scale { inset: 0; z-index: 2; overflow: clip; }
 .dial { --far: 150svh; --in: 5.2svh; --swing: 11.4deg; position: absolute; left: calc(100% + var(--far) - var(--in)); top: 50%; }
 .dial::before { content: ""; position: absolute; inset: calc(var(--far) * -1); width: calc(var(--far) * 2); height: calc(var(--far) * 2); border-radius: 50%; background: var(--soil-deep); }
-.dial > i, .dial li, .here { --a: calc(var(--swing) * (1 - 2 * var(--p))); position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: rotate(var(--a)) translateX(calc(var(--far) * -1)); }
+.dial > i, .dial > b, .dial li, .here { --a: calc(var(--swing) * (1 - 2 * var(--p))); position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: rotate(var(--a)) translateX(calc(var(--far) * -1)); }
 .part { width: max(8px, 0.85svh); height: 2px; margin-top: -1px; background: var(--say); }
 .part.long { width: max(15px, 1.6svh); }
+.end { font-size: max(16px, 0.85vw); font-weight: 650; }
+.end span { position: absolute; right: 18px; top: 0; transform-origin: 100% 50%; transform: translateY(-46%) rotate(calc(var(--a) * -1)); }
 .dial ol { margin: 0; padding: 0; list-style: none; }
 .dial li a { position: absolute; left: -14px; top: -16px; width: 44px; height: 32px; }
 .dial li a::before { content: ""; position: absolute; left: 14px; top: 13px; width: 12px; height: 6px; background: var(--say); }
@@ -81,6 +86,7 @@ html[data-world="on"] .poster { visibility: hidden; }
 .dial li a:is(:hover, :focus-visible) span { visibility: visible; }
 .here::before { content: ""; position: absolute; left: -10px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 34% 32%, #FFE9DF 0 3px, transparent 3.7px), var(--vermilion); }
 @media (max-aspect-ratio: 4/5) {
+  .end { display: none; }
   .dial { --far: 270vw; --in: 36px; --swing: -9.2deg; --turn: -90deg; left: 50%; top: calc(100% + var(--far) - var(--in)); rotate: 90deg; }
   .dial li a span { right: auto; left: 0; top: -8px; transform-origin: 0 0; transform: rotate(calc(var(--turn) - var(--a))) translateY(-100%); }
 }

@@ -1,6 +1,6 @@
 "use client";
 // What stays on screen all night: his name, the sound switch, "Read instead" and the scale.
-// The scale is the rim of a great stone dial that reaches in from the edge of the screen. One long mark
+// The scale is the rim of a great dark dial that reaches in from the edge of the screen. One long mark
 // per station; the marble on it shows where you are. Press a mark to go there.
 import profile from "@content/profile.json";
 import { useEffect, useRef, useState } from "react";
@@ -84,7 +84,7 @@ function Rim({ stops, long, rise, down = false, className }: { stops: Stop[]; lo
   const edge = Array.from({ length: 33 }, (_, i) => -0.0815 + (i / 32) * 1.163).map((p) => text(rim(p))), [cx, cy] = at(rim(0, -r + 2));
   return (
     <svg className={className} viewBox={down ? `0 0 ${tall} ${long}` : `0 0 ${long} ${tall}`} preserveAspectRatio={down ? "xMaxYMid meet" : "xMidYMax meet"} aria-hidden="true">
-      <path className="scale-stone" d={`M${edge.join("L")}L${text([long, -2])}L${text([0, -2])}Z`} />
+      <path className="scale-rim" d={`M${edge.join("L")}L${text([long, -2])}L${text([0, -2])}Z`} />
       <path className="scale-small" d={Array.from({ length: 49 }, (_, i) => mark(i / 48, i % 4 ? 3 : 6)).join("")} />
       <path className="scale-long" d={stops.map((s) => mark(s.start, 12)).join("")} />
       <circle ref={marble} className="scale-marble" cx={cx} cy={cy} r={r} />

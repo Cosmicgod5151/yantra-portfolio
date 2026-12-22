@@ -47,9 +47,9 @@ html:has(.read) { background: var(--bone); }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
 /* Words stand on the ground of the world and take their colour from it. */
-:root { --say: var(--bone); --ground: #6E2A54; --stone: #E8BD9F; --notch: #8E4B40; }
-:root[data-light="night"] { --ground: #2A2358; --stone: #9C8B96; --notch: #3B3150; }
-:root[data-light="day"] { --say: var(--ink); --ground: #F0CDB6; --stone: #DB8463; --notch: #7A2A2E; }
+:root { --say: var(--bone); --ground: #6E2A54; --rim: #32123A; }
+:root[data-light="night"] { --ground: #2A2358; --rim: #0D0A22; }
+:root[data-light="day"] { --say: var(--ink); --ground: #F0CDB6; --rim: var(--plum); }
 main, .ui { color: var(--say); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -57,7 +57,7 @@ main, .ui { color: var(--say); }
 .press { display: inline-flex; align-items: center; min-height: 2.5em; padding: 0.16em 0.95em 0; border: 0; background: var(--vermilion); color: var(--bone); font-size: clamp(19px, 1.2vw, 30px); font-weight: 700; line-height: 1; text-decoration: none; cursor: pointer; }
 .press:hover { background: var(--deep-vermilion); }
 .press.quiet { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
-.press.quiet:hover { background: var(--say); color: var(--stone); }
+.press.quiet:hover { background: var(--say); color: var(--ground); }
 .press:focus-visible, .press.quiet:focus-visible { box-shadow: 0 0 0 7px var(--ink); }
 
 /* The opening. Words and header share one left edge, just past the light that falls through the D. */
@@ -82,8 +82,8 @@ main, .ui { color: var(--say); }
 .scale { position: absolute; right: 0; top: 11vh; bottom: 11vh; width: max(40px, 4.5vh); }
 .scale svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .scale-across { display: none; }
-.scale-stone { fill: var(--stone); }
-.scale-small, .scale-long { fill: none; stroke: var(--notch); stroke-width: 1.6; }
+.scale-rim { fill: var(--rim); }
+.scale-small, .scale-long { fill: none; stroke: var(--bone); stroke-width: 1.4; }
 .scale-long { stroke-width: 3.4; }
 .scale-marble { fill: var(--vermilion); }
 .scale ol { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }

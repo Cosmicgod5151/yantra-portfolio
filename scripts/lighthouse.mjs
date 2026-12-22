@@ -1,12 +1,12 @@
 // Lighthouse scores for the built site, with the installed Edge.
 //   npm run lighthouse                 the home page and /read, as a phone on simulated mobile data
-//   npm run lighthouse -- /read        one page
+//   npm run lighthouse -- read         one page
 //   npm run lighthouse -- --detail     also list everything that lost points
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { options, portFree, root, serve } from "./lib/serve.mjs";
 
-const o = options({ port: "3200" }), port = Number(o.port), pages = o._.length ? o._ : ["/", "/read"], dir = root + "/shots/lighthouse";
+const o = options({ port: "3200" }), port = Number(o.port), pages = (o._.length ? o._ : ["home", "read"]).map((p) => (p === "home" ? "/" : "/" + p.replace(/^\/+/, ""))), dir = root + "/shots/lighthouse";
 const edge = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find(existsSync);
 mkdirSync(dir, { recursive: true });
 const server = (await portFree(port)) ? await serve(port) : { url: `http://localhost:${port}`, stop() {} };

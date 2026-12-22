@@ -91,11 +91,29 @@
     {
       "id": "indence.search.top10.beforeFix",
       "value": 0.672,
-      "say": "67.2% before he fixed the ranking",
+      "say": "67.2% before the ranking was fixed",
       "source": {
         "file": "evals/results/retrieval_ablation_v1_original_blend.json",
         "where": "all_queries.full.recall@10",
         "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/retrieval_ablation_v1_original_blend.json"
+      }
+    },
+    {
+      "id": "indence.ranks.better",
+      "value": 68,
+      "say": "the right paper moved up for 68 of 119 test questions after the fix",
+      "source": {
+        "file": "public/data/indence-ranks.json",
+        "where": "fullBefore compared with fullAfter"
+      }
+    },
+    {
+      "id": "indence.ranks.worse",
+      "value": 4,
+      "say": "the right paper moved down for 4 of 119 test questions after the fix",
+      "source": {
+        "file": "public/data/indence-ranks.json",
+        "where": "fullBefore compared with fullAfter"
       }
     },
     {
@@ -362,6 +380,15 @@
         "file": "runs/detect/airplane_defect_yolov86/results.csv",
         "where": "round 42, metrics/mAP50-95(B)",
         "url": "https://github.com/Cosmicgod5151/Aircraft_AI/blob/main/runs/detect/airplane_defect_yolov86/results.csv"
+      }
+    },
+    {
+      "id": "aircraft.target.map50",
+      "value": 0.85,
+      "say": "the target for the overall score (mAP@50) was 85%",
+      "source": {
+        "file": "public/data/aircraft.json",
+        "where": "targets.map50"
       }
     },
     {

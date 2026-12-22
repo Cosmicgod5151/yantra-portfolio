@@ -56,7 +56,12 @@ def read_facts(a):
         v = now["all_queries"][mode]["recall@10"]["mean"]
         add(f"indence.search.top10.{fid}", v, f"right paper in the top 10 for {v:.1%} of questions with {say}", f, f"all_queries.{mode}.recall@10", GH_INDENCE + f)
     v = old["all_queries"]["full"]["recall@10"]["mean"]
-    add("indence.search.top10.beforeFix", v, f"{v:.1%} before he fixed the ranking", g, "all_queries.full.recall@10", GH_INDENCE + g)
+    add("indence.search.top10.beforeFix", v, f"{v:.1%} before the ranking was fixed", g, "all_queries.full.recall@10", GH_INDENCE + g)
+
+    ranks = data("indence-ranks.json")["rows"]; at = lambda v: float("inf") if v is None else v; f, w = "public/data/indence-ranks.json", "fullBefore compared with fullAfter"
+    up, down = sum(at(r[6]) < at(r[5]) for r in ranks), sum(at(r[6]) > at(r[5]) for r in ranks)
+    add("indence.ranks.better", up, f"the right paper moved up for {up} of {len(ranks)} test questions after the fix", f, w)
+    add("indence.ranks.worse", down, f"the right paper moved down for {down} of {len(ranks)} test questions after the fix", f, w)
 
     # Indence: checking claims ---------------------------------------------------------
     ver = res("verifier_eval.json"); f = "evals/results/verifier_eval.json"; d = ver["summary"]["decision_1"]
@@ -111,11 +116,17 @@ def read_facts(a):
                                   ("map50", "metrics/mAP50(B)", 0.85, "overall score (mAP@50)"), ("map50_95", "metrics/mAP50-95(B)", 0.55, "stricter score (mAP@50-95)")):
         v = float(best[col])
         add(f"aircraft.{fid}", v, f"{v:.1%} {say}, against a target of {target:.0%}", f, f"round {best['epoch']}, {col}", GH_AIRCRAFT + f)
+    t = data("aircraft.json")["targets"]["map50"]
+    add("aircraft.target.map50", t, f"the target for the overall score (mAP@50) was {t:.0%}", "public/data/aircraft.json", "targets.map50")
     p2 = "runs/detect/yolov9c_airplane_final"; _, big = rounds(p2); v = float(big["metrics/mAP50(B)"])
     add("aircraft.biggerModel.map50", v, f"{v:.1%} from a bigger model (YOLOv9c), which did worse", p2 + "/results.csv", "highest mAP@50", GH_AIRCRAFT + p2 + "/results.csv")
     for c in data("aircraft.json")["classes"]:
         if c["name"] in ("crack", "scratch"):
             add(f"aircraft.examples.{c['name']}", c["trainingExamples"], f"{c['trainingExamples']:,} training examples of a {c['name']}", "dataset label files, counted by scripts/export_models.py", "train/labels")
+
+    # Arteniq: read by hand from the live site
+    add("arteniq.frames", 24, "24 film frames in every second, the number the studio's website is built around", "arteniqcreative.com",
+        "first screen: \"Twenty-four decisions a second\" and \"24 FPS\", read on 23 December 2026", "https://arteniqcreative.com")
 
     # Drowsiness --------------------------------------------------------------------------------
     m = data("drowsiness.json")["models"][1]; f = "public/data/drowsiness.json"; w = "CNN + LSTM, read from the notebook's saved output"

@@ -34,7 +34,7 @@ export default function Scene({ layout }: StationProps) {
   return (
     <>
       {/* The first terrace ends in a cliff just after the channel. The well is cut into it. */}
-      <Terrace from={-160} to={(tall ? CATCH.near : CATCH.wide).x + 14.5} y={0} front={tall ? 130 : 80} back={-150} drop={140} />
+      <Terrace from={-160} to={(tall ? CATCH.near : CATCH.wide).x + 14.5} y={0} front={tall ? 130 : 80} back={-32} drop={140} />
       {tall && <Plaza />}
       {PLOTS[layout].map((p, i) => (
         <group key={layout + i} name={`letter-${i}`} ref={(g) => { steps.current[i] = g; }}>
@@ -50,7 +50,25 @@ export default function Scene({ layout }: StationProps) {
         </group>
       ))}
       <WayOut {...(tall ? CATCH.near : CATCH.wide)} />
+      {!tall && <Horizon />}
     </>
+  );
+}
+
+/** A long arcade far off on the plain, square to our view: the aqueducts the marble will ride later. */
+function Horizon() {
+  return (
+    <Building layers={SEEN} make={(m) => {
+      const yaw = (25 * Math.PI) / 180, n = 26, arch = 2.1, pier = 0.75, high = 3.9, s = new THREE.Shape();
+      s.moveTo(0, 0);
+      for (let i = 0; i < n; i++) {
+        const x = pier + i * (arch + pier);
+        s.lineTo(x, 0).lineTo(x, high - 1 - arch / 2).absarc(x + arch / 2, high - 1 - arch / 2, arch / 2, Math.PI, 0, true).lineTo(x + arch, 0);
+      }
+      const end = pier + n * (arch + pier);
+      s.lineTo(end, 0).lineTo(end, high).lineTo(0, high).lineTo(0, 0);
+      m.slab({ at: [56 * Math.cos(yaw) + 8, 0, -56 * Math.sin(yaw) - 11], shape: s, depth: 0.9, curve: 8, paint: "distant", turn: 25 });
+    }} />
   );
 }
 

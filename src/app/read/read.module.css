@@ -1,0 +1,91 @@
+/* The printed programme of the same show: bone paper, one ink, one measure of text.
+   The titles do the work. Whatever counts, dates or names something stands in a column of marks. */
+.page {
+  --u: clamp(0.95rem, 0.6rem + 0.42vw, 1.3rem);
+  --edge: clamp(20px, 5.4vw, 88px);
+  --measure: calc(33 * var(--u));
+  --side: min(100cqi - 2 * var(--edge), 29 * var(--u));
+  --marks: calc(5.8 * var(--u));
+  container-type: inline-size;
+  padding: 0 0 calc(5 * var(--u));
+  color: var(--ink);
+  font-size: calc(1.2 * var(--u));
+  line-height: 1.5;
+}
+.page ::selection { background: var(--marigold); color: var(--ink); }
+.page :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: none; }
+.band { height: clamp(30px, 4.2vw, 80px); background: linear-gradient(#3B3A8C 20%, #8A3F7E 0 40%, #D9566B 0 60%, #F2884B 0 80%, #F7B32B 0); }
+
+/* One part of the programme: the title, then the words under it, or beside it on wide screens. */
+.part { width: min(100cqi - 2 * var(--edge), var(--measure)); margin: calc(6.5 * var(--u)) auto 0; scroll-margin-top: calc(2.4 * var(--u)); text-wrap: pretty; }
+.first { margin-top: calc(2.4 * var(--u)); }
+.part > * + *, .strongest > * + *, .certificates > * + * { margin-top: calc(1.2 * var(--u)); }
+
+.title { font-size: calc(var(--side) / var(--em)); line-height: 0.86; font-weight: 800; }
+.title span { display: block; white-space: nowrap; }
+.first > .title { line-height: 0.9; }
+.part > .title + * { margin-top: calc(1.7 * var(--u)); }
+
+.lead, .project > .title + p { font-size: calc(1.7 * var(--u)); line-height: 1.22; font-weight: 600; text-wrap: balance; }
+.part h3 { font-size: calc(1.5 * var(--u)); line-height: 1.2; font-weight: 700; margin-top: calc(2.8 * var(--u)); }
+.part h3 + * { margin-top: calc(0.7 * var(--u)); }
+.part h3 + ul { margin-top: calc(1 * var(--u)); }
+
+.part ul, .part ol { padding: 0; list-style: none; }
+.part dl, .part dd { margin: 0; }
+.mark, .table > * { display: grid; grid-template-columns: var(--marks) 1fr; align-items: baseline; }
+.mark + .mark, .table > * + * { margin-top: calc(0.9 * var(--u)); }
+.number { font-size: calc(1.5 * var(--u)); line-height: 1; white-space: nowrap; }
+.number :global(.fact) { font-weight: 800; text-decoration-thickness: 3px; text-underline-offset: 0.16em; }
+.name { font-weight: 700; }
+.note, .from, .when, .colophon { color: var(--plum); }
+.from { display: block; }
+.table { text-wrap: wrap; }
+/* On a phone a name starts its line of text instead of standing beside it. */
+@media (max-width: 40rem) {
+  .named.mark, .table.named > * { display: block; }
+  .named .name { margin-right: 0.35em; }
+  .table.named dd { display: inline; }
+  .table.named dt { display: inline; }
+}
+
+.links { display: flex; flex-wrap: wrap; gap: calc(0.25 * var(--u)) calc(1.4 * var(--u)); }
+.links li:first-child { flex-basis: 100%; }
+.first > .strongest { margin-top: calc(2.2 * var(--u)); }
+.page a { color: var(--cobalt); text-underline-offset: 0.18em; }
+.page a:hover { text-decoration-thickness: 3px; }
+
+.email { font-size: min(2.5 * var(--u), (100cqi - 2 * var(--edge)) / 9.75); line-height: 1.1; font-weight: 800; white-space: nowrap; }
+.page .email a { color: var(--vermilion); text-decoration-thickness: 3px; text-underline-offset: 0.14em; }
+.part > .email + ul { margin-top: calc(1.8 * var(--u)); }
+.colophon { margin-top: calc(5 * var(--u)); }
+
+/* The card with a number's source: bone on ink, because ink on bone would vanish into the paper. */
+.page :global(.source) { background: var(--ink); color: var(--bone); white-space: normal; }
+.page :global(.source-say)::first-letter { text-transform: uppercase; }
+.page :global(.source) a { color: var(--bone); text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; }
+
+/* Browsers too old for such cards show the number without one, instead of every card at once. */
+@supports not selector(:popover-open) { .page :global(.source) { display: none; } }
+
+@media (min-width: 40rem) { .page { --marks: calc(7 * var(--u)); } .number { font-size: calc(1.65 * var(--u)); } }
+@media (min-width: 60rem) {
+  .part { --gap: calc(6 * var(--u)); display: flow-root; width: calc(var(--side) + var(--gap) + var(--measure)); padding-left: calc(var(--side) + var(--gap)); }
+  /* The title stays beside its words while they scroll. Lifted a little, so that the tops of the letters line up. */
+  .part > .title { float: left; width: var(--side); margin: calc(0.55 * var(--u) - 0.141em) 0 0 calc(-1 * (var(--side) + var(--gap))); position: sticky; top: calc(2.4 * var(--u)); }
+  .part.first > .title { margin-top: calc(0.55 * var(--u) - 0.161em); }
+  .part > .title + * { margin-top: 0; }
+  /* Cards hang from the start of their number, so they never cover the title. */
+  .page :global(.source) { position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; margin: 8px 0; }
+}
+
+/* Printed with Ctrl+P, the page is a clean document of its own. The one-page resume is /resume.pdf. */
+@media print {
+  .page { --u: 8.4pt; --edge: 0px; }
+  .band { display: none; }
+  .part { margin-top: calc(3.4 * var(--u)); }
+  .first { margin-top: 0; }
+  .part > .title { position: static; }
+  .title, .part h3 { break-after: avoid; }
+  .mark, .table > * { break-inside: avoid; }
+}

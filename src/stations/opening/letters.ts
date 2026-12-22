@@ -50,6 +50,20 @@ class Site {
     this.m.slab({ at: [this.p.x, this.p.y, this.p.z + z], shape: s, depth: d, paint });
     return this;
   }
+  /** The inside faces of an opening, along a line of corners. By day they match the wall; at night they are lit from within. */
+  lining(line: P[], { z = 0, d = this.p.d, closed = false } = {}) {
+    const pts = closed ? [...line, line[0]] : line, v: number[] = [], n: number[] = [], { x, y } = this.p, front = this.p.z + z;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1], l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l, ny = (bx - ax) / l, o = 0.012;
+      const quad = [[ax, ay, 0], [bx, by, 0], [bx, by, -d], [ax, ay, 0], [bx, by, -d], [ax, ay, -d]];
+      for (const [qx, qy, qz] of quad) { v.push(x + qx + nx * o, y + qy + ny * o, front + qz); n.push(nx, ny, 0); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(n, 3));
+    this.m.add(g, `${this.paint}In` as Paint);
+    return this;
+  }
   /** A block. x is its left side, z its front. */
   block(x: number, y: number, z: number, w: number, h: number, d: number, paint = this.paint) {
     this.m.box({ at: [this.p.x + x + w / 2, this.p.y + y, this.p.z + z - d / 2], size: [w, h, d], paint });
@@ -105,6 +119,7 @@ function A(m: Mason, p: Plot, paint: Paint, plain = false) {
   s.wall([[0, 0], [foot, 0], ...passage, ...across, [w - foot, 0], [w, 0], [w - lean, h], [lean, h]],
     { holes: [[[inner(b1), b1], [w - inner(b1), b1], [mid + slot, apex], [mid - slot, apex]]] });
   if (plain) return;
+  s.lining([[inner(b1), b1], [w - inner(b1), b1], [mid + slot, apex], [mid - slot, apex]], { closed: true }).lining([[foot, 0], ...passage, ...across, [w - foot, 0]].reverse() as P[]);
   s.block(inner(b1) - 0.35, b1 - 0.3, 0.3, w - 2 * inner(b1) + 0.7, 0.3, 0.3);
   if (big) {
     s.stoop(foot + 0.1, w - 2 * foot - 0.2, floor, 4).block(foot + 0.1, 0, 0, w - 2 * foot - 0.2, floor, d);
@@ -128,6 +143,8 @@ function S(m: Mason, p: Plot, paint: Paint, plain = false) {
     ...flight([w - t, h - high - 0.2], [0, h - low - 0.2], 9).reverse(), [w - t, slab, 0.6], [t, slab], [t, lip], [0, lip],
   ]));
   if (plain) return;
+  s.lining([[w - t, h - slab], [t, h - slab], [t, high], ...flight([t, high], [w, low], 9)]);
+  s.lining([[0, lip], [t, lip], [t, slab], [w - t, slab], [w - t, h - high - 0.2], ...flight([w - t, h - high - 0.2], [0, h - low - 0.2], 9)]);
   s.sideDoor(t, high, -d / 2).sideDoor(t, slab, -d / 2, [1, 2]);
   // The lower flight, along the front.
   for (let i = 0; i < 7; i++) s.block(1.3 + i * 0.42, 0, 1, 0.42 * (7 - i) + 1.5, 0.385 * (i + 1), 1);
@@ -141,6 +158,7 @@ function H(m: Mason, p: Plot, paint: Paint, plain = false) {
   s.wall([[0, 0], [t, 0], [t, h], [0, h]]).wall([[w - t, 0], [w, 0], [w, h], [w - t, h]]);
   s.wall([[t, y - 1], ...bend(w / 2, y - 1, w / 2 - t, 180, 0, 28), [w - t, y - 1], [w - t, top], [t, top]], { z: plain ? 0 : -0.7, d: plain ? d : d - 1.4 });
   if (plain) return;
+  s.lining([[w - t, 0], [w - t, y - 1]]).lining([[t, y - 1], [t, 0]]).lining(bend(w / 2, y - 1, w / 2 - t, 0, 180, 28), { z: -0.7, d: d - 1.4 });
   s.block(t, top, -0.7, w - 2 * t, 0.55, 0.35);
   s.door(t / 2).door(w - t / 2).sideDoor(t, top, -d / 2 - 0.15);
   s.slits([0.24, 0.36, 0.6, 0.72, 0.84].map((k): P => [t / 2, h * k]), { lit: [2] });
@@ -191,41 +209,23 @@ function R(m: Mason, p: Plot, paint: Paint, plain = false) {
     ...bend(cx, cy, r, -50, 90, 48), [0, h],
   ], { holes: [[[t, cy - ri], ...bend(cx, cy, ri, -90, 90), [t, cy + ri]]] });
   if (plain) return;
+  s.lining([[t, cy - ri], ...bend(cx, cy, ri, -90, 90), [t, cy + ri]], { closed: true });
+  s.lining([[w - 2.8, 0], ...bend(t + 0.6, under - 2.4, 0.6, 15, 180, 10), [t, under - 2.4], [t, 0]]);
   s.door(t / 2).sideDoor(t, 0).sideDoor(t, cy - ri, -d / 2, [0.9, 1.8]);
   s.slits([[t / 2, h * 0.27], [t / 2, h * 0.47], [t / 2, h * 0.67]], { lit: [1] }).slits([[w - 1.75, 2]]);
 }
 
-/** One wall folded four times, like a screen. The folds stand at the letter's own corners. */
+/** A crown: two deep valleys open to the sky, a flat keystone between them for the marble, and a door in each foot. */
 function W(m: Mason, p: Plot, paint: Paint, plain = false) {
-  const { w, h, d } = p, q = w / 4, fold = plain ? 0 : 1.75, arm = 2.1, mid = 1.25, foot = 1.5, high = h * 0.42, low = h * 0.48;
-  // Draws a flat elevation, then folds it: odd panels turn to the light, even ones away from it.
-  const place = (g: THREE.BufferGeometry, i: number, color: Paint) => {
-    const flat = g.index ? g.toNonIndexed() : g, a = flat.attributes.position, n = flat.attributes.normal;
-    for (let k = 0; k < a.count; k++) {
-      const f = Math.min(1, Math.max(0, a.getX(k) / q - i));
-      a.setZ(k, a.getZ(k) - fold * (i % 2 ? f : 1 - f));
-      if (n.getZ(k) > 0.5) n.setXYZ(k, i % 2, 0, 1 - (i % 2));
-    }
-    m.add(flat, color, new THREE.Matrix4().makeTranslation(p.x, p.y, p.z));
-  };
-  const panels: P[][] = [
-    [[0, h], [q - foot, 0], [q, 0], [q, high], [arm, h]],
-    [[q, high], [q, 0], [q + foot, 0], [2 * q, low], [2 * q, h], [2 * q - mid, h]],
-    [[2 * q, h], [2 * q, low], [3 * q - foot, 0], [3 * q, 0], [3 * q, high], [2 * q + mid, h]],
-    [[3 * q, high], [3 * q, 0], [3 * q + foot, 0], [w, h], [w - arm, h]],
-  ];
-  panels.forEach((points, i) => place(new THREE.ExtrudeGeometry(new THREE.Shape(vec(points)), { depth: d, bevelEnabled: false }).translate(0, 0, -d), i, paint));
+  const s = new Site(m, p, paint), { w, h, d } = p, t = 2.15, peak = 1.3, f0 = 1.7, f1 = 3.75, mid = w / 2, v = h * 0.33, n = h * 0.41, vx = 3.35;
+  s.wall([[f0, 0], [f1, 0], [mid, n], [w - f1, 0], [w - f0, 0], [w, h], [w - t, h], [w - vx + 0.25, v], [w - vx - 0.25, v], [mid + peak, h], [mid - peak, h], [vx + 0.25, v], [vx - 0.25, v], [t, h], [0, h]]);
   if (plain) return;
-  const door = (x: number, i: number) => {
-    const s = new THREE.Shape([new THREE.Vector2(-0.45, 0), new THREE.Vector2(0.45, 0)]).lineTo(0.45, 1.5).absarc(0, 1.5, 0.45, 0, Math.PI, false);
-    place(new THREE.ShapeGeometry(s, 12).translate(x, 0, 0.03), i, "door");
-  };
-  door(q - 0.72, 0);
-  door(3 * q - 0.72, 2);
-  new Site(m, p, paint).light(q - 0.72, -0.4, 0.8).light(3 * q - 0.72, -0.4, 0.8);
-  const slit = (x: number, y: number, i: number, lit = false) => place(new THREE.PlaneGeometry(0.34, 1.2).translate(x, y, 0.03), i, lit ? "door" : "boneDeep");
-  slit(1.35, h * 0.8, 0); slit(1.75, h * 0.6, 0, true); slit(2 * q + 1, h * 0.72, 2); slit(3 * q - 0.75, h * 0.45, 2, true);
-  slit(q + 1.2, h * 0.36, 1); slit(3 * q + 1.15, h * 0.52, 3);
+  s.lining([[w - f1, 0], [mid, n], [f1, 0]]);
+  s.door((f0 + f1) / 2, 0, { size: [0.95, 2] }).door(w - (f0 + f1) / 2, 0, { size: [0.95, 2] });
+  // A lookout under the keystone, and stairs that end at a door in each valley.
+  s.slits([[mid - 0.55, h * 0.8], [mid + 0.55, h * 0.8]], { lit: [0, 1], size: [0.4, 1.1] });
+  s.slits([[1.05, h * 0.8], [1.45, h * 0.6], [1.85, h * 0.4], [w - 1.05, h * 0.8], [w - 1.45, h * 0.6], [w - 1.85, h * 0.4]], { lit: [1, 5] });
+  for (const x of [vx, w - vx]) for (let i = 0; i < 3; i++) s.block(x - 0.5 + i * 0.12, v + i * 0.3, -0.5 - i * 0.5, 1 - i * 0.24 + i * 0.3, 0.3, d - 1 - i * 0.5);
 }
 
 /** A half drum lying on its side, with an instrument's marks round its rim. */
@@ -233,6 +233,7 @@ function D(m: Mason, p: Plot, paint: Paint, plain = false) {
   const s = new Site(m, p, paint), { w, h, d } = p, t = 2.6, r = h / 2, cx = w - r, ri = r - 2.55;
   s.wall([[0, 0], ...bend(cx, r, r, -90, 90, 72), [0, h]], { holes: [[[t, r - ri], ...bend(cx, r, ri, -90, 90), [t, r + ri]]] });
   if (plain) return;
+  s.lining([[t, r - ri], ...bend(cx, r, ri, -90, 90), [t, r + ri]], { closed: true });
   for (let i = 1; i < 12; i++) {
     const a = ((i * 15 - 90) * Math.PI) / 180, long = i % 3 ? 0.55 : 1.05, at = r - 0.28 - long / 2;
     m.add(new THREE.PlaneGeometry(long, i % 3 ? 0.13 : 0.2).rotateZ(a).translate(p.x + cx + Math.cos(a) * at, p.y + r + Math.sin(a) * at, p.z + 0.03), "mintDeep");

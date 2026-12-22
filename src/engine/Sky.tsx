@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { shared } from "./toon";
 
 /** Where each band ends, as a share of the sky. They get thinner towards the horizon, as a real dusk does. */
-export const BANDS = [0.3, 0.6, 0.78, 0.91, 1];
+export const BANDS = [0.3, 0.65, 0.81, 0.92, 1];
 
 export const skyUniforms = {
   uBands: { value: new Float32Array(15) },

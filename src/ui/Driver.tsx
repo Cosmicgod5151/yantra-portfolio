@@ -192,7 +192,9 @@ export function Driver({ stops }: { stops: Stop[] }) {
         if (query.has("quality")) q.setQuality(query.get("quality") as "low"); else q.chooseQuality();
         setStage(() => m.default);
       }).catch(() => { root.dataset.world = "off"; });
-      if (world.still) start(); else setTimeout(start, 60);
+      // The words and the picture must be on screen before the heavy work begins.
+      const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(() => start(), { timeout: 1500 }) : setTimeout(start, 200));
+      if (world.still) start(); else if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });
     }
     const off = world.listen(() => {
       if (world.ready && root.dataset.world !== "on") root.dataset.world = "on";

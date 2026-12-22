@@ -115,8 +115,8 @@ void main() {
   clip.xy += normalize(away + 1e-5) / vec2(uAspect, 1.) * uPointer.z * (1. - resting) * .09 * pow(max(0., 1. - d / .16), 2.) * clip.w;
   gl_Position = clip;
   float size = .62 + look.y * .76;
-  // One star in eighty is bright, one in twelve is clear, the rest are dust.
-  float bright = smoothstep(.9875, .9975, look.y), clear = smoothstep(.915, .93, look.y);
+  // One star in eighty is bright, one in eight is clear, the rest are dust.
+  float bright = smoothstep(.9875, .9975, look.y), clear = smoothstep(.87, .885, look.y);
   float star = uStar * (.62 + .5 * clear + 1.15 * bright);
   gl_PointSize = max(uPixel * .8, mix(uGrain * uScale / clip.w * size, star * uPixel, resting));
   float above = smoothstep(uClear.x, uClear.y, chart.y + (look.z - .5) * .5);
@@ -181,6 +181,7 @@ function Points({ all, night }: { all: Papers; night: Night }) {
     }
     const u = grainUniforms, m = mood(world.place?.time ?? 0);
     u.uScreen.value.set(size.width, size.height);
+    u.uStar.value = 1.95 * clamp(size.height / 900, 0.86, 1.7);
     u.uQuiet.value.forEach((v, i) => { const q = world.quiet[i]; if (q) v.set(...q); else v.set(-99, -99, -99, -99); });
     u.uFrom.value.makeTranslation(...from.at);
     u.uTo.value.makeTranslation(...to.at);

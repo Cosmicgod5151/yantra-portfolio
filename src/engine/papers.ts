@@ -36,8 +36,11 @@ export function loadPapers() {
       // Disc to square without squeezing any part (Shirley and Chiu's concentric map, backwards).
       const x = sky[i * 2], y = sky[i * 2 + 1], r = rank[i], turn = Math.atan2(y, x) / (Math.PI / 4), flat = Math.abs(x) >= Math.abs(y);
       const a = flat ? (x >= 0 ? turn : Math.abs(turn) - 4 && (turn > 0 ? 4 - turn : -4 - turn)) : y >= 0 ? 2 - turn : turn + 2;
-      star[i * 2] = flat ? (x >= 0 ? r : -r) : r * a;
-      star[i * 2 + 1] = flat ? r * a : y >= 0 ? r : -r;
+      const sx = flat ? (x >= 0 ? r : -r) : r * a, sy = flat ? r * a : y >= 0 ? r : -r;
+      // On its own that map turns every arc of papers into a ruler-straight row. Meet it halfway with one that bends.
+      const u = Math.cos(Math.atan2(y, x)) * r, v = Math.sin(Math.atan2(y, x)) * r, root = (n: number) => Math.sqrt(Math.max(0, n)) / 2, q = u * u - v * v, k = 2 * Math.SQRT2;
+      star[i * 2] = (sx + root(2 + q + k * u) - root(2 + q - k * u)) / 2;
+      star[i * 2 + 1] = (sy + root(2 - q + k * v) - root(2 - q - k * v)) / 2;
     }
     const all: Papers = {
       count: n, star, topic, family: Uint8Array.from(topic, (t) => FAMILY[meta.topics[t].id]),

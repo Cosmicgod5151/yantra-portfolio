@@ -58,7 +58,7 @@ export const rests = (layout: Layout): V3[] => PLAN[layout].tiers.flatMap(({ ste
 /** The great arc: where its lowest point rests, and its size. The marble rolls on its inner face. */
 export const ARC: Record<Layout, { at: V3; inner: number; outer: number; depth: number }> = {
   wide: { at: [84.4, 3.4, -14], inner: 8.3, outer: 11.6, depth: 4 },
-  tall: { at: [40.9, 2.8, -10], inner: 3.3, outer: 4.6, depth: 2 },
+  tall: { at: [39.6, 2.8, -10], inner: 3, outer: 4.2, depth: 1.8 },
 };
 /** The marble's middle on the inside of the arc, by angle: 180 is the left lip, 270 the bottom. */
 export const onArc = (layout: Layout, degrees: number): V3 => {

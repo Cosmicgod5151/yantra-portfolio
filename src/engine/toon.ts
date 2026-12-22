@@ -25,9 +25,8 @@ export const shared = {
  * from the right at dusk to the left at dawn, low at both ends. So every shadow falls towards us.
  */
 export function lightAt(time: number, out = new THREE.Vector3()) {
-  const q = typeof location === "undefined" ? null : new URLSearchParams(location.search), n = (k: string, d: number) => Number(q?.get(k) ?? d); // DEBUG
-  const around = lerp(n("a0", 4), n("a1", -32), time) * (Math.PI / 180);
-  const up = lerp(n("e0", 25), n("e1", 31), smooth(0, 0.3, time)) * (Math.PI / 180);
+  const around = lerp(4, -32, time) * (Math.PI / 180);
+  const up = lerp(25, 31, smooth(0, 0.3, time)) * (Math.PI / 180);
   return out.set(Math.sin(around) * Math.cos(up), Math.sin(up), -Math.cos(around) * Math.cos(up)).normalize();
 }
 

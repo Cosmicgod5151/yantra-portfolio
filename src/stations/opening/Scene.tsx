@@ -4,9 +4,9 @@
 import type { StationProps } from "@/engine/contract";
 import { Building, Ground } from "@/engine/Building";
 import { Lanterns, LetterLight, Trail } from "./Light";
-import { Monument } from "./Monument";
+import { CASTS, Monument, SEEN } from "./Monument";
 import { ARC, PLAN } from "./plan";
-import { arcade, drum, gnomon, greatArc } from "./Town";
+import { arcShadow, arcade, drum, gnomon, greatArc } from "./Town";
 
 export default function Scene({ station, layout }: StationProps) {
   const plan = PLAN[layout], arc = ARC[layout], end = plan.tiers[0].steps[plan.tiers[0].steps.length - 1].x1;
@@ -17,8 +17,9 @@ export default function Scene({ station, layout }: StationProps) {
       <LetterLight plan={plan} />
       <Lanterns plan={plan} />
       <Trail station={station} layout={layout} />
+      <Building layers={SEEN} deps={[arc]} make={(m) => greatArc(m, arc.at, arc)} />
+      <Building layers={CASTS} deps={[arc]} make={(m) => arcShadow(m, arc.at, arc)} />
       <Building deps={[layout]} make={(m) => {
-        greatArc(m, arc.at, arc);
         if (layout === "wide") {
           arcade(m, { from: -40, to: end + 44, z: arc.at[2] + 2.6, height: arc.at[1] + 0.2, arch: [1.6, 2.7], pier: 0.8, paint: "brick" });
           drum(m, [end + 5.2, 0, -4], 2.5, 4.6, "bone");

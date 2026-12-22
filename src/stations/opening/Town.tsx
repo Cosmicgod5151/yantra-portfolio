@@ -15,6 +15,10 @@ export function greatArc(m: Mason, [x, y, z]: V3, { inner, outer, depth }: { inn
   }
 }
 
+/** The arc throws its shadow from its front face only, so it never shades its own inner side. */
+export const arcShadow = (m: Mason, [x, y, z]: V3, { inner, outer, depth }: { inner: number; outer: number; depth: number }) =>
+  m.arc({ at: [x, y + outer, z + depth / 2 - 0.05], inner, outer, from: 180, to: 360, depth: 0.05, paint: "sandstone" });
+
 /** A wall of arches. The low light comes through them and lays them on the ground. */
 export function arcade(m: Mason, { from, to, z, height, arch: [w, h], pier, depth = 1, paint }: { from: number; to: number; z: number; height: number; arch: [number, number]; pier: number; depth?: number; paint: Paint }) {
   const count = Math.floor((to - from - pier) / (w + pier)), side = (to - from - count * (w + pier) + pier) / 2, s = new THREE.Shape(), r = w / 2;

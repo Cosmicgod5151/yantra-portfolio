@@ -65,7 +65,7 @@ const TONES: Record<Paint, { dusk: Tones; night: Tones; dawn: Tones }> = {
   mint: { dusk: ["#D9F2D3", "#84C6B0", "#BFE8C8", "#4A8785", "#5F9C98"], night: ["#7DB3B0", "#4C8087", "#659A9C", "#2F5767", "#375F6E"], dawn: ["#C8F1E0", "#8FD0B5", "#ACE2CD", "#62A595", "#7DB5AE"] },
   brick: { dusk: ["#F29468", "#B8452F", "#E27247", "#74272C", "#873235"], night: ["#8F4643", "#642E3A", "#79393E", "#3F1E2E", "#4A2434"], dawn: ["#E3A48F", "#B0523F", "#C97560", "#7F3A35", "#A3645F"] },
   marigold: { dusk: ["#FFE08E", "#F2A92E", "#FFC852", "#B4632C", "#BE763E"], night: ["#B98F54", "#8A6548", "#A17A4E", "#5B4140", "#644844"], dawn: ["#FFE397", "#F7B32B", "#FFCD61", "#C98020", "#D4984C"] },
-  sandstone: { dusk: ["#FFEBD2", "#E8BD9F", "#FBDDBE", "#AE776D", "#BC8B80"], night: ["#A9979E", "#7C6E7D", "#93828D", "#4C435B", "#554B62"], dawn: ["#F8C5A7", "#DB8463", "#ECA584", "#AB5A47", "#BC7262"] },
+  sandstone: { dusk: ["#FFEBD2", "#E8BD9F", "#FBDDBE", "#AE776D", "#BC8B80"], night: ["#A9979E", "#7C6E7D", "#93828D", "#4C435B", "#554B62"], dawn: ["#FFE0CB", "#DB8463", "#ECA584", "#AB5A47", "#BC7262"] },
   ink: { dusk: ["#4A3F86", "#221E4E", "#38316E", "#151233", "#1B173F"], night: ["#232A62", "#121740", "#1B2150", "#0B0E2A", "#0E1232"], dawn: ["#474C86", "#22264F", "#363B6E", "#171A3A", "#2A2F5D"] },
   door: { dusk: flat("#35183F"), night: flat("#FFC861"), dawn: flat("#3A2C56") },
   line: { dusk: flat("#A3604F"), night: flat("#4B4159"), dawn: flat("#8A3B36") },
@@ -81,7 +81,6 @@ TONES.dial.dusk[4] = "#43194A"; TONES.dial.night[4] = "#1C1742"; TONES.dial.dawn
 /** Paints that light up and so ignore shadow. */
 export const LIT: Paint[] = ["door", "gate"];
 
-if (typeof location !== "undefined") for (const o of (new URLSearchParams(location.search).get("p") ?? "").split(",").filter(Boolean)) { const [k, v] = o.split(":"), [paint, when, i] = k.split("."); TONES[paint as Paint][when as "dusk"][Number(i)] = "#" + v; } // DEBUG
 const table = PAINTS.map((p) => ({ dusk: TONES[p].dusk.map(rgb), night: TONES[p].night.map(rgb), dawn: TONES[p].dawn.map(rgb) }));
 
 /** Fills a flat list with 5 tones x 3 numbers for every paint, for the shader. */

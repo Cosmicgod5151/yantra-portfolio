@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { StationProps } from "@/engine/contract";
 import { along } from "@/engine/night";
-import { blend, mood, rgb } from "@/engine/palette";
+import { blend, mood, rgb, toneNow } from "@/engine/palette";
 import { SHADOW_GLSL, shared } from "@/engine/toon";
 import { world } from "@/engine/world";
 import { SEEN, openings } from "./Monument";
@@ -51,8 +51,8 @@ export function LetterLight({ plan }: { plan: Plan }) {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
     const m = new THREE.ShaderMaterial({
-      glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { ...shared, uTint: { value: new THREE.Vector3() } },
+      glslVersion: THREE.GLSL3, side: THREE.DoubleSide,
+      uniforms: { ...shared, uTint: { value: new THREE.Vector3() }, uShade: { value: new THREE.Vector3() } },
       vertexShader: /* glsl */ `
 uniform vec3 uLight;
 uniform mat4 uShadowMatrix;
@@ -68,16 +68,20 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }`,
       fragmentShader: /* glsl */ `
-uniform vec3 uTint;
+uniform vec3 uTint, uShade;
 ${SHADOW_GLSL}
 in vec4 vS;
 out vec4 color;
-void main() { color = vec4(uTint, lightReach(vS)); }`,
+void main() { color = vec4(mix(uShade, uTint, lightReach(vS)), 1.); }`,
     });
     return [g, m] as const;
   }, [plan]);
-  useFrame(() => { material.uniforms.uTint.value.set(...blend(mood(world.place?.time ?? 0), TINT.dusk, TINT.night, TINT.dawn)); }, 2);
-  return <mesh geometry={geometry} material={material} layers={SEEN} frustumCulled={false} renderOrder={1} />;
+  useFrame(() => {
+    const m = mood(world.place?.time ?? 0);
+    material.uniforms.uTint.value.set(...blend(m, TINT.dusk, TINT.night, TINT.dawn));
+    material.uniforms.uShade.value.set(...toneNow("floor", 4, m));
+  }, 2);
+  return <mesh geometry={geometry} material={material} layers={SEEN} frustumCulled={false} />;
 }
 
 const TAIL = { dusk: rgb("#FFD9CF"), night: rgb("#FFE3C0"), dawn: rgb("#F3A08C") };

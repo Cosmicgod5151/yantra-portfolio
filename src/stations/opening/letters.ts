@@ -2,6 +2,7 @@
 // and a bridge, a column, an arch with a buttress, a folded wall, a second gate and a half drum.
 // Letters are drawn as front elevations (x to the right, y up, from the plot's left foot) and given depth.
 // Doors, steps and slits are the size of a person, so everything else feels enormous.
+// Each building can also be built "plain": just its walls, for the shadow it throws.
 import * as THREE from "three";
 import type { Mason } from "@/engine/mason";
 import type { Paint } from "@/engine/palette";
@@ -80,7 +81,7 @@ class Site {
 const DARK: Partial<Record<Paint, Paint>> = { cobalt: "cobaltDeep", bone: "boneDeep", plum: "plumDeep", mint: "mintDeep", brick: "brickDeep" };
 
 /** The first gate: two leaning legs, a gallery across them, and steps up to a passage you could walk through. */
-function A(m: Mason, p: Plot, paint: Paint) {
+function A(m: Mason, p: Plot, paint: Paint, plain = false) {
   const s = new Site(m, p, paint), { w, h, d } = p, big = h > 20;
   const lean = (w - 3.2) / 2, foot = 2.55, neck = big ? 1.75 : 1.9;
   const inner = (y: number) => (lean * y) / h + foot + ((neck - foot) * y) / h;
@@ -92,12 +93,13 @@ function A(m: Mason, p: Plot, paint: Paint) {
   const slot = Math.max(0.14, mid - inner(apex));
   s.wall([[0, 0], [foot, 0], ...passage, ...across, [w - foot, 0], [w, 0], [w - lean, h], [lean, h]],
     { holes: [[[inner(b1), b1], [w - inner(b1), b1], [mid + slot, apex], [mid - slot, apex]]] });
+  if (plain) return;
   s.block(inner(b1) - 0.35, b1 - 0.3, 0.3, w - 2 * inner(b1) + 0.7, 0.3, 0.3);
   if (big) {
     s.stoop(foot + 0.1, w - 2 * foot - 0.2, floor, 4).block(foot + 0.1, 0, 0, w - 2 * foot - 0.2, floor, d);
     s.door(1.35).sideDoor(inner(0) + 0.14, floor);
     s.slits([[mid - 1.05, b0 + 1.05], [mid, b0 + 1.05], [mid + 1.05, b0 + 1.05]], { lit: [0, 1, 2], size: [0.42, 1.1] });
-    s.slits([[w - 1.65, 4.6], [w - 2.15, 8.8], [w - 2.95, 15.6], [w - 3.4, 19.8]], { lit: [1] });
+    s.slits([[1.65, 0.15], [2.15, 0.29], [2.95, 0.52], [3.4, 0.66]].map(([x, k]): P => [w - x, h * k]), { lit: [1] });
     s.sideDoor(inner(b1) + 0.1, b1, -d / 2, [0.9, 1.8]);
   } else {
     // A stair climbs through the second gate, from the front to the back.
@@ -107,13 +109,14 @@ function A(m: Mason, p: Plot, paint: Paint) {
 }
 
 /** The double stair: one flight runs down the letter's own back, another climbs to it from the ground. */
-function S(m: Mason, p: Plot, paint: Paint) {
+function S(m: Mason, p: Plot, paint: Paint, plain = false) {
   const s = new Site(m, p, paint), { w, h, d } = p, t = 2.5, slab = 2.7, high = h * 0.63, low = h * 0.455, lip = h * 0.24;
   s.wall(round([
     [0, 0, 1.4], [w, 0, 2.4], ...flight([t, high], [w, low], 9).reverse(),
     [t, h - slab, 0.6], [w - t, h - slab], [w - t, h - lip], [w, h - lip], [w, h, 1.4], [0, h, 2.4],
     ...flight([w - t, h - high - 0.2], [0, h - low - 0.2], 9).reverse(), [w - t, slab, 0.6], [t, slab], [t, lip], [0, lip],
   ]));
+  if (plain) return;
   s.sideDoor(t, high, -d / 2).sideDoor(t, slab, -d / 2, [1, 2]);
   // The lower flight, along the front.
   for (let i = 0; i < 7; i++) s.block(1.3 + i * 0.42, 0, 1, 0.42 * (7 - i) + 1.5, 0.385 * (i + 1), 1);
@@ -122,46 +125,68 @@ function S(m: Mason, p: Plot, paint: Paint) {
 }
 
 /** Two towers and the bridge between them. */
-function H(m: Mason, p: Plot, paint: Paint) {
+function H(m: Mason, p: Plot, paint: Paint, plain = false) {
   const s = new Site(m, p, paint), { w, h, d } = p, t = 2.65, y = h * 0.4, top = y + 3.2;
   s.wall([[0, 0], [t, 0], [t, h], [0, h]]).wall([[w - t, 0], [w, 0], [w, h], [w - t, h]]);
-  s.wall([[t, y - 1], ...bend(w / 2, y - 1, w / 2 - t, 180, 0, 28), [w - t, y - 1], [w - t, top], [t, top]], { z: -0.7, d: d - 1.4 });
+  s.wall([[t, y - 1], ...bend(w / 2, y - 1, w / 2 - t, 180, 0, 28), [w - t, y - 1], [w - t, top], [t, top]], { z: plain ? 0 : -0.7, d: plain ? d : d - 1.4 });
+  if (plain) return;
   s.block(t, top, -0.7, w - 2 * t, 0.55, 0.35);
   s.door(t / 2).door(w - t / 2).sideDoor(t, top, -d / 2 - 0.15);
   s.slits([0.24, 0.36, 0.6, 0.72, 0.84].map((k): P => [t / 2, h * k]), { lit: [2] });
   s.slits([0.3, 0.42, 0.54, 0.78].map((k): P => [w - t / 2, h * k]), { lit: [0, 3] });
 }
 
-/** A column with a stair winding round it. */
-function I(m: Mason, p: Plot, paint: Paint) {
+/** A column with a ramp winding round it, from the plinth to a door under the capital. */
+function I(m: Mason, p: Plot, paint: Paint, plain = false) {
   const s = new Site(m, p, paint), { w, h, d } = p, x = p.x + w / 2, z = p.z - d / 2, r = 1.6, foot = 2.3, head = h - 3;
+  if (plain) {
+    const half: P[] = [[w, 0], [w, 1.3], [w - 0.5, 1.3], [w - 0.5, foot], [w / 2 + r, foot], [w / 2 + r, head], [w - 0.5, head], [w - 0.5, head + 1.4], [w, head + 1.4], [w, h]];
+    s.wall([...half, ...half.map(([a, b]): P => [w - a, b]).reverse()]);
+    return;
+  }
   s.block(0, 0, 0, w, 1.3, d).block(0.5, 1.3, -0.5, w - 1, 1, d - 1);
   m.drum({ at: [x, p.y + foot, z], radius: r, height: head - foot, paint });
   s.block(0.9, head, -0.9, w - 1.8, 0.7, d - 1.8).block(0.5, head + 0.7, -0.5, w - 1, 0.7, d - 1).block(0, head + 1.4, 0, w, 1.6, d);
-  // One step every 22 degrees, from the plinth to the capital.
-  const rise = 0.27, turn = (22 * Math.PI) / 180, count = Math.floor((head - foot - 1.9) / rise);
-  for (let i = 1; i <= count; i++) {
-    const a = -0.9 + i * turn, g = new THREE.BoxGeometry(0.62, 0.2, 0.66).translate(r + 0.24, 0, 0).rotateY(-a);
-    m.add(g.translate(x, p.y + foot + i * rise, z), paint);
-  }
+  const turns = Math.round((head - foot) / 4.6) - 0.3, climb = head - foot - 2;
+  winding(m, paint, [x, p.y + foot, z], { r, out: 0.62, thick: 0.55, climb, turns, from: -0.5 });
   s.door(w / 2, foot, { z: -d / 2 + r + 0.02, step: false, size: [0.9, 1.8] });
   s.stoop(w / 2 - 0.9, 1.8, 1.3, 4, { tread: 0.4 }).block(w / 2 - 0.9, 1.3, 0, 1.8, 0.5, 0.5);
 }
+/** A ramp round a drum, with a thin line of shade under it. from is where it starts, in turns from the right. */
+function winding(m: Mason, paint: Paint, [x, y, z]: [number, number, number], { r, out, thick, climb, turns, from }: { r: number; out: number; thick: number; climb: number; turns: number; from: number }) {
+  const n = Math.round(turns * 48), at = (i: number, radius: number, down: number): number[] => {
+    const a = -(from + (turns * i) / n) * 2 * Math.PI;
+    return [x + Math.cos(a) * radius, y + (climb * i) / n - down, z + Math.sin(a) * radius];
+  };
+  const strip = (color: Paint, one: (i: number) => number[], two: (i: number) => number[], up: boolean) => {
+    const v: number[] = [], k: number[] = [];
+    for (let i = 0; i < n; i++) {
+      v.push(...one(i), ...two(i), ...one(i + 1), ...two(i), ...two(i + 1), ...one(i + 1));
+      for (const j of [i, i, i + 1, i, i + 1, i + 1]) { const a = -(from + (turns * j) / n) * 2 * Math.PI; k.push(...(up ? [0, 1, 0] : [Math.cos(a), 0, Math.sin(a)])); }
+    }
+    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+    m.add(g.setAttribute("normal", new THREE.Float32BufferAttribute(k, 3)), color);
+  };
+  strip(paint, (i) => at(i, r, 0), (i) => at(i, r + out, 0), true);
+  strip(paint, (i) => at(i, r + out, 0), (i) => at(i, r + out, thick), false);
+  strip("mintDeep", (i) => at(i, r + 0.02, thick), (i) => at(i, r + 0.02, thick + 0.4), false);
+}
 
 /** An arch on a tall stem, held up by a buttress. */
-function R(m: Mason, p: Plot, paint: Paint) {
+function R(m: Mason, p: Plot, paint: Paint, plain = false) {
   const s = new Site(m, p, paint), { w, h, d } = p, t = 2.6, under = h * 0.43, r = (h - under) / 2, cx = w - 0.3 - r, cy = h - r, ri = r - 2.4;
   s.wall([
     [0, 0], [t, 0], [t, under - 2.4], ...bend(t + 0.6, under - 2.4, 0.6, 180, 15, 10), [w - 2.8, 0], [w, 0], [w - 1.85, under + 0.6],
     ...bend(cx, cy, r, -50, 90, 48), [0, h],
   ], { holes: [[[t, cy - ri], ...bend(cx, cy, ri, -90, 90), [t, cy + ri]]] });
+  if (plain) return;
   s.door(t / 2).sideDoor(t, 0).sideDoor(t, cy - ri, -d / 2, [0.9, 1.8]);
   s.slits([[t / 2, h * 0.27], [t / 2, h * 0.47], [t / 2, h * 0.67]], { lit: [1] }).slits([[w - 1.75, 2]]);
 }
 
 /** One wall folded four times, like a screen. The folds stand at the letter's own corners. */
-function W(m: Mason, p: Plot, paint: Paint) {
-  const { w, h, d } = p, q = w / 4, fold = 1.75, arm = 2.1, mid = 1.25, foot = 1.5, high = h * 0.42, low = h * 0.48;
+function W(m: Mason, p: Plot, paint: Paint, plain = false) {
+  const { w, h, d } = p, q = w / 4, fold = plain ? 0 : 1.75, arm = 2.1, mid = 1.25, foot = 1.5, high = h * 0.42, low = h * 0.48;
   // Draws a flat elevation, then folds it: odd panels turn to the light, even ones away from it.
   const place = (g: THREE.BufferGeometry, i: number, color: Paint) => {
     const flat = g.index ? g.toNonIndexed() : g, a = flat.attributes.position, n = flat.attributes.normal;
@@ -179,6 +204,7 @@ function W(m: Mason, p: Plot, paint: Paint) {
     [[3 * q, high], [3 * q, 0], [3 * q + foot, 0], [w, h], [w - arm, h]],
   ];
   panels.forEach((points, i) => place(new THREE.ExtrudeGeometry(new THREE.Shape(vec(points)), { depth: d, bevelEnabled: false }).translate(0, 0, -d), i, paint));
+  if (plain) return;
   const door = (x: number, i: number) => {
     const s = new THREE.Shape([new THREE.Vector2(-0.45, 0), new THREE.Vector2(0.45, 0)]).lineTo(0.45, 1.5).absarc(0, 1.5, 0.45, 0, Math.PI, false);
     place(new THREE.ShapeGeometry(s, 12).translate(x, 0, 0.03), i, "door");
@@ -191,9 +217,10 @@ function W(m: Mason, p: Plot, paint: Paint) {
 }
 
 /** A half drum lying on its side, with an instrument's marks round its rim. */
-function D(m: Mason, p: Plot, paint: Paint) {
+function D(m: Mason, p: Plot, paint: Paint, plain = false) {
   const s = new Site(m, p, paint), { w, h, d } = p, t = 2.6, r = h / 2, cx = w - r, ri = r - 2.55;
   s.wall([[0, 0], ...bend(cx, r, r, -90, 90, 72), [0, h]], { holes: [[[t, r - ri], ...bend(cx, r, ri, -90, 90), [t, r + ri]]] });
+  if (plain) return;
   for (let i = 1; i < 12; i++) {
     const a = ((i * 15 - 90) * Math.PI) / 180, long = i % 3 ? 0.55 : 1.05, at = r - 0.28 - long / 2;
     m.add(new THREE.PlaneGeometry(long, i % 3 ? 0.13 : 0.2).rotateZ(a).translate(p.x + cx + Math.cos(a) * at, p.y + r + Math.sin(a) * at, p.z + 0.03), "mintDeep");
@@ -201,4 +228,4 @@ function D(m: Mason, p: Plot, paint: Paint) {
   s.door(t / 2).sideDoor(t, r - ri, -d / 2, [0.9, 1.8]).slits([[t / 2, h * 0.5]], { lit: [0] });
 }
 
-export const BUILD: Record<string, (m: Mason, p: Plot, paint: Paint) => void> = { A, S, H, I, R, W, D };
+export const BUILD: Record<string, (m: Mason, p: Plot, paint: Paint, plain?: boolean) => void> = { A, S, H, I, R, W, D };

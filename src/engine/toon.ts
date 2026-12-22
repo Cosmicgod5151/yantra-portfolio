@@ -26,8 +26,8 @@ export const shared = {
  * moon, and rises on the right at dawn. So shadows always fall towards us and sweep like a sundial's.
  */
 export function lightAt(time: number, out = new THREE.Vector3()) {
-  const around = lerp(-32, 22, time) * (Math.PI / 180);
-  const up = lerp(29, 48, smooth(0, 0.3, time) * (1 - smooth(0.7, 1, time))) * (Math.PI / 180);
+  const around = lerp(-38, 22, time) * (Math.PI / 180);
+  const up = lerp(lerp(28.5, 30, time), 48, smooth(0, 0.3, time) * (1 - smooth(0.7, 1, time))) * (Math.PI / 180);
   return out.set(Math.sin(around) * Math.cos(up), Math.sin(up), -Math.cos(around) * Math.cos(up)).normalize();
 }
 

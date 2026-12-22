@@ -41,6 +41,7 @@ html[data-sky="dawn"] { --text: var(--ink); --text-away: var(--bone); --stone: #
 .corner { position: fixed; top: 20px; right: 24px; display: flex; align-items: center; gap: 10px; color: var(--text); }
 .corner-read { padding: 10px; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 html:not([data-at]) .corner-read, html[data-at="opening"] .corner-read { display: none; }
+.sound svg { width: clamp(28px, 1.9vw, 44px); height: auto; }
 .sound { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .scale { position: fixed; right: 0; top: 50%; translate: 0 -50%; height: min(64svh, 1000px); aspect-ratio: 48 / 620; }
 .scale svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -54,7 +55,7 @@ html:not([data-at]) .corner-read, html[data-at="opening"] .corner-read { display
 .scale li a:hover span, .scale li a:focus-visible span { opacity: 1; }
 @media (max-aspect-ratio: 4/5) {
   .corner { top: 10px; right: 8px; }
-  .scale { top: auto; right: 0; bottom: 0; left: 0; translate: none; width: 100%; height: auto; aspect-ratio: 390 / 42; }
+  .scale { top: auto; right: 0; bottom: 0; left: 0; translate: none; width: 100%; height: auto; aspect-ratio: 390 / 46; }
   .scale .wide { display: none; }
   .scale .tall { display: block; }
   .scale li { top: auto; right: auto; bottom: 0; left: calc(var(--t) * 100%); }

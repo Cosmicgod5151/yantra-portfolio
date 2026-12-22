@@ -20,6 +20,8 @@ class World {
   /** Forces a time of night, to judge one place in every light. Only for pictures. */
   time: number | null = null;
   reduced = false;
+  /** True while the marble is still a star high above the ground: it throws no shadow yet. */
+  star = false;
   /** Where the words stand on screen: left, top, right, bottom, -1 to 1. Stars are fainter there. */
   quiet: [number, number, number, number] | null = null;
   night: Night | null = null;

@@ -1,26 +1,53 @@
 "use client";
 // The opening: eight buildings that spell his name, the star about to fall on the first, and the great arc.
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { StationProps } from "@/engine/contract";
 import { Building, Ground } from "@/engine/Building";
+import { CASTS } from "@/engine/toon";
 import { RADIUS } from "@/engine/track";
 import { world } from "@/engine/world";
 import { greatArc } from "./arc";
 import { BUILD } from "./letters";
-import { WIDE } from "./plan";
+import { ARC, PLAZA, PLOTS } from "./plan";
+
+/**
+ * The shadow is drawn like the rest of the poster: each letter throws the shadow of its front wall alone, so
+ * light still comes through every opening and the ground spells the name again.
+ */
+const SEEN = new THREE.Layers(), THROWS = new THREE.Layers();
+THROWS.set(CASTS);
 
 const PAINT = ["cobalt", "bone", "plum", "mint", "brick", "bone", "cobalt", "mint"] as const;
 
-export default function Scene({ station }: StationProps) {
+export default function Scene({ station, layout }: StationProps) {
+  const notes = (layout === "tall" && station.tall?.notes) || station.notes;
   return (
     <>
-      <Ground />
-      {WIDE.map((p, i) => <Building key={i} make={(m) => BUILD[p.letter](m, p, PAINT[i])} />)}
-      <Building make={(m) => greatArc(m)} />
-      <Tail landed={station.notes[0].at} />
+      {layout === "tall" ? <Plazas /> : <Ground />}
+      {PLOTS[layout].map((p, i) => (
+        <group key={layout + i} name={`letter-${i}`}>
+          <Building make={(m) => BUILD[p.letter](m, p, PAINT[i])} layers={SEEN} />
+          <Building make={(m) => BUILD[p.letter](m, { ...p, d: 0.04 }, PAINT[i], true)} layers={THROWS} />
+        </group>
+      ))}
+      <Building make={(m) => greatArc(m, ARC[layout], layout === "tall" ? PLAZA.high : 0)} deps={[layout]} layers={SEEN} />
+      <Building make={(m) => greatArc(m, ARC[layout], layout === "tall" ? PLAZA.high : 0, true)} deps={[layout]} layers={THROWS} />
+      <Tail landed={notes[0].at} length={layout === "tall" ? 6 : 9} />
     </>
+  );
+}
+
+/** Two flat grounds and the giant steps between them. */
+function Plazas() {
+  return (
+    <Building make={(m) => {
+      const { high, edge, steps, tread } = PLAZA, wide = 300, far = 200;
+      m.box({ at: [0, -0.5, 0], size: [wide, 0.5, far], paint: "floor" });
+      for (let i = 0; i < steps; i++) m.box({ at: [0, 0, edge - tread * (i + 0.5)], size: [wide, (high * (i + 1)) / steps, tread], paint: "floor" });
+      m.box({ at: [0, 0, edge - tread * steps - far / 2], size: [wide, high, far], paint: "floor" });
+    }} />
   );
 }
 
@@ -34,7 +61,7 @@ function Tail({ landed, length = 9 }: { landed: number; length?: number }) {
   useFrame(({ camera }) => {
     const place = world.place, mesh = ref.current;
     if (!mesh || !place) return;
-    mesh.visible = place.u < landed && place.segment.station.notes[0]?.at === landed;
+    world.star = mesh.visible = place.u < landed && place.segment.notes[0]?.at === landed;
     if (!mesh.visible) return;
     const { path } = place.segment, last = path[place.segment.pace.findIndex((t) => t >= landed)], from = path[0];
     const back = new THREE.Vector3(from[0] - last[0], from[1] - last[1], from[2] - last[2]).normalize();
@@ -45,5 +72,6 @@ function Tail({ landed, length = 9 }: { landed: number; length?: number }) {
     p.needsUpdate = true;
     geometry.computeBoundingSphere();
   }, 5);
+  useEffect(() => () => { world.star = false; }, []);
   return <mesh ref={ref} geometry={geometry} material={material} />;
 }

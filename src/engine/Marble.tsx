@@ -41,8 +41,8 @@ void main() {
   float lit = lightReach(vS);
   vec3 c = mix(uRed, uDeep, edge(length(d - vec2(.2, .24)) - .98) * .62);
   // A thin ribbon in the glass, so you can see it roll.
-  float ribbon = edge(.1 - abs(vLocal.y + .34 * sin(vLocal.x * 3.1 + vLocal.z * 1.7)));
-  c = mix(c, uDeep, ribbon * .34);
+  float ribbon = edge(.085 - abs(vLocal.y + .34 * sin(vLocal.x * 3.1 + vLocal.z * 1.7)));
+  c = mix(c, uDeep, ribbon * .24);
   c = mix(c, uDeep, (1. - lit) * .3);
   // Two hard highlights: the light, and its window.
   c = mix(c, vec3(1., .93, .89), edge(.21 - length((d - vec2(.36, .42)) * vec2(1., 1.18))));
@@ -58,6 +58,7 @@ export function Marble({ night }: { night: Night }) {
     const m = ref.current, place = world.place;
     if (!m || !place) return;
     m.position.set(...night.marble(place.segment, place.u));
+    m.layers.mask = world.star ? 1 : CASTS_AND_SEEN.mask;
   }, 4);
   return <mesh ref={ref} geometry={geometry} material={marbleMaterial} layers={CASTS_AND_SEEN} />;
 }

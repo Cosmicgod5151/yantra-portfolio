@@ -47,7 +47,7 @@ const flat = (dusk: string, night: string, dawn: string) => ({ dusk: [dusk, dusk
 const TONES: Record<Paint, { dusk: Tones; night: Tones; dawn: Tones }> = {
   ground: { dusk: ["#7A2A36", "#5E1F2E", "#4A1829", "#6B2532"], night: ["#1B1436", "#120D28", "#0D0A20", "#171130"], dawn: ["#E9C3AE", "#D3A48D", "#BC8A78", "#DDB29C"] },
   cobalt: { dusk: ["#6A84F0", "#1D3FBF", "#142678", "#2E50CC"], night: ["#4C6CE0", "#1A3096", "#101B58", "#2440AC"], dawn: ["#93B0FF", "#1D3FBF", "#17308F", "#4F7AEE"] },
-  bone: { dusk: ["#FFE4BF", "#F8F5EE", "#DBA6A6", "#FFE9CF"], night: ["#DFE3F6", "#A9ABC8", "#666A96", "#B9BCD2"], dawn: ["#FFFFFF", "#B2A6CC", "#D3C7CC", "#FFF1DC"] },
+  bone: { dusk: ["#FFE4BF", "#F8F5EE", "#DBA6A6", "#FFE9CF"], night: ["#DFE3F6", "#A9ABC8", "#666A96", "#B9BCD2"], dawn: ["#FFFFFF", "#B2A6CC", "#D3C7CC", "#FFE6C2"] },
   plum: { dusk: ["#A05593", "#5B2A58", "#381840", "#6E3568"], night: ["#7A4B88", "#40234F", "#251432", "#4A2A58"], dawn: ["#B9779F", "#5B2A58", "#411D45", "#93508A"] },
   mint: { dusk: ["#C8F2DA", "#8FD0B5", "#559590", "#A5DBC3"], night: ["#A4D9CC", "#689A93", "#39636C", "#75A8A0"], dawn: ["#E2FAEE", "#7AC3A7", "#66AB97", "#C0EDD7"] },
   brick: { dusk: ["#F28458", "#C2472F", "#83282E", "#D4583A"], night: ["#C4614C", "#873630", "#50202D", "#953E34"], dawn: ["#FBAE8C", "#C2472F", "#933327", "#EA8260"] },
@@ -60,7 +60,7 @@ const TONES: Record<Paint, { dusk: Tones; night: Tones; dawn: Tones }> = {
   floor: { dusk: ["#7A2A36", "#5E1F2E", "#4A1829", "#6B2532"], night: ["#1B1436", "#120D28", "#0D0A20", "#171130"], dawn: ["#E9C3AE", "#D3A48D", "#BC8A78", "#DDB29C"] },
   /** Openings that stay dark, and marks cut into a wall. */
   cobaltDeep: flat("#12205F", "#0D1645", "#142872"),
-  boneDeep: flat("#B98A98", "#5A5C86", "#A99FB4"),
+  boneDeep: flat("#B98A98", "#5A5C86", "#8577A3"),
   plumDeep: flat("#33133A", "#1E0E2A", "#3A1A40"),
   mintDeep: flat("#3F7F80", "#2C5059", "#468C80"),
   brickDeep: flat("#76242B", "#431A28", "#83291F"),

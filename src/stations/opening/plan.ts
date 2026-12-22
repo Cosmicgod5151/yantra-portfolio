@@ -16,15 +16,22 @@ function row(letters: string, [x, y, z]: V3, height: (i: number) => number): Plo
   });
 }
 
-export const WIDE = row("ASHIRWAD", [0, 0, 0], (i) => 30 - i * 2.42);
+/** On a phone the name stands on two plazas, one above the other, with a flight of giant steps between them. */
+export const PLAZA = { high: 7.2, edge: -11, steps: 8, tread: 1.3 };
 
-/** The great arc: the middle of its circle, its size, and how far it is sunk into its base. */
+export const PLOTS = {
+  wide: row("ASHIRWAD", [0, 0, 0], (i) => 30 - i * 2.42),
+  tall: [...row("ASHI", [-16.6, PLAZA.high, -36], (i) => 21 - i * 1.6), ...row("RWAD", [0, 0, 0], (i) => 14.8 - i * 1.6)],
+};
+
+/** The great arc: the middle of its circle, its radius, and how thick and deep the ring is. On a phone it stands far off. */
 export const ARC = {
-  wide: { x: 70, y: 14.2, z: -25, r: 12.2, thick: 3, depth: 5 },
+  wide: { x: 69.4, y: 14.2, z: -28, r: 12.2, thick: 3, depth: 5 },
+  tall: { x: 13.8, y: 12.5, z: -53, r: 4.1, thick: 1.05, depth: 1.7 },
 };
 
 /** The flat place on top where the marble lands: the middle of its floor. */
 export function landing({ letter, x, y, z, w, h, d }: Plot): V3 {
   const at = { A: w / 2, S: w * 0.55, H: 1.33, I: w / 2, R: 2, W: w / 2, D: 2 }[letter]!;
-  return [x + at, y + h, z - (letter === "W" ? 2.5 : 0) - d / 2];
+  return [x + at, y + h, z - (letter === "W" ? 1.75 : 0) - d / 2];
 }

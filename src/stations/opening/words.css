@@ -1,0 +1,14 @@
+/* The opening's words sit in the sky above the falling name. The headline stands on the edge of the first
+   band and the buttons on the edge of the second, so words and picture share one drawing.
+   Sky: 59.5% of the screen. Bands end at 0.3 and 0.6 of it (src/engine/Sky.tsx). */
+.opening { --sky: 59.5svh; --first: calc(var(--sky) * .3); --second: calc(var(--sky) * .6); }
+.beat.opening .beat-stay { display: block; padding: 0; color: var(--text); }
+.opening-words { position: absolute; left: 44vw; right: 72px; top: 0; height: var(--second); }
+.opening-words h1 { position: absolute; bottom: calc(100% - var(--first)); text-box: trim-both cap alphabetic; font-size: min(5.5vw, 10.4svh); font-weight: 800; line-height: 1; letter-spacing: -.012em; white-space: nowrap; }
+@supports not (text-box: trim-both cap alphabetic) { .opening-words h1 { margin-bottom: -.2em; } }
+.opening-words p { position: absolute; top: calc(var(--first) + 2.7svh); max-width: 32em; font-size: clamp(17px, min(1.4vw, 2.35svh), 34px); line-height: 1.4; font-weight: 500; }
+.opening-press { position: absolute; bottom: 0; left: 0; display: flex; align-items: end; gap: 20px; font-size: clamp(17px, min(1.4vw, 2.3svh), 32px); }
+.opening-links { display: flex; gap: 6px; padding: 0; list-style: none; }
+.opening-links a { display: block; padding: .5em .4em; font-size: max(19px, 1em); font-weight: 700; line-height: 1.3; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.opening-imprint { position: absolute; left: 5.4vw; bottom: 3.4svh; max-width: 25em; font-size: clamp(16px, 1.18vw, 26px); line-height: 1.4; }
+.opening-name { font-weight: 800; }

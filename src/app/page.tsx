@@ -1,14 +1,17 @@
 import { spans } from "@/engine/night";
 import { stations } from "@/stations/generated/data";
 import { words } from "@/stations/generated/words";
+import { Corner } from "@/ui/Corner";
 import { Driver } from "@/ui/Driver";
 import { Poster } from "@/ui/Poster";
+import { Scale } from "@/ui/Scale";
 
 export default function Home() {
   const stops = spans(stations);
   return (
     <>
       <Driver stops={stops} />
+      <div className="ui"><Corner /><Scale stops={stops} /></div>
       <main>
         {stations.map((s, i) => {
           const Words = words[s.slug];

@@ -5,15 +5,13 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { Night } from "./night";
 import { rgb } from "./palette";
-import { skyUniforms } from "./Sky";
 import { CASTS, SHADOW_GLSL, shared } from "./toon";
+import { RADIUS } from "./track";
 import { world } from "./world";
-
-export const RADIUS = 0.62;
 
 export const marbleMaterial = new THREE.ShaderMaterial({
   glslVersion: THREE.GLSL3,
-  uniforms: { ...shared, uBands: skyUniforms.uBands, uRed: { value: new THREE.Vector3(...rgb("#E5372A")) }, uDeep: { value: new THREE.Vector3(...rgb("#8E1B1C")) } },
+  uniforms: { ...shared, uRed: { value: new THREE.Vector3(...rgb("#E5372A")) }, uDeep: { value: new THREE.Vector3(...rgb("#9A1A1B")) } },
   vertexShader: /* glsl */ `
 uniform mat4 uShadowMatrix;
 uniform float uShadowBias;
@@ -28,7 +26,6 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }`,
   fragmentShader: /* glsl */ `
-uniform vec3 uBands[5];
 uniform vec3 uRed, uDeep, uLight;
 ${SHADOW_GLSL}
 in vec3 vN, vView, vLocal;
@@ -36,20 +33,20 @@ in vec4 vS;
 out vec4 color;
 float edge(float v) { float w = fwidth(v) * .7 + 1e-5; return smoothstep(-w, w, v); }
 void main() {
-  vec3 n = normalize(vN), v = normalize(vView), r = reflect(-v, n);
+  // Painted the way a poster paints a ball: placed by eye on its disc, on the side the light comes from.
+  vec3 n = normalize(vN), v = normalize(vView);
+  vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  float side = mix(-1., 1., smoothstep(-.2, .2, dot(uLight, right)));
+  vec2 d = vec2(dot(n, right) * side, dot(n, up));
   float lit = lightReach(vS);
-  float shade = edge(dot(n, uLight) + .12) * lit;
-  vec3 c = mix(uDeep, uRed, .35 + .65 * shade);
+  vec3 c = mix(uRed, uDeep, edge(length(d - vec2(.2, .24)) - .98) * .62);
   // A thin ribbon in the glass, so you can see it roll.
-  float ribbon = edge(.13 - abs(vLocal.y + .34 * sin(vLocal.x * 3.1 + vLocal.z * 1.7)));
-  c = mix(c, uDeep, ribbon * .42);
-  // The sky's bands bend round the rim, the way a polished ball shows a room.
-  float rim = pow(1. - max(dot(n, v), 0.), 2.2);
-  vec3 sky = uBands[int(clamp(floor((1. - max(r.y, 0.)) * 5.), 0., 4.))];
-  c = mix(c, sky, edge(rim - .3) * .34);
+  float ribbon = edge(.1 - abs(vLocal.y + .34 * sin(vLocal.x * 3.1 + vLocal.z * 1.7)));
+  c = mix(c, uDeep, ribbon * .34);
+  c = mix(c, uDeep, (1. - lit) * .3);
   // Two hard highlights: the light, and its window.
-  c = mix(c, vec3(1., .96, .92), edge(dot(r, uLight) - .955) * lit);
-  c = mix(c, vec3(1., .8, .74), edge(dot(r, normalize(uLight + vec3(.55, -.3, .1))) - .987) * .7 * lit);
+  c = mix(c, vec3(1., .93, .89), edge(.21 - length((d - vec2(.36, .42)) * vec2(1., 1.18))));
+  c = mix(c, vec3(1., .75, .68), edge(.075 - length(d - vec2(.63, .1))));
   color = vec4(c, 1.);
 }`,
 });

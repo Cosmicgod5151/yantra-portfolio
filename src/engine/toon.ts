@@ -21,11 +21,14 @@ export const shared = {
   uHorizonPx: { value: 0 },
 };
 
-/** The light crosses the sky once, like the sun and then the moon over a sundial. */
+/**
+ * The light crosses the sky once, behind the buildings: it sets on the left at dusk, passes high as the
+ * moon, and rises on the right at dawn. So shadows always fall towards us and sweep like a sundial's.
+ */
 export function lightAt(time: number, out = new THREE.Vector3()) {
-  const around = lerp(-62, 58, time) * (Math.PI / 180);
-  const up = lerp(24, 46, smooth(0, 0.3, time) * (1 - smooth(0.7, 1, time))) * (Math.PI / 180);
-  return out.set(Math.sin(around) * Math.cos(up), Math.sin(up), Math.cos(around) * Math.cos(up)).normalize();
+  const around = lerp(-32, 22, time) * (Math.PI / 180);
+  const up = lerp(29, 48, smooth(0, 0.3, time) * (1 - smooth(0.7, 1, time))) * (Math.PI / 180);
+  return out.set(Math.sin(around) * Math.cos(up), Math.sin(up), -Math.cos(around) * Math.cos(up)).normalize();
 }
 
 let lastTime = -1;

@@ -56,7 +56,17 @@ export function Driver({ stops }: { stops: Stop[] }) {
 
     const lenis = world.still || world.reduced ? null : new Lenis({ lerp: 0.12, wheelMultiplier: 0.9, anchors: false });
     let held: number | null = null, stillAt = -1;
+    /** The words on screen ask the stars behind them to be quiet. */
+    const hush = () => {
+      let q: typeof world.quiet = null;
+      for (const el of document.querySelectorAll("[data-quiet]")) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < innerHeight && r.width) q = [(r.left / innerWidth) * 2 - 1, 1 - (r.top / innerHeight) * 2, (r.right / innerWidth) * 2 - 1, 1 - (r.bottom / innerHeight) * 2];
+      }
+      if (String(q) !== String(world.quiet)) { world.quiet = q; world.touch(); }
+    };
     const read = () => {
+      hush();
       if (held !== null) return;
       const p = progressAt(scrollY);
       if (!world.reduced) { world.target = p; return; }
@@ -118,7 +128,14 @@ export function Driver({ stops }: { stops: Stop[] }) {
       }).catch(() => { root.dataset.world = "off"; });
       if (world.still) start(); else setTimeout(start, 60);
     }
-    const off = world.listen(() => { if (world.ready && root.dataset.world !== "on") root.dataset.world = "on"; });
+    const off = world.listen(() => {
+      if (world.ready && root.dataset.world !== "on") root.dataset.world = "on";
+      // Words turn from pale to dark at the moment the sky is halfway to morning.
+      const t = world.place?.time ?? 0, sky = t < 0.18 ? "dusk" : t < 0.82 ? "night" : "dawn";
+      if (root.dataset.sky !== sky) root.dataset.sky = sky;
+      const at = world.place?.segment.station.slug;
+      if (at && root.dataset.at !== at) root.dataset.at = at;
+    });
     return () => {
       gone = true;
       off(); cancelAnimationFrame(frame); sizes.disconnect(); lenis?.destroy();

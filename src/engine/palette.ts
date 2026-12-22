@@ -37,25 +37,33 @@ export const blend = (m: Mood, dusk: RGB, night: RGB, dawn: RGB): RGB =>
  */
 export const PAINTS = [
   "ground", "cobalt", "bone", "plum", "mint", "brick", "marigold", "sandstone", "ink", "door", "line", "water", "floor",
+  "cobaltDeep", "boneDeep", "plumDeep", "mintDeep", "brickDeep",
 ] as const;
 export type Paint = (typeof PAINTS)[number];
 export const paintIndex = (p: Paint) => PAINTS.indexOf(p);
 
 type Tones = [top: string, front: string, side: string, far: string];
+const flat = (dusk: string, night: string, dawn: string) => ({ dusk: [dusk, dusk, dusk, dusk] as Tones, night: [night, night, night, night] as Tones, dawn: [dawn, dawn, dawn, dawn] as Tones });
 const TONES: Record<Paint, { dusk: Tones; night: Tones; dawn: Tones }> = {
   ground: { dusk: ["#7A2A36", "#5E1F2E", "#4A1829", "#6B2532"], night: ["#1B1436", "#120D28", "#0D0A20", "#171130"], dawn: ["#E9C3AE", "#D3A48D", "#BC8A78", "#DDB29C"] },
-  cobalt: { dusk: ["#4A64D6", "#1D3FBF", "#142A85", "#2E50CC"], night: ["#2F4FC4", "#1A3096", "#121F63", "#2440AC"], dawn: ["#5273E8", "#1D3FBF", "#17308F", "#3558D6"] },
-  bone: { dusk: ["#FFF6E2", "#F8F5EE", "#D8A9A0", "#FFE9CF"], night: ["#C9CCE0", "#A9ABC4", "#6C6F96", "#B9BCD2"], dawn: ["#FFFFFF", "#F8F5EE", "#D3C7CC", "#FDEFE2"] },
-  plum: { dusk: ["#84427A", "#5B2A58", "#3B1A40", "#6E3568"], night: ["#543061", "#40234F", "#291736", "#4A2A58"], dawn: ["#7C4577", "#5B2A58", "#411D45", "#6B3667"] },
-  mint: { dusk: ["#B9E6CF", "#8FD0B5", "#5B9C93", "#A5DBC3"], night: ["#83B7AE", "#689A93", "#406A70", "#75A8A0"], dawn: ["#B4E5D0", "#8FD0B5", "#66AB97", "#A2DAC3"] },
-  brick: { dusk: ["#E26A45", "#C2472F", "#872B2C", "#D4583A"], night: ["#A34638", "#873630", "#56232F", "#953E34"], dawn: ["#D9674E", "#C2472F", "#933327", "#CE573E"] },
+  cobalt: { dusk: ["#6A84F0", "#1D3FBF", "#142678", "#2E50CC"], night: ["#4C6CE0", "#1A3096", "#101B58", "#2440AC"], dawn: ["#93B0FF", "#1D3FBF", "#17308F", "#4F7AEE"] },
+  bone: { dusk: ["#FFE4BF", "#F8F5EE", "#DBA6A6", "#FFE9CF"], night: ["#DFE3F6", "#A9ABC8", "#666A96", "#B9BCD2"], dawn: ["#FFFFFF", "#B2A6CC", "#D3C7CC", "#FFF1DC"] },
+  plum: { dusk: ["#A05593", "#5B2A58", "#381840", "#6E3568"], night: ["#7A4B88", "#40234F", "#251432", "#4A2A58"], dawn: ["#B9779F", "#5B2A58", "#411D45", "#93508A"] },
+  mint: { dusk: ["#C8F2DA", "#8FD0B5", "#559590", "#A5DBC3"], night: ["#A4D9CC", "#689A93", "#39636C", "#75A8A0"], dawn: ["#E2FAEE", "#7AC3A7", "#66AB97", "#C0EDD7"] },
+  brick: { dusk: ["#F28458", "#C2472F", "#83282E", "#D4583A"], night: ["#C4614C", "#873630", "#50202D", "#953E34"], dawn: ["#FBAE8C", "#C2472F", "#933327", "#EA8260"] },
   marigold: { dusk: ["#FFCB5C", "#F7B32B", "#CF7F2A", "#FBBF43"], night: ["#D9A24A", "#C08B3E", "#7F5A44", "#CC9644"], dawn: ["#FFCF66", "#F7B32B", "#D88F22", "#FBC148"] },
-  sandstone: { dusk: ["#F8DCC2", "#EDC7A8", "#C98E78", "#F3D2B5"], night: ["#B7A096", "#9C877F", "#655A68", "#AA948B"], dawn: ["#F2B596", "#DB8463", "#B4614B", "#E79C7C"] },
+  sandstone: { dusk: ["#FFE6CB", "#EDC7A8", "#C4857A", "#F3D2B5"], night: ["#C9B0A8", "#A08A88", "#5F5266", "#AA948B"], dawn: ["#FFD8BC", "#DB8463", "#B4614B", "#F4B391"] },
   ink: { dusk: ["#33306B", "#221E4E", "#171438", "#2A265C"], night: ["#1C2154", "#121740", "#0C0F2C", "#171C4A"], dawn: ["#33386B", "#22264F", "#171A3A", "#2A2F5D"] },
   door: { dusk: ["#3A1D4A", "#3A1D4A", "#3A1D4A", "#3A1D4A"], night: ["#FFC861", "#FFC861", "#FFC861", "#FFC861"], dawn: ["#3E3158", "#3E3158", "#3E3158", "#3E3158"] },
   line: { dusk: ["#A8664F", "#A8664F", "#7D4440", "#A8664F"], night: ["#6A5A66", "#5C4E5C", "#403849", "#635461"], dawn: ["#8F4436", "#7A2A36", "#5E1F2E", "#863B36"] },
   /** Endless ground: the same colour as ground, but it ends at the horizon. */
   floor: { dusk: ["#7A2A36", "#5E1F2E", "#4A1829", "#6B2532"], night: ["#1B1436", "#120D28", "#0D0A20", "#171130"], dawn: ["#E9C3AE", "#D3A48D", "#BC8A78", "#DDB29C"] },
+  /** Openings that stay dark, and marks cut into a wall. */
+  cobaltDeep: flat("#12205F", "#0D1645", "#142872"),
+  boneDeep: flat("#B98A98", "#5A5C86", "#A99FB4"),
+  plumDeep: flat("#33133A", "#1E0E2A", "#3A1A40"),
+  mintDeep: flat("#3F7F80", "#2C5059", "#468C80"),
+  brickDeep: flat("#76242B", "#431A28", "#83291F"),
   water: { dusk: ["#4B3F92", "#3B3A8C", "#2B2A6C", "#4B3F92"], night: ["#1A2258", "#141A48", "#0E1236", "#1A2258"], dawn: ["#B7C7E2", "#A4B6D6", "#8CA0C6", "#B7C7E2"] },
 };
 /** Paints that light up and so ignore shadow. */

@@ -24,6 +24,44 @@ main > section { position: relative; }
 .poster img { position: sticky; top: 0; display: block; width: 100%; height: 100svh; object-fit: cover; }
 html[data-world="on"] .poster { visibility: hidden; }
 
+/* Text follows the sky: pale until dawn, dark once it is light. Set by the driver from the time of night. */
+:root { --text: var(--bone); --text-away: var(--ink); --stone: #EDC7A8; --stone-mark: #A8664F; }
+html[data-sky="night"] { --stone: #A08A88; --stone-mark: #4E4258; }
+html[data-sky="dawn"] { --text: var(--ink); --text-away: var(--bone); --stone: #DB8463; --stone-mark: #7A2A36; }
+
+/* The main button is a small block of stone, seen from where we see the buildings. It sinks when pressed. */
+.block-button { --up: 6px; --out: 9px; position: relative; padding: .5em 1.05em .46em; border: 0; background: var(--vermilion); color: var(--bone); font-weight: 700; font-size: max(19px, 1em); line-height: 1.3; cursor: pointer; }
+.block-button::before, .block-button::after { content: ""; position: absolute; }
+.block-button::before { left: 0; right: 0; bottom: 100%; height: var(--up); background: #F2694F; transform-origin: 0 100%; transform: skewX(-56.3deg); }
+.block-button::after { top: 0; bottom: 0; left: 100%; width: var(--out); background: #A41E17; transform-origin: 0 0; transform: skewY(-33.7deg); }
+.line-button { display: inline-block; padding: .46em .95em .42em; border: 2px solid currentColor; color: var(--text); font-weight: 700; line-height: 1.3; text-decoration: none; }
+
+/* Always there: the corner with the sound, and the scale at the edge. */
+.ui { position: relative; z-index: 2; }
+.corner { position: fixed; top: 20px; right: 24px; display: flex; align-items: center; gap: 10px; color: var(--text); }
+.corner-read { padding: 10px; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+html:not([data-at]) .corner-read, html[data-at="opening"] .corner-read { display: none; }
+.sound { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.scale { position: fixed; right: 0; top: 50%; translate: 0 -50%; height: min(64svh, 1000px); aspect-ratio: 48 / 620; }
+.scale svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scale .stone { fill: var(--stone); }
+.scale .mark { stroke: var(--stone-mark); fill: none; }
+.scale .tall { display: none; }
+.scale ol { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.scale li { position: absolute; right: 0; top: calc(var(--t) * 100%); }
+.scale li a { position: absolute; right: 0; translate: 0 -50%; display: flex; align-items: center; width: 48px; height: 40px; color: var(--text); font-weight: 700; text-decoration: none; }
+.scale li span { position: absolute; right: 100%; padding: 4px 10px; background: var(--bone); color: var(--ink); white-space: nowrap; opacity: 0; pointer-events: none; }
+.scale li a:hover span, .scale li a:focus-visible span { opacity: 1; }
+@media (max-aspect-ratio: 4/5) {
+  .corner { top: 10px; right: 8px; }
+  .scale { top: auto; right: 0; bottom: 0; left: 0; translate: none; width: 100%; height: auto; aspect-ratio: 390 / 42; }
+  .scale .wide { display: none; }
+  .scale .tall { display: block; }
+  .scale li { top: auto; right: auto; bottom: 0; left: calc(var(--t) * 100%); }
+  .scale li a { right: auto; bottom: 0; translate: -50% 0; width: 44px; height: 44px; }
+  .scale li span { right: auto; bottom: 100%; left: 50%; translate: -50% 0; }
+}
+
 /* Words let clicks through to the world behind them; what you can press or select takes them back. */
 .beat { height: calc(100svh * (1 + var(--hold))); min-height: max-content; pointer-events: none; }
 .beat-stay { position: sticky; top: 0; min-height: 100svh; padding: 88px var(--edge) 40px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }

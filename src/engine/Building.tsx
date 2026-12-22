@@ -37,7 +37,7 @@ const plate = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
  * between there and the light, so the shade then moves with the night like every other shadow.
  * It is only there from one time to another, because later in the night the light comes from elsewhere.
  */
-export function Shade({ outline, time, during: [from, to], away = 210 }: { outline: [number, number][]; time: number; during: [number, number]; away?: number }) {
+export function Shade({ outline, time, during: [from, to], away = 300 }: { outline: [number, number][]; time: number; during: [number, number]; away?: number }) {
   const mesh = useRef<THREE.Mesh>(null), key = JSON.stringify(outline);
   const geometry = useMemo(() => {
     const at = lightAt(time).multiplyScalar(away);

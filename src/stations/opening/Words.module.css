@@ -1,0 +1,36 @@
+/* Sizes are in --u, one unit of the 3D scene, so words and walls keep their places on every screen.
+   51.2 units is the width of the name, 53.6 is where the great arc begins. The two buttons end where
+   the walls of S and I end. */
+.print {
+  display: grid;
+  grid-template: "say role" auto "press links" auto / calc(var(--u) * 53.6) minmax(0, 1fr);
+  padding-top: calc(var(--u) * 1.75);
+  row-gap: calc(var(--u) * 1.05);
+}
+.print h1 {
+  grid-area: say;
+  margin-left: -0.028em;
+  font: 800 calc(var(--u) * 6) / 0.98 var(--sans);
+  letter-spacing: -0.0115em;
+  white-space: nowrap;
+}
+.print > p {
+  grid-area: role;
+  max-width: 27em;
+  padding-top: calc(var(--u) * 0.42);
+  font-size: max(17px, calc(var(--u) * 1.14));
+  line-height: 1.4;
+  font-weight: 500;
+}
+.print > p strong { display: block; font-weight: 800; }
+.press { grid-area: press; display: grid; grid-template-columns: max(12.8 * var(--u), 11.6rem) max(11.2 * var(--u), 9.6rem); justify-content: start; }
+.links { grid-area: links; align-self: center; display: flex; gap: 1.5em; padding: 0; list-style: none; font-size: max(17px, calc(var(--u) * 1.14)); }
+
+/* On a phone the camera keeps 334px for this block (STAGE.tall.words), dial included. */
+@media (max-aspect-ratio: 4/5) {
+  .print { grid-template: "say" auto "role" auto "press" auto "links" auto / 1fr; padding-top: 20px; row-gap: 0; }
+  .print h1 { font-size: calc(var(--u) * 3.19); }
+  .print > p { padding-top: 6px; font-size: 17px; max-width: 30em; }
+  .press { margin-top: 16px; width: max(27.2 * var(--u), min(100%, 372px)); grid-template-columns: 14.4fr 12.8fr; }
+  .links { margin-top: 10px; justify-self: start; }
+}

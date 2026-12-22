@@ -39,7 +39,7 @@ export const blend = (m: Mood, dusk: RGB, night: RGB, dawn: RGB): RGB =>
  */
 export const PAINTS = [
   "ground", "floor", "cobalt", "bone", "plum", "mint", "brick", "marigold", "sandstone", "ink",
-  "pink", "pine", "peach", "door", "lamp", "line", "far", "water",
+  "pink", "pine", "peach", "door", "lamp", "trail", "line", "far", "water",
 ] as const;
 export type Paint = (typeof PAINTS)[number];
 export const paintIndex = (p: Paint) => PAINTS.indexOf(p);
@@ -115,14 +115,16 @@ const TONES: Record<Paint, Hours> = {
   door: { dusk: flat("#2C1640"), night: flat("#FFC861"), dawn: flat("#3A2F57") },
   /** The first lamps, already lit at dusk. */
   lamp: { dusk: flat("#FFC861"), night: flat("#FFC861"), dawn: flat("#3A2F57") },
+  /** The streak behind the falling star. */
+  trail: { dusk: flat("#FFD9CF"), night: flat("#FFE6DA"), dawn: flat("#FFFFFF") },
   /** Engraved marks on sandstone. */
   line: { dusk: ["#A8664F", "#A8664F", "#A8664F", "#7D4440"], night: ["#6A5A66", "#5C4E5C", "#5C4E5C", "#403849"], dawn: ["#8F4436", "#7A2A36", "#7A2A36", "#5E1F2E"] },
   /** Silhouettes at the horizon. */
   far: { dusk: flat("#E58F34"), night: flat("#30336C"), dawn: flat("#F2BFA3") },
   water: { dusk: ["#4B3F92", "#3B3A8C", "#4B3F92", "#2B2A6C"], night: ["#1A2258", "#141A48", "#1A2258", "#0E1236"], dawn: ["#B7C7E2", "#A4B6D6", "#B7C7E2", "#8CA0C6"] },
 };
-/** Paints that light up and so ignore shadow. */
-export const LIT: Paint[] = ["door", "lamp"];
+/** Paints that shine and so ignore shadow. */
+export const LIT: Paint[] = ["door", "lamp", "trail"];
 
 /** Numbers per paint for the shader: top, front, right side, left side, dark. The sides swap as the light crosses. */
 export const TONES_PER_PAINT = 5;

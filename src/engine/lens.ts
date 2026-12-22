@@ -2,13 +2,15 @@
 // screen, and this works out the distance, so every shape of screen is framed on purpose.
 import * as THREE from "three";
 import type { CameraKey, V3 } from "./contract";
-import { STAGE } from "./frame";
+import { STAGE, groundLine } from "./frame";
 import { add3, clamp, lerp, lerp3, ramp, smooth } from "./math";
 import type { Night, Place } from "./night";
 
 export const FOV = 11;
 const T = Math.tan((FOV * Math.PI) / 360);
 const rad = (degrees: number) => (degrees * Math.PI) / 180;
+/** How far away the camera is when one unit of the world is this many CSS pixels high. */
+export const distanceFor = (unit: number, height: number) => height / (2 * T * unit);
 
 export interface View {
   look: V3; yaw: number; pitch: number; distance: number;
@@ -23,11 +25,11 @@ export interface View {
 }
 
 /** The part of the screen that words leave free: middle and size, as fractions of the screen. */
-function free(words: CameraKey["words"], tall: boolean) {
+function free(words: CameraKey["words"], tall: boolean, height: number) {
   if (words === "none") return { x: 0.5, y: tall ? 0.5 : 0.52, w: 0.94, h: 0.9 };
   if (words === "below") {
-    const a = STAGE[tall ? "tall" : "wide"];
-    return { x: (a.left + a.right) / 2, y: (a.top + a.ground) / 2, w: a.right - a.left, h: a.ground - a.top };
+    const layout = tall ? "tall" : "wide", a = STAGE[layout], ground = groundLine(layout, height);
+    return { x: (a.left + a.right) / 2, y: (a.top + ground) / 2, w: a.right - a.left, h: ground - a.top };
   }
   if (tall) return { x: 0.5, y: 0.31, w: 0.96, h: 0.5 };
   return words === "right" ? { x: 0.3, y: 0.52, w: 0.54, h: 0.9 } : { x: 0.68, y: 0.52, w: 0.56, h: 0.9 };
@@ -35,8 +37,8 @@ function free(words: CameraKey["words"], tall: boolean) {
 
 const ball = (middle: V3, r: number) => [-1, 1].flatMap((s): V3[] => [[s * r, 0, 0], [0, s * r, 0], [0, 0, s * r]]).map((p) => add3(middle, p));
 
-function viewOf(key: CameraKey, at: V3, aspect: number): View {
-  const tall = aspect < 0.8, f = free(key.words ?? "left", tall), corner = key.words === "below";
+function viewOf(key: CameraKey, at: V3, aspect: number, height: number): View {
+  const tall = aspect < 0.8, f = free(key.words ?? "left", tall, height), corner = key.words === "below";
   const distance = Math.max(key.fit[1] / (2 * T * f.h), key.fit[0] / (2 * T * aspect * f.w));
   const look = add3(at, key.look), x = corner ? f.x - f.w / 2 : f.x, y = corner ? f.y + f.h / 2 : f.y;
   const rise = Math.tan(rad(key.pitch)) / Math.cos(rad(key.yaw));
@@ -48,15 +50,15 @@ function viewOf(key: CameraKey, at: V3, aspect: number): View {
   };
 }
 
-/** The view at a place in the night. Never cuts: it glides from key to key, across stations too. */
-export function viewAt(night: Night, place: Place, aspect: number, marble: V3): View {
+/** The view at a place in the night. Never cuts: it glides from key to key, across stations too. height is the screen's, in CSS pixels. */
+export function viewAt(night: Night, place: Place, aspect: number, marble: V3, height = 900): View {
   const { segment, u } = place, here = lerp(segment.start, segment.end, u);
   const keys = night.segments.slice(Math.max(0, segment.index - 1), segment.index + 2)
     .flatMap((s) => s.camera.map((key) => ({ p: lerp(s.start, s.end, key.at), key, at: s.at })));
   const next = keys.findIndex((k) => k.p > here);
   const after = next < 0 ? keys[keys.length - 1] : keys[next], before = next < 0 ? after : keys[Math.max(0, next - 1)];
   const t = before === after ? 0 : smooth(0, 1, ramp(before.p, after.p, here));
-  const a = viewOf(before.key, before.at, aspect), b = viewOf(after.key, after.at, aspect);
+  const a = viewOf(before.key, before.at, aspect, height), b = viewOf(after.key, after.at, aspect, height);
   const follow = lerp(before.key.follow ?? 0, after.key.follow ?? 0, t);
   return {
     look: lerp3(lerp3(a.look, b.look, t), marble, follow),

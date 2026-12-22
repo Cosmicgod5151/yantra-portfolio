@@ -7,14 +7,16 @@ interface Props {
   to: number;
   /** How long the words stand still, in screen heights of scrolling. */
   hold?: number;
-  side?: "left" | "right" | "middle";
+  /** "below": the words stand on the ground in front of the scene. Give style={grid(...)} so they share its grid. */
+  side?: "left" | "right" | "middle" | "below";
   className?: string;
+  style?: Record<string, string>;
   children?: ReactNode;
 }
 
-export function Beat({ from, to, hold = 0.6, side = "left", className = "", children }: Props) {
+export function Beat({ from, to, hold = 0.6, side = "left", className = "", style, children }: Props) {
   return (
-    <div className={`beat ${side} ${className}`} data-from={from} data-to={to} style={{ "--hold": hold } as CSSProperties}>
+    <div className={`beat ${side} ${className}`} data-from={from} data-to={to} style={{ ...style, "--hold": hold } as CSSProperties}>
       <div className="beat-stay">{children}</div>
     </div>
   );

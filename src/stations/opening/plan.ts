@@ -10,7 +10,7 @@ export const NAME = "ASHIRWAD";
 /** Height of a carved letter, the wall above it, and how deep letters, doors and windows are cut. */
 export const CAP = 7.2, BROW = 1.45, CUT = 0.45;
 /** From one letter down to the next. */
-export const DROP: Record<Layout, number> = { wide: 2.15, tall: 1.5 };
+export const DROP = 2.15;
 
 interface Frame {
   yaw: number; pitch: number; fit: [number, number];
@@ -22,13 +22,13 @@ interface Frame {
   cover: V3[];
 }
 export const FRAME: Record<Layout, Frame> = {
-  wide: { yaw: 11, pitch: 6, fit: [82, 37], ground: 80, distance: 296, cover: [[-3, 0, 1], [0, 31, 0], [0, 31, -8], [52, 0, 1], [108, 0, -80], [96, 21, -60], [0, 0, 60], [12, 0, 96], [40, 0, 60]] },
-  tall: { yaw: 8, pitch: 6, fit: [27.2, 38], ground: 74, distance: 340, cover: [[-3, 0, 1], [-3, 34, -10], [32, 0, 1], [32, 34, -10], [0, 0, 60], [30, 0, 60]] },
+  wide: { yaw: 11, pitch: 6, fit: [82, 37], ground: 71, distance: 296, cover: [[-3, 0, 1], [0, 31, 0], [0, 31, -8], [52, 0, 1], [108, 0, -72], [96, 21, -60], [0, 0, 60], [12, 0, 96], [40, 0, 60], [80, 0, 96], [104, 0, 30]] },
+  tall: { yaw: 8, pitch: 6, fit: [27.2, 36], ground: 74, distance: 336, cover: [[-3, 0, 1], [-3, 34, -10], [32, 0, 1], [32, 34, -10], [2, 0, 60], [32, 0, 60], [16, 0, 140], [38, 0, 140]] },
 };
 
 /** Moves a point back into the scene so that it still looks as if it stood at x, y on the front plane. k is how much bigger it has to be. */
-export function behind(layout: Layout, x: number, y: number, depth: number) {
-  const { yaw, pitch, distance } = FRAME[layout], k = (distance + depth) / distance, rad = Math.PI / 180;
+export function behind(layout: Layout, x: number, y: number, depth: number, distance = FRAME[layout].distance) {
+  const { yaw, pitch } = FRAME[layout], k = (distance + depth) / distance, rad = Math.PI / 180;
   const ex = distance * Math.tan(yaw * rad), ey = (distance * Math.tan(pitch * rad)) / Math.cos(yaw * rad);
   return { x: ex + (x - ex) * k, y: ey + (y - ey) * k, z: -depth, k };
 }
@@ -42,22 +42,34 @@ export interface Step {
   k: number;
   /** Storeys between the letter and the door, one small window each. Every step down is one storey less. */
   storeys: number;
+  /** Height of the doorstep: the ground, or the roof of the house in front. */
+  door: number;
 }
 
 const DEPTH = 8, FLAT = 0.9;
 
-function row(layout: Layout, letters: string, widths: number[], first: number, depth: number, storeys: (i: number) => number): Step[] {
+interface Row { letters: string; widths: number[]; first: number; depth?: number; storeys?: (i: number) => number; door?: (i: number) => number }
+function row(layout: Layout, { letters, widths, first, depth = 0, storeys = () => 0, door = () => 0.45 }: Row): Step[] {
   let x = 0;
   return [...letters].map((letter, i) => {
-    const w = widths[i], at = behind(layout, x + w / 2, first - i * DROP[layout], depth);
+    const w = widths[i], at = behind(layout, x + w / 2, first - i * DROP, depth);
     x += w;
-    return { letter, x: at.x, w: w * at.k, top: at.y, front: -depth - (i % 2 ? FLAT : 0), back: -depth - DEPTH, k: at.k, storeys: storeys(i) };
+    return { letter, x: at.x, w: w * at.k, top: at.y, front: -depth - (i % 2 ? FLAT : 0), back: -depth - DEPTH, k: at.k, storeys: storeys(i), door: door(i) };
   });
 }
+
+/** On a phone the name stands on two terraces, ASHI behind and above RWAD, in the same four columns. */
+const COLUMNS = [6.4, 8, 6.4, 6.4], LOW = 12 + 3 * DROP, HIGH = LOW + 12.2;
 export const STEPS: Record<Layout, Step[]> = {
-  wide: row("wide", NAME, [6.4, 6.4, 6.4, 4.8, 6.4, 8, 6.4, 6.4], 30.5, 0, (i) => 7 - i),
-  tall: [...row("tall", "ASHI", [7.2, 6.8, 7.2, 6], 32.4, 10, () => 0), ...row("tall", "RWAD", [6.4, 8, 6.4, 6.4], 13.9, 0, () => 0)],
+  wide: row("wide", { letters: NAME, widths: [6.4, 6.4, 6.4, 4.8, 6.4, 8, 6.4, 6.4], first: 30.5, storeys: (i) => 7 - i }),
+  tall: [
+    ...row("tall", { letters: "ASHI", widths: COLUMNS, first: HIGH, depth: 10, door: (i) => LOW - i * DROP + 0.1 }),
+    ...row("tall", { letters: "RWAD", widths: COLUMNS, first: LOW }),
+  ],
 };
+
+/** How wide the name is. */
+export const WIDTH: Record<Layout, number> = { wide: 51.2, tall: 27.2 };
 
 /** Where the marble rests on a step: near the front, so there is room behind it for the small stairs. */
 export const landing = (layout: Layout, i: number, radius: number): V3 => {

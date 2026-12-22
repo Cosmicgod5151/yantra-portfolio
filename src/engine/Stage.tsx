@@ -9,6 +9,7 @@ import type { Layout, StationProps } from "./contract";
 import { Grains, STARS, grainUniforms, skyMatrix, starAt } from "./Grains";
 import { FOV, aim, skyPlane, viewAt, type View } from "./lens";
 import { Marble } from "./Marble";
+import { clamp } from "./math";
 import { Night } from "./night";
 import { SKY, blend } from "./palette";
 import { quality, watchFrames } from "./quality";
@@ -42,7 +43,7 @@ function Loop({ night }: { night: Night }) {
     const place = world.place ?? night.locate(world.progress), aspect = size.width / size.height;
     const m = setTime(place.time);
     SKY.dusk.forEach((c, i) => blend(m, c, SKY.night[i], SKY.dawn[i]).forEach((v, k) => { skyUniforms.uBands.value[i * 3 + k] = v; }));
-    const view = viewAt(night, place, aspect, night.marble(place.segment, place.u));
+    const view = viewAt(night, place, aspect, night.marble(place.segment, place.u), size.height);
     now.view = view;
     skyUniforms.uHorizon.value = view.horizon;
     shared.uHorizonPx.value = (1 - view.horizon) * size.height * gl.getPixelRatio();
@@ -52,6 +53,7 @@ function Loop({ night }: { night: Night }) {
     grainUniforms.uScale.value = (size.height * dpr) / (2 * Math.tan((FOV * Math.PI) / 360));
     grainUniforms.uPixel.value = dpr;
     grainUniforms.uAspect.value = aspect;
+    grainUniforms.uStar.value = 1.25 * clamp(size.height / 900, 0.95, 1.6);
     STARS.share = (size.width * size.height * view.horizon) / (1440 * 560);
   }, 1);
 

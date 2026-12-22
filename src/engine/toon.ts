@@ -59,9 +59,13 @@ uniform float uShadowTexel;
 float lightReach(vec4 at) {
   vec3 p = at.xyz / at.w;
   if (p.x <= 0. || p.y <= 0. || p.x >= 1. || p.y >= 1. || p.z >= 1.) return 1.;
+  // Nine looks spread over exactly the patch of shadow map this pixel covers, so the edge is one clean
+  // pixel wide on a wall and on ground seen almost from the side. The depth follows the surface.
+  vec3 dx = dFdx(p), dy = dFdy(p);
+  dx *= max(1., 1.3 * uShadowTexel / max(length(dx.xy), 1e-7));
+  dy *= max(1., 1.3 * uShadowTexel / max(length(dy.xy), 1e-7));
   float s = 0.;
-  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
-    s += texture(uShadowMap, vec3(p.xy + vec2(x, y) * 1.4 * uShadowTexel, p.z));
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) s += texture(uShadowMap, p + (dx * float(x) + dy * float(y)) / 3.);
   s /= 9.;
   float w = clamp(fwidth(s) * .75, .02, .5);
   return smoothstep(.5 - w, .5 + w, s);
@@ -173,7 +177,7 @@ export class ShadowPass {
     camera.bottom = Math.floor(box.min.y / y) * y - y;
     camera.top = camera.bottom + y * size;
     // Anything between the light and the picture may throw a shadow into it.
-    camera.near = -box.max.z - 260;
+    camera.near = -box.max.z - 340;
     camera.far = -box.min.z + 20;
     camera.updateProjectionMatrix();
     shared.uShadowBias.value = Math.max(x, y);

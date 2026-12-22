@@ -2,10 +2,17 @@
 // Connects the page to the one number. Scrolling sets progress; seek and "Let it run" move the scroll.
 import Lenis from "lenis";
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { clamp, find, lerp } from "@/engine/math";
+import { clamp, find, lerp, ramp } from "@/engine/math";
+import { mood } from "@/engine/palette";
 import { world } from "@/engine/world";
 
-export interface Stop { slug: string; title: string; start: number; end: number; posterAt?: number }
+export interface Stop { slug: string; title: string; start: number; end: number; time: [number, number]; posterAt?: number }
+
+/** Dusk, night or dawn, for the words: they turn dark when the ground turns light. */
+function moodAt(p: number, stops: Stop[]) {
+  const s = stops.find((x) => p < x.end) ?? stops[stops.length - 1], m = mood(world.time ?? lerp(...s.time, ramp(s.start, s.end, p)));
+  return m.dawn > 0.5 ? "dawn" : m.night > 0.5 ? "night" : "dusk";
+}
 
 /** Pairs of scroll position and progress, both rising. */
 let ys: number[] = [0, 1], ps: number[] = [0, 1];
@@ -118,7 +125,11 @@ export function Driver({ stops }: { stops: Stop[] }) {
       }).catch(() => { root.dataset.world = "off"; });
       if (world.still) start(); else setTimeout(start, 60);
     }
-    const off = world.listen(() => { if (world.ready && root.dataset.world !== "on") root.dataset.world = "on"; });
+    const off = world.listen(() => {
+      if (world.ready && root.dataset.world !== "on") root.dataset.world = "on";
+      const m = moodAt(world.progress, stops);
+      if (root.dataset.mood !== m) root.dataset.mood = m;
+    });
     return () => {
       gone = true;
       off(); cancelAnimationFrame(frame); sizes.disconnect(); lenis?.destroy();

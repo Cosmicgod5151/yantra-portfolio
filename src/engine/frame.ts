@@ -1,17 +1,30 @@
 // Where the words and the world meet when the words stand on the ground (words: "below").
 // The camera and the page's CSS read the same numbers, so a letter carved in a wall and a letter
-// printed on the page share one grid at every screen size. All values are fractions of the screen.
+// printed on the page share one grid at every screen size.
 import type { Layout } from "./contract.ts";
 
-export interface Area { left: number; right: number; top: number; ground: number }
-
-export const STAGE: Record<Layout, Area> = {
-  wide: { left: 0.0444, right: 0.944, top: 0.075, ground: 0.742 },
-  tall: { left: 0.0444, right: 0.9556, top: 0.062, ground: 0.645 },
+interface Stage {
+  /** Edges of the scene, as fractions of the screen. */
+  left: number; right: number; top: number;
+  /** The line where the ground in front begins: a fraction of the height, minus this many CSS pixels kept for the words. */
+  ground: number; words: number;
+}
+export const STAGE: Record<Layout, Stage> = {
+  wide: { left: 0.0444, right: 0.944, top: 0.075, ground: 0.742, words: 0 },
+  tall: { left: 0.0444, right: 0.9556, top: 0.048, ground: 1, words: 334 },
 };
+/** Height of the ground line on a screen this many CSS pixels high, 0 top to 1 bottom. */
+export const groundLine = (layout: Layout, height: number) => Math.max(0.3, STAGE[layout].ground - STAGE[layout].words / height);
 
-/** One unit of the world, at the front of the scene, as a CSS length. fit is the camera key's own. */
-export function unit(layout: Layout, [w, h]: [number, number]) {
-  const a = STAGE[layout], n = (v: number) => +(v * 100).toFixed(4);
-  return `min(${n((a.ground - a.top) / h)}svh, ${n((a.right - a.left) / w)}cqw)`;
+/** CSS pixels in one unit of the world, for a scene that must fit this many units. */
+export function unitPx(layout: Layout, [w, h]: [number, number], width: number, height: number) {
+  const a = STAGE[layout];
+  return Math.min(((groundLine(layout, height) - a.top) * height) / h, ((a.right - a.left) * width) / w);
+}
+/** Hands the grid to the page: --u is one unit of the world, --line is where the ground begins. Used by .beat.below. */
+export function grid(fit: Record<Layout, [number, number]>) {
+  const n = (v: number) => +(v * 100).toFixed(4);
+  const line = ({ ground, words }: Stage, off = 0) => `(${n(ground - off)}svh - ${words}px)`;
+  const unit = (layout: Layout) => { const a = STAGE[layout], [w, h] = fit[layout]; return `min(calc(${line(a, a.top)} / ${h}), ${n((a.right - a.left) / w)}cqw)`; };
+  return { "--u-wide": unit("wide"), "--u-tall": unit("tall"), "--line-wide": `calc${line(STAGE.wide)}`, "--line-tall": `calc${line(STAGE.tall)}` };
 }

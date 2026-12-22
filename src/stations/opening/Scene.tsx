@@ -34,7 +34,7 @@ export default function Scene({ layout }: StationProps) {
   return (
     <>
       {/* The first terrace ends in a cliff just after the channel. The well is cut into it. */}
-      <Terrace from={-160} to={(tall ? CATCH.near : CATCH.wide).x + 14.5} y={0} front={tall ? 130 : 80} back={-150} drop={140} />
+      <Terrace from={-160} to={(tall ? CATCH.near : CATCH.wide).x + 14.5} y={0} front={tall ? 130 : 80} back={-32} drop={140} />
       {tall && <Plaza />}
       {PLOTS[layout].map((p, i) => (
         <group key={layout + i} name={`letter-${i}`} ref={(g) => { steps.current[i] = g; }}>

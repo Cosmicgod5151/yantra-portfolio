@@ -33,6 +33,13 @@ class World {
   private listeners = new Set<Listener>();
   /** Things still loading. Screenshots wait for zero. */
   loading = 0;
+  /** The stations that stand in the world right now. */
+  readonly standing = new Set<string>();
+  /** Nothing is loading, and the station we are in and its neighbours are there. */
+  get settled() {
+    const here = this.place?.segment.index, all = this.night?.segments;
+    return this.ready && this.loading === 0 && here !== undefined && !!all && [here - 1, here, here + 1].every((i) => !all[i] || this.standing.has(all[i].station.slug));
+  }
   /** Numbers for the checks, filled in by the stage. */
   stats: (() => { calls: number; triangles: number }) | null = null;
   qualityName: (() => string) | null = null;

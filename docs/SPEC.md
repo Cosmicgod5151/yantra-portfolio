@@ -136,7 +136,7 @@ A sundial with 24 marks, one per film frame. The shadow sweeps across and each m
 ### 3.7 Skills and certificates, the astrolabe and the year scale
 
 - A brass astrolabe with three rings: languages, AI, engineering. Turning a ring points at the projects that used that skill. It is built from each station's `skills` list, so new projects update it automatically. No percentage bars.
-- Certificates are brass marks on a curved year scale. The shadow passes over them in date order. Each opens its Coursera verify link (`content/certificates.json`).
+- Certificates are brass marks on a curved year scale. The shadow passes over them in date order. Each opens its Coursera verify link (`content/certificates.json`, 13 in all). The 7 marked `featured` are large marks; the rest are small ones.
 
 ### 3.8 Contact, the fork
 
@@ -158,6 +158,7 @@ The last ramp tips left or right: **I'm hiring** or **I need a website**. Each s
 | Name | Hex | Used for |
 |---|---|---|
 | Vermilion | `#E5372A` | The marble, things you can press |
+| Deep vermilion | `#C4281C` | Small buttons and small red text |
 | Cobalt | `#1D3FBF` | Buildings, links on light ground |
 | Bone | `#F8F5EE` | Buildings, text on dark ground |
 | Plum | `#5B2A58` | Buildings, text on light ground |
@@ -178,7 +179,7 @@ The last ramp tips left or right: **I'm hiring** or **I need a website**. Each s
 | Night | `#F3E3C3` `#C4D2FF` `#FFB9CB` `#FFD894` `#B2EAD2` |
 | Dawn | `#2B22C9` `#1D3FBF` `#E24B7C` `#EE9A12` `#157A60` |
 
-Text must pass WCAG AA against whatever is behind it at every time of night. Vermilion is too light for small text on bone, so use it for large text and filled buttons only.
+Text must pass WCAG AA against whatever is behind it at every time of night. Vermilion on bone has a contrast of 3.9, enough for large bold text only. Use deep vermilion (5.3) for anything small.
 
 **Type:** Anek Latin (variable width and weight) for everything. STIX Two Text only for words quoted from papers, so a quote always looks like a quote. Body text at least 17px, lines under 70 characters.
 

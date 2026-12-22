@@ -1,19 +1,97 @@
 {
-  "about": "Only certificates with a working verify link or a file on record. Newest first.",
+  "about": "Coursera course certificates, copied from Ashirwad's account on 22 December 2026. Every verify link was opened without signing in and shows his name. Featured ones are on his resume or closest to AI work.",
   "certificates": [
     {
       "name": "Build Basic Generative Adversarial Networks (GANs)",
       "issuer": "DeepLearning.AI",
-      "platform": "Coursera",
-      "date": "2026-03-09",
-      "verify": "https://coursera.org/verify/OCMJZ9XKDQ5Y"
+      "finished": "2026-03",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/OCMJZ9XKDQ5Y",
+      "featured": true
     },
     {
-      "name": "Introduction to Artificial Intelligence (AI)",
+      "name": "AI Foundations: How Artificial Intelligence Works",
       "issuer": "IBM",
-      "platform": "Coursera",
-      "date": "2025-11-14",
-      "verify": "https://coursera.org/verify/CVH11851WOOK"
+      "finished": "2025-11",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/CVH11851WOOK",
+      "featured": true,
+      "nameOnCertificate": "Introduction to Artificial Intelligence (AI)"
+    },
+    {
+      "name": "Improving Deep Neural Networks: Hyperparameter Tuning, Regularization and Optimization",
+      "issuer": "DeepLearning.AI",
+      "finished": "2025-01",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/9Y3ATRIR98AL",
+      "featured": true
+    },
+    {
+      "name": "Algorithmic Toolbox",
+      "issuer": "University of California San Diego",
+      "finished": "2025-01",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/HXT5UMKPQ9AZ",
+      "featured": true
+    },
+    {
+      "name": "Introduction to Machine Learning",
+      "issuer": "Duke University",
+      "finished": "2024-11",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/HAU01MTHP879",
+      "featured": true
+    },
+    {
+      "name": "Data Structures",
+      "issuer": "University of California San Diego",
+      "finished": "2024-11",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/VJIM8K3NPSNA",
+      "featured": true
+    },
+    {
+      "name": "Object-Oriented Data Structures in C++",
+      "issuer": "University of Illinois Urbana-Champaign",
+      "finished": "2024-11",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/VQQ32EH5M98S",
+      "featured": true
+    },
+    {
+      "name": "Fundamentals of Network Communication",
+      "issuer": "University of Colorado System",
+      "finished": "2025-01",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/GL8R2HWZTWWZ",
+      "featured": false
+    },
+    {
+      "name": "Peer-to-Peer Protocols and Local Area Networks",
+      "issuer": "University of Colorado System",
+      "finished": "2025-01",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/LWDNFLDQ6VI3",
+      "featured": false
+    },
+    {
+      "name": "Intro to Operating Systems 2: Memory Management",
+      "issuer": "Codio",
+      "finished": "2025-01",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/L0TSW08UFU4C",
+      "featured": false
+    },
+    {
+      "name": "Operating Systems and You: Becoming a Power User",
+      "issuer": "Google",
+      "finished": "2025-01",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/NKXFURB5YBOB",
+      "featured": false
+    },
+    {
+      "name": "Project Initiation: Starting a Successful Project",
+      "issuer": "Google",
+      "finished": "2025-01",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/877KFN0IIZIV",
+      "featured": false
+    },
+    {
+      "name": "Introduction to Probability and Data with R",
+      "issuer": "Duke University",
+      "finished": "2024-11",
+      "verify": "https://www.coursera.org/account/accomplishments/verify/Q9SCBF9QQ4NM",
+      "featured": false
     }
   ]
 }

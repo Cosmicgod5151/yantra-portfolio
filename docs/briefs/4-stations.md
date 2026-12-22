@@ -8,10 +8,10 @@ One builder per station: contact, arteniq, aircraft, drowsiness, skills, contrad
 - **One thing to play with**, by mouse, touch and keyboard. Prefer real inputs (a range slider, radio buttons, buttons) styled to belong, so they work everywhere. `Hotspot` puts a real button on a 3D thing.
 - **The marble causes things.** It lands, rolls, tips, presses. Nothing moves by itself.
 - It belongs to its time of night (`time` in the spec's table): sky, light, tones and scale come from the engine.
-- It looks like part of the same world as the opening and the well: same shapes, paints, doors, thickness of walls. Look at pictures of those two before you design.
+- It looks like part of the same world as the opening: same shapes, paints, doors, slits, thickness of walls. Study `src/stations/opening/letters.ts` (the vocabulary) and the pictures of the opening your task names before you design. The quality bar is the opening: a poster you could print.
 
 ## Your files
-Only `src/stations/<slug>/` and `content/stations/<slug>/`. Nobody edits the engine, shared UI or another station: write what you need in `docs/requests.md` in your copy, and work around it. Include `content/stations/<slug>/read.mdx`, the short plain version for `/read` (if it exists already, improve it, don't duplicate it).
+Only `src/stations/<slug>/` and `content/stations/<slug>/`. Nobody edits the engine, shared UI or another station: write what you need in `docs/requests.md` in your copy, and work around it. `content/stations/<slug>/read.mdx`, the short plain version for `/read`, already exists: take your facts and tone from it, reuse its sentences where they fit, and keep the two in agreement. The Read page is the plain programme; your station is the show, so say less.
 
 ## Fitting into the night
 See "Joins" in `docs/briefs/joins.md`. In short: the marble arrives at your `path[0]` rolling to the right on a sandstone channel, and leaves the same way. Keep your buildings away from both ends so your neighbours never stand in your picture.

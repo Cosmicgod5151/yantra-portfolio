@@ -40,12 +40,14 @@ function viewOf(key: CameraKey, at: V3, aspect: number): View {
 export function viewAt(night: Night, place: Place, aspect: number, marble: V3): View {
   const { segment, u } = place, here = lerp(segment.start, segment.end, u);
   const keys = night.segments.slice(Math.max(0, segment.index - 1), segment.index + 2)
-    .flatMap((s) => s.camera.map((key) => ({ p: lerp(s.start, s.end, key.at), key, at: s.at })));
+    .flatMap((s) => s.camera.map((key) => ({ p: lerp(s.start, s.end, key.at), key, at: s.at, s: s.index })));
   const next = keys.findIndex((k) => k.p > here);
   const after = next < 0 ? keys[keys.length - 1] : keys[next], before = next < 0 ? after : keys[Math.max(0, next - 1)];
   const t = before === after ? 0 : smooth(0, 1, ramp(before.p, after.p, here));
   const a = viewOf(before.key, before.at, aspect), b = viewOf(after.key, after.at, aspect);
-  const follow = lerp(before.key.follow ?? 0, after.key.follow ?? 0, t);
+  // Between two stations the camera travels with the marble, so it is never lost on the way.
+  const between = before.s === after.s ? 0 : Math.sin(Math.PI * t) ** 0.8 * 0.9;
+  const follow = Math.max(between, lerp(before.key.follow ?? 0, after.key.follow ?? 0, t));
   return {
     look: lerp3(lerp3(a.look, b.look, t), marble, follow),
     yaw: lerp(a.yaw, b.yaw, t), pitch: lerp(a.pitch, b.pitch, t),

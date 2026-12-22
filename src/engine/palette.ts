@@ -32,42 +32,51 @@ export const blend = (m: Mood, dusk: RGB, night: RGB, dawn: RGB): RGB =>
   [0, 1, 2].map((i) => dusk[i] * m.dusk + night[i] * m.night + dawn[i] * m.dawn) as RGB;
 
 /**
- * Paints. Each has three clean tones per shape: the top, the face towards us and the side.
- * The fourth tone is the other side, seen on round shapes. Written by hand for dusk, night and dawn.
+ * Paints. The light stands behind the world, so every shape shows us its shaded face. Five flat tones each,
+ * chosen by hand for dusk, night and dawn: the top in the light, the face towards us (the paint's own
+ * colour), the side that catches the light, the side that doesn't, and the top when something shades it.
  */
 export const PAINTS = [
-  "ground", "cobalt", "bone", "plum", "mint", "brick", "marigold", "sandstone", "ink", "door", "line", "water", "floor",
+  "ground", "cobalt", "bone", "plum", "mint", "brick", "marigold", "sandstone", "ink", "door", "line", "water", "floor", "gate", "dial",
 ] as const;
 export type Paint = (typeof PAINTS)[number];
 export const paintIndex = (p: Paint) => PAINTS.indexOf(p);
 
-type Tones = [top: string, front: string, side: string, far: string];
+type Tones = [top: string, front: string, lit: string, dark: string, shade: string];
+/** Tones for each paint. */
+export const TONE_COUNT = 5;
+const flat = (c: string): Tones => [c, c, c, c, c];
 const TONES: Record<Paint, { dusk: Tones; night: Tones; dawn: Tones }> = {
-  ground: { dusk: ["#7A2A36", "#5E1F2E", "#4A1829", "#6B2532"], night: ["#1B1436", "#120D28", "#0D0A20", "#171130"], dawn: ["#E9C3AE", "#D3A48D", "#BC8A78", "#DDB29C"] },
-  cobalt: { dusk: ["#4A64D6", "#1D3FBF", "#142A85", "#2E50CC"], night: ["#2F4FC4", "#1A3096", "#121F63", "#2440AC"], dawn: ["#5273E8", "#1D3FBF", "#17308F", "#3558D6"] },
-  bone: { dusk: ["#FFF6E2", "#F8F5EE", "#D8A9A0", "#FFE9CF"], night: ["#C9CCE0", "#A9ABC4", "#6C6F96", "#B9BCD2"], dawn: ["#FFFFFF", "#F8F5EE", "#D3C7CC", "#FDEFE2"] },
-  plum: { dusk: ["#84427A", "#5B2A58", "#3B1A40", "#6E3568"], night: ["#543061", "#40234F", "#291736", "#4A2A58"], dawn: ["#7C4577", "#5B2A58", "#411D45", "#6B3667"] },
-  mint: { dusk: ["#B9E6CF", "#8FD0B5", "#5B9C93", "#A5DBC3"], night: ["#83B7AE", "#689A93", "#406A70", "#75A8A0"], dawn: ["#B4E5D0", "#8FD0B5", "#66AB97", "#A2DAC3"] },
-  brick: { dusk: ["#E26A45", "#C2472F", "#872B2C", "#D4583A"], night: ["#A34638", "#873630", "#56232F", "#953E34"], dawn: ["#D9674E", "#C2472F", "#933327", "#CE573E"] },
-  marigold: { dusk: ["#FFCB5C", "#F7B32B", "#CF7F2A", "#FBBF43"], night: ["#D9A24A", "#C08B3E", "#7F5A44", "#CC9644"], dawn: ["#FFCF66", "#F7B32B", "#D88F22", "#FBC148"] },
-  sandstone: { dusk: ["#F8DCC2", "#EDC7A8", "#C98E78", "#F3D2B5"], night: ["#B7A096", "#9C877F", "#655A68", "#AA948B"], dawn: ["#F2B596", "#DB8463", "#B4614B", "#E79C7C"] },
-  ink: { dusk: ["#33306B", "#221E4E", "#171438", "#2A265C"], night: ["#1C2154", "#121740", "#0C0F2C", "#171C4A"], dawn: ["#33386B", "#22264F", "#171A3A", "#2A2F5D"] },
-  door: { dusk: ["#3A1D4A", "#3A1D4A", "#3A1D4A", "#3A1D4A"], night: ["#FFC861", "#FFC861", "#FFC861", "#FFC861"], dawn: ["#3E3158", "#3E3158", "#3E3158", "#3E3158"] },
-  line: { dusk: ["#A8664F", "#A8664F", "#7D4440", "#A8664F"], night: ["#6A5A66", "#5C4E5C", "#403849", "#635461"], dawn: ["#8F4436", "#7A2A36", "#5E1F2E", "#863B36"] },
+  ground: { dusk: ["#6E2A54", "#54204A", "#7E3260", "#32123A", "#32123A"], night: ["#2A2358", "#1A1540", "#241D4C", "#100C28", "#100C28"], dawn: ["#F0CDB6", "#D9AE9C", "#E8BFA8", "#B98F92", "#C79FA6"] },
+  cobalt: { dusk: ["#8D9DFF", "#1D3FBF", "#4C66E8", "#13267A", "#3044A6"], night: ["#3D58CC", "#172A86", "#2A43AE", "#0E1A58", "#1A2A78"], dawn: ["#8FA8FF", "#1D3FBF", "#5474EE", "#17308F", "#3A53B4"] },
+  bone: { dusk: ["#FFF6E2", "#F3DCD0", "#FFF0D2", "#B58A9E", "#C49DB0"], night: ["#B9BEDD", "#8D91B7", "#A6ABCE", "#595D88", "#5D618D"], dawn: ["#FFFFFF", "#F8F5EE", "#FFFDF6", "#C6BDD0", "#CDC4D6"] },
+  plum: { dusk: ["#A85A94", "#5B2A58", "#8A477D", "#371A3C", "#44204A"], night: ["#5E3872", "#352048", "#4A2C5E", "#1F1330", "#271739"], dawn: ["#94598D", "#5B2A58", "#7D4679", "#43204A", "#59335D"] },
+  mint: { dusk: ["#D9F2D3", "#84C6B0", "#BFE8C8", "#4A8785", "#5F9C98"], night: ["#7DB3B0", "#4C8087", "#659A9C", "#2F5767", "#375F6E"], dawn: ["#C8F1E0", "#8FD0B5", "#ACE2CD", "#62A595", "#7DB5AE"] },
+  brick: { dusk: ["#F29468", "#B8452F", "#E27247", "#74272C", "#873235"], night: ["#8F4643", "#642E3A", "#79393E", "#3F1E2E", "#4A2434"], dawn: ["#E8906F", "#C2472F", "#DB6E50", "#8B3229", "#A04B49"] },
+  marigold: { dusk: ["#FFE08E", "#F2A92E", "#FFC852", "#B4632C", "#BE763E"], night: ["#B98F54", "#8A6548", "#A17A4E", "#5B4140", "#644844"], dawn: ["#FFE397", "#F7B32B", "#FFCD61", "#C98020", "#D4984C"] },
+  sandstone: { dusk: ["#FFEBD2", "#E8BD9F", "#FBDDBE", "#AE776D", "#BC8B80"], night: ["#A9979E", "#7C6E7D", "#93828D", "#4C435B", "#554B62"], dawn: ["#F8C5A7", "#DB8463", "#ECA584", "#AB5A47", "#BC7262"] },
+  ink: { dusk: ["#4A3F86", "#221E4E", "#38316E", "#151233", "#1B173F"], night: ["#232A62", "#121740", "#1B2150", "#0B0E2A", "#0E1232"], dawn: ["#474C86", "#22264F", "#363B6E", "#171A3A", "#2A2F5D"] },
+  door: { dusk: flat("#35183F"), night: flat("#FFC861"), dawn: flat("#3A2C56") },
+  line: { dusk: flat("#A3604F"), night: flat("#4B4159"), dawn: flat("#8A3B36") },
+  water: { dusk: ["#5B4C9E", "#3B3A8C", "#4B4496", "#2B2A6C", "#33317C"], night: ["#1C2560", "#141A48", "#182052", "#0E1236", "#10153E"], dawn: ["#BFD0E8", "#A4B6D6", "#B4C5E0", "#8CA0C6", "#9DB0D0"] },
   /** Endless ground: the same colour as ground, but it ends at the horizon. */
-  floor: { dusk: ["#7A2A36", "#5E1F2E", "#4A1829", "#6B2532"], night: ["#1B1436", "#120D28", "#0D0A20", "#171130"], dawn: ["#E9C3AE", "#D3A48D", "#BC8A78", "#DDB29C"] },
-  water: { dusk: ["#4B3F92", "#3B3A8C", "#2B2A6C", "#4B3F92"], night: ["#1A2258", "#141A48", "#0E1236", "#1A2258"], dawn: ["#B7C7E2", "#A4B6D6", "#8CA0C6", "#B7C7E2"] },
+  floor: { dusk: ["#6E2A54", "#54204A", "#7E3260", "#32123A", "#32123A"], night: ["#2A2358", "#1A1540", "#241D4C", "#100C28", "#100C28"], dawn: ["#F0CDB6", "#D9AE9C", "#E8BFA8", "#B98F92", "#C79FA6"] },
+  /** The inside of an opening: stone by day, lit from within at night. */
+  gate: { dusk: ["#AEB8FF", "#1D3FBF", "#6B81F2", "#13267A", "#AEB8FF"], night: ["#FFDC92", "#E99C38", "#F0AA45", "#E2933A", "#FFDC92"], dawn: ["#9DB3FF", "#1D3FBF", "#5474EE", "#17308F", "#9DB3FF"] },
+  /** Marks cut into the ground. */
+  dial: { dusk: flat("#84386A"), night: flat("#393072"), dawn: flat("#E0B39D") },
 };
+TONES.dial.dusk[4] = "#43194A"; TONES.dial.night[4] = "#1C1742"; TONES.dial.dawn[4] = "#B48B96";
 /** Paints that light up and so ignore shadow. */
-export const LIT: Paint[] = ["door"];
+export const LIT: Paint[] = ["door", "gate"];
 
+if (typeof location !== "undefined") for (const o of (new URLSearchParams(location.search).get("p") ?? "").split(",").filter(Boolean)) { const [k, v] = o.split(":"), [paint, when, i] = k.split("."); TONES[paint as Paint][when as "dusk"][Number(i)] = "#" + v; } // DEBUG
 const table = PAINTS.map((p) => ({ dusk: TONES[p].dusk.map(rgb), night: TONES[p].night.map(rgb), dawn: TONES[p].dawn.map(rgb) }));
 
-/** Fills a flat list with 4 tones x 3 numbers for every paint, for the shader. */
+/** Fills a flat list with 5 tones x 3 numbers for every paint, for the shader. */
 export function fillTones(out: Float32Array, m: Mood) {
   let k = 0;
-  for (const t of table) for (let i = 0; i < 4; i++) for (const v of blend(m, t.dusk[i], t.night[i], t.dawn[i])) out[k++] = v;
+  for (const t of table) for (let i = 0; i < TONE_COUNT; i++) for (const v of blend(m, t.dusk[i], t.night[i], t.dawn[i])) out[k++] = v;
 }
-
-/** The one shadow. Colour it is mixed towards, and how much. */
-export const SHADOW = { dusk: { to: rgb("#33133F"), amount: 0.46 }, night: { to: rgb("#070920"), amount: 0.5 }, dawn: { to: rgb("#6A5C9A"), amount: 0.38 } };
+/** One tone of a paint right now, for anything that isn't built by a Mason. */
+export const toneNow = (paint: Paint, tone: number, m: Mood): RGB => { const t = table[paintIndex(paint)]; return blend(m, t.dusk[tone], t.night[tone], t.dawn[tone]); };

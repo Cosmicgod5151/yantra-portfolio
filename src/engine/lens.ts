@@ -26,6 +26,8 @@ function free(words: CameraKey["words"], tall: boolean) {
 }
 
 function viewOf(key: CameraKey, at: V3, aspect: number): View {
+  const q = new URLSearchParams(location.search), n = (k: string, d: number) => Number(q.get(k) ?? d); // DEBUG
+  key = { ...key, yaw: n("yaw", key.yaw), pitch: n("pitch", key.pitch), horizon: n("hz", key.horizon ?? 0.8), look: [n("lx", key.look[0]), n("ly", key.look[1]), key.look[2]], fit: [n("fw", key.fit[0]), n("fh", key.fit[1])] }; // DEBUG
   const tall = aspect < 0.8, f = free(key.words ?? "left", tall);
   const distance = Math.max(key.fit[1] / (2 * T * f.h), key.fit[0] / (2 * T * aspect * f.w));
   return {

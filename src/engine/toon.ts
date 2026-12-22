@@ -1,18 +1,17 @@
-// One material for every building: three clean tones per shape and one crisp shadow.
+// One material for every building: a few flat tones per shape and one crisp shadow.
 // No lighting model. The tone comes from which way a face points, the colour from palette.ts.
 import * as THREE from "three";
-import { LIT, PAINTS, SHADOW, blend, fillTones, mood, paintIndex, type Mood } from "./palette";
+import { LIT, PAINTS, TONE_COUNT, fillTones, mood, paintIndex, type Mood } from "./palette";
 import { lerp, smooth } from "./math";
 
-const COUNT = PAINTS.length * 4;
+const COUNT = PAINTS.length * TONE_COUNT;
 
 /** Shared by everything in the world. Changed once per frame by setTime and the shadow pass. */
 export const shared = {
+  /** For every paint: top, front, right side, left side, shaded top. */
   uTones: { value: new Float32Array(COUNT * 3) },
-  uShadowTo: { value: new THREE.Vector3() },
-  uShadowAmount: { value: 0.4 },
   /** Points towards the light. */
-  uLight: { value: new THREE.Vector3(-0.5, 0.7, 0.5).normalize() },
+  uLight: { value: new THREE.Vector3(0.1, 0.4, -0.9).normalize() },
   uShadowMap: { value: null as THREE.DepthTexture | null },
   uShadowMatrix: { value: new THREE.Matrix4() },
   uShadowTexel: { value: 1 / 2048 },
@@ -21,11 +20,15 @@ export const shared = {
   uHorizonPx: { value: 0 },
 };
 
-/** The light crosses the sky once, like the sun and then the moon over a sundial. */
+/**
+ * The light stands behind the world and crosses it once, like the sun and then the moon over a sundial:
+ * from the right at dusk to the left at dawn, low at both ends. So every shadow falls towards us.
+ */
 export function lightAt(time: number, out = new THREE.Vector3()) {
-  const around = lerp(-62, 58, time) * (Math.PI / 180);
-  const up = lerp(24, 46, smooth(0, 0.3, time) * (1 - smooth(0.7, 1, time))) * (Math.PI / 180);
-  return out.set(Math.sin(around) * Math.cos(up), Math.sin(up), Math.cos(around) * Math.cos(up)).normalize();
+  const q = typeof location === "undefined" ? null : new URLSearchParams(location.search), n = (k: string, d: number) => Number(q?.get(k) ?? d); // DEBUG
+  const around = lerp(n("a0", 4), n("a1", -32), time) * (Math.PI / 180);
+  const up = lerp(n("e0", 25), n("e1", 31), smooth(0, 0.3, time) * (1 - smooth(0.7, 1, time))) * (Math.PI / 180);
+  return out.set(Math.sin(around) * Math.cos(up), Math.sin(up), -Math.cos(around) * Math.cos(up)).normalize();
 }
 
 let lastTime = -1;
@@ -36,15 +39,13 @@ export function setTime(time: number): Mood {
   const tones = shared.uTones.value;
   fillTones(tones, m);
   lightAt(time, shared.uLight.value);
-  // The darker side is always the one away from the light: swap sides as the light crosses over.
-  const right = smooth(-0.25, 0.25, shared.uLight.value.x);
+  // The palette lists the lit side, then the dark side. The lit one is on the right at dusk. By night the light has crossed over.
+  const left = smooth(0.12, 0.3, time);
   for (let p = 0; p < PAINTS.length; p++) for (let c = 0; c < 3; c++) {
-    const side = (p * 4 + 2) * 3 + c, far = (p * 4 + 3) * 3 + c, a = tones[side], b = tones[far];
-    tones[side] = lerp(a, b, right);
-    tones[far] = lerp(b, a, right);
+    const right = (p * TONE_COUNT + 2) * 3 + c, other = right + 3, lit = tones[right], dark = tones[other];
+    tones[right] = lerp(lit, dark, left);
+    tones[other] = lerp(dark, lit, left);
   }
-  shared.uShadowTo.value.set(...blend(m, SHADOW.dusk.to, SHADOW.night.to, SHADOW.dawn.to));
-  shared.uShadowAmount.value = SHADOW.dusk.amount * m.dusk + SHADOW.night.amount * m.night + SHADOW.dawn.amount * m.dawn;
   return m;
 }
 
@@ -80,14 +81,13 @@ void main() {
   #endif
   vec4 w = m * vec4(position, 1.);
   vN = normalize(mat3(m) * normal);
-  vS = uShadowMatrix * vec4(w.xyz + vN * uShadowBias, 1.);
+  // Look a little further out from upright faces: the low light only grazes them.
+  vS = uShadowMatrix * vec4(w.xyz + vN * max(uShadowBias, .3 * step(.6, abs(vN.x))), 1.);
   vPaint = int(paint + .5);
   gl_Position = projectionMatrix * viewMatrix * w;
 }`,
   fragmentShader: /* glsl */ `
 uniform vec3 uTones[${COUNT}];
-uniform vec3 uShadowTo;
-uniform float uShadowAmount;
 uniform vec3 uLight;
 uniform float uHorizonPx;
 ${SHADOW_GLSL}
@@ -99,15 +99,16 @@ float edge(float v) { float w = fwidth(v) * .7 + 1e-5; return smoothstep(-w, w, 
 void main() {
   if (vPaint == ${paintIndex("floor")} && gl_FragCoord.y > uHorizonPx) discard;
   vec3 n = normalize(vN);
-  int p = vPaint * 4;
-  vec3 side = mix(uTones[p + 3], uTones[p + 2], edge(n.x));
-  vec3 c = mix(uTones[p + 1], side, edge(abs(n.x) - abs(n.z) - .02));
-  c = mix(c, uTones[p], edge(n.y - .62));
-  c = mix(c, uTones[p + 2], edge(-n.y - .62));
+  int p = vPaint * ${TONE_COUNT};
+  float right = edge(n.x), aside = edge(abs(n.x) - abs(n.z) - .02), top = edge(n.y - .62);
+  vec3 c = mix(uTones[p + 1], mix(uTones[p + 3], uTones[p + 2], right), aside);
+  c = mix(c, uTones[p], top);
+  c = mix(c, min(uTones[p + 2], uTones[p + 3]), edge(-n.y - .62));
   bool lamp = ${LIT.map((p) => `vPaint == ${paintIndex(p)}`).join(" || ")};
   if (!lamp) {
-    float facing = smoothstep(.02, .1, dot(n, uLight));
-    c = mix(c, uShadowTo, uShadowAmount * facing * (1. - lightReach(vS)));
+    // In the shadow a top has its own tone, and a lit side turns dark.
+    float facing = smoothstep(.02, .06, dot(n, uLight));
+    c = mix(c, mix(min(uTones[p + 2], uTones[p + 3]), uTones[p + 4], top), facing * (1. - lightReach(vS)));
   }
   color = vec4(c, 1.);
 }`,

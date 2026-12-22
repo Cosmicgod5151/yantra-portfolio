@@ -3,6 +3,7 @@
 import Lenis from "lenis";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { clamp, find, lerp } from "@/engine/math";
+import { mood } from "@/engine/palette";
 import { world } from "@/engine/world";
 
 export interface Stop { slug: string; title: string; start: number; end: number; posterAt?: number }
@@ -118,7 +119,12 @@ export function Driver({ stops }: { stops: Stop[] }) {
       }).catch(() => { root.dataset.world = "off"; });
       if (world.still) start(); else setTimeout(start, 60);
     }
-    const off = world.listen(() => { if (world.ready && root.dataset.world !== "on") root.dataset.world = "on"; });
+    const off = world.listen(() => {
+      if (world.ready && root.dataset.world !== "on") root.dataset.world = "on";
+      // The words stand in the world, so they change with it: pale on dark ground, dark once the morning is light.
+      const m = mood(world.place?.time ?? 0), light = m.dawn > 0.5 ? "day" : m.night > 0.5 ? "night" : "dusk";
+      if (root.dataset.light !== light) root.dataset.light = light;
+    });
     return () => {
       gone = true;
       off(); cancelAnimationFrame(frame); sizes.disconnect(); lenis?.destroy();

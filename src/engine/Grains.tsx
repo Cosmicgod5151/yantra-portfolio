@@ -62,33 +62,38 @@ export const grainUniforms = {
   uDrift: { value: 0 },
   uSpout: { value: new THREE.Vector3() },
   uColors: { value: new Float32Array(15) },
-  uStarAlpha: { value: 0.4 },
+  /** Stars come in sizes, like real ones: how strong the few bright ones are, and the many faint ones. */
+  uBright: { value: 0.8 },
+  uFaint: { value: 0.3 },
+  /** Stars thin out towards the horizon: none below the first height, all above the second (-1 horizon, 1 top). */
+  uClear: { value: new THREE.Vector2(-1, 0.4) },
   /** Pixels per world unit at distance 1, and pixels per CSS pixel. */
   uScale: { value: 1000 },
   uPixel: { value: 1 },
   /** Size of a grain at rest in a shape, in units, and of a star, in pixels. */
   uGrain: { value: 0.16 },
-  uStar: { value: 1.7 },
+  uStar: { value: 1.9 },
   /** Where the visitor points, on screen (-1 to 1), and how strongly grains move aside. */
   uPointer: { value: new THREE.Vector3(9, 9, 0) },
   uAspect: { value: 1 },
 };
 
 const vertexShader = /* glsl */ `
-in vec2 star;
+in vec2 chart;
 in vec4 a;
 in vec4 b;
 in float delay;
 in vec4 look;
 uniform mat4 uFrom, uTo, uStars;
-uniform float uMix, uDrift, uStarAlpha, uScale, uPixel, uGrain, uStar, uAspect;
+uniform float uMix, uDrift, uBright, uFaint, uScale, uPixel, uGrain, uStar, uAspect;
+uniform vec2 uClear;
 uniform vec3 uSpout, uPointer;
 uniform vec3 uColors[5];
 out vec4 vColor;
 flat out vec2 vTurn;
 void main() {
   // The stars wheel slowly as the night passes, and come back round.
-  vec2 s = vec2(fract((star.x + uDrift) * .5 + .5) * 2. - 1., star.y);
+  vec2 s = vec2(fract((chart.x + uDrift) * .5 + .5) * 2. - 1., chart.y);
   vec3 sky = (uStars * vec4(s, 0., 1.)).xyz;
   vec3 from = mix((uFrom * vec4(a.xyz / ${STEPS}., 1.)).xyz, sky, a.w);
   vec3 to = mix((uTo * vec4(b.xyz / ${STEPS}., 1.)).xyz, sky, b.w);
@@ -105,8 +110,12 @@ void main() {
   clip.xy += normalize(away + 1e-5) / vec2(uAspect, 1.) * uPointer.z * (1. - resting) * .09 * pow(max(0., 1. - d / .16), 2.) * clip.w;
   gl_Position = clip;
   float size = .62 + look.y * .76;
-  gl_PointSize = max(uPixel * .9, mix(uGrain * uScale / clip.w, uStar * uPixel, resting) * size);
-  vColor = vec4(uColors[int(look.x * 255. + .5)], mix(1., uStarAlpha * (.55 + .45 * look.z), resting));
+  // One star in eighty is bright, one in twelve is clear, the rest are dust.
+  float bright = smoothstep(.9875, .9975, look.y), clear = smoothstep(.915, .93, look.y);
+  float star = uStar * (.62 + .5 * clear + 1.15 * bright);
+  gl_PointSize = max(uPixel * .8, mix(uGrain * uScale / clip.w * size, star * uPixel, resting));
+  float above = smoothstep(uClear.x, uClear.y, chart.y + (look.z - .5) * .5);
+  vColor = vec4(uColors[int(look.x * 255. + .5)], mix(1., mix(uFaint * (.5 + .5 * look.z), uBright, max(clear * .9, bright)) * above, resting));
   float turn = look.w * 6.283;
   vTurn = vec2(cos(turn), sin(turn));
 }`;
@@ -133,7 +142,7 @@ function Points({ all, night }: { all: Papers; night: Night }) {
     const n = all.count, g = new THREE.BufferGeometry(), look = new Uint8Array(n * 4), random = randomFrom(3);
     for (let i = 0; i < n; i++) { look[i * 4] = all.family[i]; for (let k = 1; k < 4; k++) look[i * 4 + k] = random() * 255; }
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    g.setAttribute("star", new THREE.BufferAttribute(all.star, 2));
+    g.setAttribute("chart", new THREE.BufferAttribute(all.star, 2));
     g.setAttribute("look", new THREE.BufferAttribute(look, 4, true));
     const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: grainUniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false });
     const p = new THREE.Points(g, m);
@@ -169,7 +178,11 @@ function Points({ all, night }: { all: Papers; night: Night }) {
     u.uSpout.value.set(to.at[0], to.at[1] + 26, to.at[2] - 6);
     u.uDrift.value = (world.place?.time ?? 0) * 0.35;
     for (let i = 0; i < 5; i++) blend(m, GRAINS.night[i], GRAINS.night[i], GRAINS.dawn[i]).forEach((v, c) => { u.uColors.value[i * 3 + c] = v; });
-    u.uStarAlpha.value = m.dusk * 0.42 + m.night * 0.95 + m.dawn * smooth(1, 0.9, m.dawn) * 0.5;
+    // At dusk only the first bright stars are out, high up. At dawn they go.
+    const last = m.dawn * smooth(1, 0.9, m.dawn);
+    u.uBright.value = m.dusk * 0.9 + m.night + last * 0.5;
+    u.uFaint.value = m.dusk * 0.26 + m.night * 0.62 + last * 0.2;
+    u.uClear.value.set(m.dusk * -0.05 + m.night * -1.15 - last, m.dusk * 1.05 + m.night * -0.1);
   }, 3);
   return <primitive object={points} renderOrder={5} />;
 }

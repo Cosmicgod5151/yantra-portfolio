@@ -44,13 +44,18 @@ export class Mason {
   }
   /** A right-angled wedge that climbs from its left end to its right end. Turn it to face other ways. */
   wedge({ size: [w, h, d], ...o }: Placed & { size: V3 }) {
-    return this.slab({ ...o, at: [o.at[0], o.at[1], o.at[2] + d / 2], shape: [[-w / 2, 0], [w / 2, 0], [w / 2, h]], depth: d });
+    return this.middle([[-w / 2, 0], [w / 2, 0], [w / 2, h]], d, o);
   }
   /** Steps climbing from left to right. */
   stairs({ size: [w, h, d], steps, ...o }: Placed & { size: V3; steps: number }) {
     const p: [number, number][] = [[-w / 2, 0], [w / 2, 0], [w / 2, h]];
     for (let i = steps - 1; i >= 0; i--) p.push([-w / 2 + (w * i) / steps, (h * (i + 1)) / steps], [-w / 2 + (w * i) / steps, (h * i) / steps]);
-    return this.slab({ ...o, at: [o.at[0], o.at[1], o.at[2] + d / 2], shape: p, depth: d });
+    return this.middle(p, d, o);
+  }
+  /** A side view given thickness on both sides of its middle, so it can be turned on the spot. */
+  private middle(points: [number, number][], d: number, o: Placed) {
+    const s = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+    return this.add(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2), o.paint, this.place(o));
   }
   /** A round tower. top smaller than bottom makes a cone. */
   drum({ radius, top = radius, height, sides = 64, ...o }: Placed & { radius: number; top?: number; height: number; sides?: number }) {

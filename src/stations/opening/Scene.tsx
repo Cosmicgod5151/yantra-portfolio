@@ -1,21 +1,32 @@
 "use client";
-// A plain stand-in, to prove the machine works. The real opening replaces it in step 1.
+// One monument: a colossal staircase with the eight letters of his name cut right through its wall.
+// The sky shows through them, the low light throws them on the ground, and at night they are lit from inside.
 import type { StationProps } from "@/engine/contract";
 import { Building, Ground } from "@/engine/Building";
-import { LETTERS, STEP } from "./station";
+import { Lanterns, LetterLight, Trail } from "./Light";
+import { Monument } from "./Monument";
+import { ARC, PLAN } from "./plan";
+import { arcade, drum, gnomon, greatArc } from "./Town";
 
-const PAINT = ["cobalt", "bone", "plum", "mint", "brick", "bone", "cobalt", "mint"] as const;
-
-export default function Scene(_: StationProps) {
+export default function Scene({ station, layout }: StationProps) {
+  const plan = PLAN[layout], arc = ARC[layout], end = plan.tiers[0].steps[plan.tiers[0].steps.length - 1].x1;
   return (
     <>
-      <Ground />
-      <Building make={(m) => {
-        [...LETTERS].forEach((_, i) => {
-          m.box({ at: [i * STEP.width, 0, 0], size: [STEP.width, STEP.top(i), STEP.depth], paint: PAINT[i] });
-          m.door({ at: [i * STEP.width, 0, STEP.depth / 2], size: [0.9, 1.7] });
-        });
-        m.arc({ at: [86, 22, -30], inner: 18, outer: 22, from: 180, to: 360, depth: 5, paint: "sandstone" });
+      <Ground size={900} />
+      <Monument plan={plan} />
+      <LetterLight plan={plan} />
+      <Lanterns plan={plan} />
+      <Trail station={station} layout={layout} />
+      <Building deps={[layout]} make={(m) => {
+        greatArc(m, arc.at, arc);
+        if (layout === "wide") {
+          arcade(m, { from: -40, to: end + 44, z: arc.at[2] + 2.6, height: arc.at[1] + 0.2, arch: [1.6, 2.7], pier: 0.8, paint: "brick" });
+          drum(m, [end + 5.2, 0, -4], 2.5, 4.6, "bone");
+          gnomon(m, [end + 24, 0, -4], [6.4, 5.2, 2.4], "mint", "right");
+        } else {
+          arcade(m, { from: -12, to: end + 20, z: arc.at[2] + 2, height: arc.at[1] + 0.2, arch: [1.5, 2.4], pier: 0.8, paint: "brick" });
+          drum(m, [end + 5, 0, 2], 1.8, 3.4, "bone", 6);
+        }
       }} />
     </>
   );

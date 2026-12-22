@@ -7,7 +7,7 @@ Ashirwad is asleep and asked for this run to go on without him. Build the site f
 1. **Never ask and never wait.** A question would stop the whole night. If something is missing or unclear, choose what fits the spec best, write it under "Decisions" in `docs/MORNING.md`, and go on.
 2. **Be the art director.** Where a prompt says "stop and wait for my notes", look at your own screenshots, name the three weakest things, fix them, look once more, then move on.
 3. **Finish before you widen.** At the end of every step the site must be complete from dusk to dawn for what exists. The marble's track skips stations that aren't built. Never show "coming soon".
-4. **Usage is limited (Pro plan).** No `ultracode`, no workflows, no parallel agents tonight. From step 6 on, you may hand one station at a time to one subagent with a full brief, to keep this conversation small. Check the plan limits between steps with the usage tool if you have it. Near the 5-hour limit, commit and finish the current step simply. The run continues after the reset. **Stop for good when the weekly limit reaches 80%**: he needs the rest for his own changes this week.
+4. **Use as many tokens and agents as make the site better.** He said so plainly: usage doesn't matter tonight, and `ultracode` is welcome. Never cut scope, skip a review or settle for less to save usage. If the limit pauses the run, that's fine: it continues after the reset. If the workflow tool isn't available, run the same work with parallel subagents instead. Use the number of agents the steps name, even if a default size suggests fewer.
 5. **Three strikes.** If something fails three times, build the simpler version that works, note it, move on.
 6. **Commit after every step**, only when the build and the checks pass. Never leave `main` broken.
 7. **Never publish, deploy, push, sign in, contact anyone or spend money.** Don't touch his other project folders. Install npm packages only. Don't download browsers: Edge is installed.
@@ -16,27 +16,33 @@ Ashirwad is asleep and asked for this run to go on without him. Build the site f
 
 `docs/MORNING.md` holds the status of every step. Update it as you go. After any pause, interruption or summary of the conversation, read it and `git log`, then continue at the first unfinished step.
 
-## The steps, most valuable first
+## The steps
 
-| # | Step | Done when |
-|---|---|---|
-| 0 | **Set up** the website here by hand (don't run a project generator, the folder isn't empty) | It builds, and `check:claims`, `check:site` and `shoot` exist and run |
-| 1 | **The look** (Prompt 1): the opening scene at dusk, night and dawn | It feels like the sketch turned into a place, at 1440x900 and 390x844 |
-| 2 | **The marble and the sound** (Prompt 2) | The fall, eight hops and roll into the arc work by button, by scrolling down and by scrolling up |
-| 3 | **`/read`**: every fact as a fast plain page, with a print style | A recruiter gets everything in 60 seconds, with sources |
-| 4 | **Indence**, all seven levels, the two side stories and the ending (Prompt 3) | All four questions play, using only `public/data` |
-| 5 | **Dawn**: contact and the marble rising as the sun | The site has a beginning, a middle and an end. **Tag the commit `first-light`** |
-| 6 | **Arteniq** | Real frames of the live site scrub on the 24 marks |
-| 7 | **Aircraft** | The 50 real rounds drag smoothly, and the target line shows |
-| 8 | **Drowsiness** | The dial always says "drowsy", and the three beats land |
-| 9 | **Skills and certificates** | The astrolabe is built from data, and all 13 links open |
-| 10 | **Contradiction** | Description only, unless the paper is in `inbox/research-paper` |
-| 11 | **The whole run**: joins between stations, the scale navigation, "Let it run", phones, every fallback | One unbroken night from top to bottom |
-| 12 | **The critics** (Prompt 6), played by you one at a time | The ten worst problems are fixed |
-| 13 | **`/add-project`** skill, tested on a made-up project you then remove | A new folder appears as a station without engine changes |
-| 14 | **Morning report** | See the end of this file |
+They follow the seven prompts in `docs/PROMPTS.md`. Read each prompt before its step.
 
-If a step eats much more than its share, finish it simply and go on. A complete simple site beats half a perfect one.
+| # | Step | How | Done when |
+|---|---|---|---|
+| 0 | **Set up** the website here by hand (don't run a project generator, the folder isn't empty) | You | It builds, and `check:claims`, `check:site` and `shoot` exist and run |
+| 1 | **The look** (Prompt 1): the opening scene at dusk, night and dawn | `ultracode`: three agents each build their own take. Two fresh judges compare screenshots with the spec and the sketch. Keep the best and borrow the best parts of the others | It feels like the sketch turned into a place, at 1440x900 and 390x844 |
+| 2 | **The marble and the sound** (Prompt 2) | You build it, because everything else stands on it. Then one reviewer for motion and one for sound | The fall, eight hops and roll into the arc work by button, by scrolling down and by scrolling up |
+| 3 | **Indence and `/read`** (Prompt 3) | `ultracode`: one builder for the whole well, one for `/read` and the resume, one ML reviewer who checks every statement against `public/data` and the spec | All four questions play, all seven levels and both side stories work, and `/read` gives a recruiter everything in 60 seconds |
+| 4 | **All other stations, in parallel** (Prompt 4) | `ultracode`: one agent per station: contact, arteniq, aircraft, drowsiness, skills, contradiction. Then a separate reviewer per station with desktop and phone screenshots, two rounds at most. Then work through `docs/requests.md` | Every station meets its part of section 3 of the spec. Merge `contact` first, so the night always ends in dawn. **Tag the commit `first-light`** |
+| 5 | **The whole run** | You: joins between stations, the scale navigation, "Let it run", phones, every fallback | One unbroken night from top to bottom |
+| 6 | **The full score** (Prompt 5) | Treat the run as one piece of music. Record a full run, measure it with `earshot`, fix what the numbers show, record again | Loudness is even, nothing clips or grates, and there's a list of moments for him to judge, with timestamps |
+| 7 | **The critics** (Prompt 6) | `ultracode`: the six independent critics. Nobody can approve the list tonight, so fix every serious problem and the top ten overall. Then send in fresh critics. Three rounds at most | A round finds nothing serious |
+| 8 | **`/add-project`** skill, tested on a made-up project you then remove | You | A new folder appears as a station without engine changes |
+| 9 | **Morning report** | You | See the end of this file |
+
+Prompt 7 (launch) is for him. Don't deploy.
+
+## Working with many agents
+
+- **Give each parallel builder its own copy of the code** (a git worktree), its own `npm install` and its own port from 3210 up. Two builds in one folder break each other.
+- Builders stay inside their own folders and follow the station contract. They don't commit to `main`. You merge one station at a time, run the checks, and commit.
+- `inbox/` isn't in git, so it's missing from those copies. Give agents its full path.
+- Give every agent the whole brief: the spec sections it needs, the files it owns, what "done" means, and what to send back. Ask for screenshots and check results, not promises.
+- Reviewers and critics start fresh and never review their own work.
+- This laptop has 10 cores, so keep it to about 8 agents building or taking screenshots at the same time. **Measure frame rates only when nothing else is running**, or the numbers are wrong.
 
 ## What makes it good
 
@@ -62,7 +68,7 @@ These versions install, type-check and build together in 8 seconds:
 - **Audio** can be tested without speakers: an `AudioWorklet` runs fine in an `OfflineAudioContext`. Render to WAV and measure it with `earshot measure`.
 - **earshot** works: `earshot make "a marimba note, warm" -o note.wav --pitch A4`.
 - A missing favicon logs a 404, which counts as a browser error. Add an icon.
-- Look at contact sheets (join screenshots with `ffmpeg`, which is installed) instead of many single images. It saves a lot of usage.
+- `ffmpeg` is installed. Join screenshots into contact sheets to compare many states at a glance, and open single images at full size to judge detail.
 
 ## Checks to build in step 0
 

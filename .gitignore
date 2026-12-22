@@ -21,3 +21,6 @@ next-env.d.ts
 Thumbs.db
 __pycache__/
 *.pyc
+
+# Copies of the code used by parallel agents
+.claude/worktrees/

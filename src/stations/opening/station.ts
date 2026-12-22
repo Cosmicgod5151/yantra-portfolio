@@ -26,8 +26,8 @@ const opening: Station = {
   tall: {
     path: tall.path, pace: tall.pace, notes: tall.notes,
     camera: [
-      { at: 0, look: [22.2, 22, 0], yaw: 15, pitch: 8, fit: [47, 50], words: "left", horizon: 0.51 },
-      { at: 1, look: [22.2, 22, 0], yaw: 15, pitch: 8, fit: [47, 50], words: "left", horizon: 0.51 },
+      { at: 0, look: [22.2, 22, 0], yaw: 15, pitch: 8, fit: [47, 50], words: "left", horizon: 0.485 },
+      { at: 1, look: [22.2, 22, 0], yaw: 15, pitch: 8, fit: [47, 50], words: "left", horizon: 0.485 },
     ],
   },
 };

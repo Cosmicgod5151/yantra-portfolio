@@ -43,7 +43,7 @@ export const PLAN: Record<Layout, Plan> = {
   tall: {
     s: 2.2, b: 1.8, g: 0.42, wall: 2.2,
     tiers: [
-      { z: 0, deep: 6, steps: row("ASHI", { widths: [8.6, 7.8, 8.2, 2.6], sill: 22.4, top: 43, drop: 2.2, pier: 1.8, end: 2, lintel: 1.6 }) },
+      { z: 0, deep: 6, steps: row("ASHI", { widths: [8.6, 7.8, 8.2, 2.6], sill: 23, top: 43, drop: 2.2, pier: 1.8, end: 2, lintel: 1.6 }) },
       { z: 5, deep: 5.2, steps: row("RWAD", { widths: [6.3, 8.6, 6.4, 5.9], sill: 4.6, top: 19.6, drop: 2.2, pier: 1.8, end: 2, lintel: 1.6 }) },
     ],
   },

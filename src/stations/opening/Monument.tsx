@@ -14,12 +14,12 @@ CASTS.set(1);
 export const openings = ({ steps }: Tier, { s, b, g }: Plan) => steps.map((t) => gate(t.letter, { w: t.w, h: t.h, s, b, g }, t.at, t.sill));
 
 /** The wall as a flat outline, with the letters as holes. A wall that stands on a terrace starts at the terrace's landings. */
-function outline(tier: Tier, plan: Plan) {
+function outline(tier: Tier, plan: Plan, cut = true) {
   const { steps } = tier, below = plan.tiers[plan.tiers.indexOf(tier) + 1], shape = new THREE.Shape();
   const foot = below ? below.steps.flatMap((t): [number, number][] => [[t.x0, t.top - 1.2], [t.x1, t.top - 1.2]]) : ([[0, 0], [steps[steps.length - 1].x1, 0]] as [number, number][]);
   foot.reverse().forEach(([x, y], i) => (i ? shape.lineTo(x, y) : shape.moveTo(x, y)));
   for (const t of steps) shape.lineTo(t.x0, t.top).lineTo(t.x1, t.top);
-  shape.holes.push(...openings(tier, plan).flat());
+  if (cut) shape.holes.push(...openings(tier, plan).flat());
   return shape;
 }
 
@@ -79,10 +79,10 @@ export function Monument({ plan }: { plan: Plan }) {
         });
         pavilion(m, 2.1, plan.tiers[0].steps[0].top, plan.tiers[0].z - 2.3);
       }} />
-      {/* Only the front of each wall throws the shadow, and everything on top of it from the same plane. So the letters of
-          light keep their full strokes, and nothing bites into them as the light moves. */}
+      {/* Only the front of each wall throws the shadow, uncut, and everything on top of it from the same plane: one clean
+          outline on the ground. The light that comes through the letters is drawn on it afterwards, in Light.tsx. */}
       <Building layers={CASTS} deps={[plan]} make={(m) => {
-        for (const tier of plan.tiers) { m.slab({ at: [0, 0, tier.z], shape: outline(tier, plan), depth: 0.05, paint: "cobalt" }); flights(m, tier, true); }
+        for (const tier of plan.tiers) { m.slab({ at: [0, 0, tier.z + 0.12], shape: outline(tier, plan, false), depth: 0.15, paint: "cobalt" }); flights(m, tier, true); }
         pavilion(m, 2.1, plan.tiers[0].steps[0].top, plan.tiers[0].z - 0.6);
       }} />
     </>

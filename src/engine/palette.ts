@@ -32,6 +32,17 @@ export const blend = (m: Mood, dusk: RGB, night: RGB, dawn: RGB): RGB =>
   [0, 1, 2].map((i) => dusk[i] * m.dusk + night[i] * m.night + dawn[i] * m.dawn) as RGB;
 
 /**
+ * One of the five sky bands, 0 at the top. Night doesn't fade in over the sunset, which would turn it brown:
+ * the sunset sinks. Each band takes the colour of the one above it, until the last warm one is below the horizon.
+ */
+const SINKING = [...SKY.night, ...SKY.dusk];
+export function skyBand(i: number, m: Mood): RGB {
+  if (m.dawn > 0) return mix(SKY.night[i], SKY.dawn[i], m.dawn);
+  const at = i + m.dusk * 5, k = Math.min(Math.floor(at), SINKING.length - 2);
+  return mix(SINKING[k], SINKING[k + 1], at - k);
+}
+
+/**
  * Paints. The light stands behind the world, so every shape shows us its shaded face. Five flat tones each,
  * chosen by hand for dusk, night and dawn: the top in the light, the face towards us (the paint's own
  * colour), the side that catches the light, the side that doesn't, and the top when something shades it.
@@ -61,8 +72,8 @@ const TONES: Record<Paint, { dusk: Tones; night: Tones; dawn: Tones }> = {
   water: { dusk: ["#5B4C9E", "#3B3A8C", "#4B4496", "#2B2A6C", "#33317C"], night: ["#1C2560", "#141A48", "#182052", "#0E1236", "#10153E"], dawn: ["#BFD0E8", "#A4B6D6", "#B4C5E0", "#8CA0C6", "#9DB0D0"] },
   /** Endless ground: the same colour as ground, but it ends at the horizon. */
   floor: { dusk: ["#6E2A54", "#54204A", "#7E3260", "#32123A", "#32123A"], night: ["#2A2358", "#1A1540", "#241D4C", "#100C28", "#100C28"], dawn: ["#F0CDB6", "#D9AE9C", "#E8BFA8", "#B98F92", "#C79FA6"] },
-  /** The inside of an opening: stone by day, lit from within at night. */
-  gate: { dusk: ["#AEB8FF", "#1D3FBF", "#6B81F2", "#13267A", "#AEB8FF"], night: ["#FFDC92", "#E99C38", "#F0AA45", "#E2933A", "#FFDC92"], dawn: ["#9DB3FF", "#1D3FBF", "#5474EE", "#17308F", "#9DB3FF"] },
+  /** The inside of an opening: caught by the low sun at dusk, lit from within at night, plain stone in the morning. */
+  gate: { dusk: ["#FFE6C0", "#1D3FBF", "#FBB98C", "#13267A", "#FFE6C0"], night: ["#FFDC92", "#E99C38", "#F0AA45", "#E2933A", "#FFDC92"], dawn: ["#9DB3FF", "#1D3FBF", "#5474EE", "#17308F", "#9DB3FF"] },
   /** Marks cut into the ground. */
   dial: { dusk: flat("#84386A"), night: flat("#393072"), dawn: flat("#E0B39D") },
 };

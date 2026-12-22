@@ -58,7 +58,7 @@ float lightReach(vec4 at) {
   if (p.x <= 0. || p.y <= 0. || p.x >= 1. || p.y >= 1. || p.z >= 1.) return 1.;
   float s = 0.;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
-    s += texture(uShadowMap, vec3(p.xy + vec2(x, y) * 1.4 * uShadowTexel, p.z));
+    s += textureLod(uShadowMap, vec3(p.xy + vec2(x, y) * 1.4 * uShadowTexel, p.z), 0.);
   s /= 9.;
   float w = clamp(fwidth(s) * .75, .02, .5);
   return smoothstep(.5 - w, .5 + w, s);

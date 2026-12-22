@@ -76,6 +76,9 @@ export const grainUniforms = {
   /** Where the visitor points, on screen (-1 to 1), and how strongly grains move aside. */
   uPointer: { value: new THREE.Vector3(9, 9, 0) },
   uAspect: { value: 1 },
+  /** Where words lie on the sky, in pixels, and the size of the picture in the same pixels. */
+  uQuiet: { value: Array.from({ length: 4 }, () => new THREE.Vector4(-99, -99, -99, -99)) },
+  uScreen: { value: new THREE.Vector2(1, 1) },
 };
 
 const vertexShader = /* glsl */ `
@@ -89,6 +92,8 @@ uniform float uMix, uDrift, uBright, uFaint, uScale, uPixel, uGrain, uStar, uAsp
 uniform vec2 uClear;
 uniform vec3 uSpout, uPointer;
 uniform vec3 uColors[5];
+uniform vec4 uQuiet[4];
+uniform vec2 uScreen;
 out vec4 vColor;
 flat out vec2 vTurn;
 void main() {
@@ -115,6 +120,9 @@ void main() {
   float star = uStar * (.62 + .5 * clear + 1.15 * bright);
   gl_PointSize = max(uPixel * .8, mix(uGrain * uScale / clip.w * size, star * uPixel, resting));
   float above = smoothstep(uClear.x, uClear.y, chart.y + (look.z - .5) * .5);
+  // Stars go out behind words.
+  vec2 px = vec2(clip.x / clip.w * .5 + .5, .5 - clip.y / clip.w * .5) * uScreen;
+  for (int i = 0; i < 4; i++) { vec2 o = max(uQuiet[i].xy - px, px - uQuiet[i].zw); above *= smoothstep(3., 16., max(o.x, o.y)); }
   vColor = vec4(uColors[int(look.x * 255. + .5)], mix(1., mix(uFaint * (.5 + .5 * look.z), uBright, max(clear * .9, bright)) * above, resting));
   float turn = look.w * 6.283;
   vTurn = vec2(cos(turn), sin(turn));
@@ -154,7 +162,7 @@ function Points({ all, night }: { all: Papers; night: Night }) {
   useEffect(() => { points.geometry.setDrawRange(0, Math.min(count, all.count)); world.touch(); }, [points, count, all]);
 
   const state = useMemo(() => ({ pair: "" }), []);
-  useFrame(() => {
+  useFrame(({ size }) => {
     const p = world.progress;
     let k = 0;
     while (k < list.length - 1 && p >= list[k + 1].start) k++;
@@ -172,6 +180,8 @@ function Points({ all, night }: { all: Papers; night: Night }) {
       if (next) load(next.file, all.count);
     }
     const u = grainUniforms, m = mood(world.place?.time ?? 0);
+    u.uScreen.value.set(size.width, size.height);
+    u.uQuiet.value.forEach((v, i) => { const q = world.quiet[i]; if (q) v.set(...q); else v.set(-99, -99, -99, -99); });
     u.uFrom.value.makeTranslation(...from.at);
     u.uTo.value.makeTranslation(...to.at);
     u.uMix.value = k === 0 ? 1 : clamp((p - to.start) / (to.end - to.start || 1e-6));

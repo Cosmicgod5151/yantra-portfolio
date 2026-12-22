@@ -10,7 +10,7 @@ import { Grains, grainUniforms, skyMatrix, starAt } from "./Grains";
 import { FOV, aim, skyPlane, viewAt, type View } from "./lens";
 import { Marble } from "./Marble";
 import { Night } from "./night";
-import { SKY, blend } from "./palette";
+import { skyBand } from "./palette";
 import { quality, watchFrames } from "./quality";
 import { useSignal } from "./signal";
 import { Sky, skyUniforms } from "./Sky";
@@ -41,7 +41,7 @@ function Loop({ night }: { night: Night }) {
   useFrame(() => {
     const place = world.place ?? night.locate(world.progress), aspect = size.width / size.height;
     const m = setTime(place.time);
-    SKY.dusk.forEach((c, i) => blend(m, c, SKY.night[i], SKY.dawn[i]).forEach((v, k) => { skyUniforms.uBands.value[i * 3 + k] = v; }));
+    for (let i = 0; i < 5; i++) skyBand(i, m).forEach((v, k) => { skyUniforms.uBands.value[i * 3 + k] = v; });
     const view = viewAt(night, place, aspect, night.marble(place.segment, place.u));
     now.view = view;
     skyUniforms.uHorizon.value = view.horizon;

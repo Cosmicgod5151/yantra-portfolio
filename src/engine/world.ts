@@ -20,6 +20,8 @@ class World {
   /** Forces a time of night, to judge one place in every light. Only for pictures. */
   time: number | null = null;
   reduced = false;
+  /** Places on screen where words lie on the sky, in pixels: left, top, right, bottom. Stars go out there. */
+  quiet: [number, number, number, number][] = [];
   night: Night | null = null;
   place: Place | null = null;
   /** True once the first picture is on screen. */

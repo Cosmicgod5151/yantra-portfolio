@@ -17,6 +17,18 @@ export function Frame({ stops }: { stops: Stop[] }) {
     seen.observe(own);
     return () => seen.disconnect();
   }, []);
+  useEffect(() => {
+    // Tell the sky where these words are, so no star shines through them.
+    const measure = () => {
+      world.quiet = [...document.querySelectorAll(".ui-name, .ui-read, .ui-sound, .opening-links")].map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width && r.top >= 0 && r.bottom < innerHeight * 0.4).map((r) => [r.left, r.top, r.right, r.bottom]);
+      world.touch();
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    addEventListener("resize", measure);
+    return () => removeEventListener("resize", measure);
+  }, [away, sound]);
   return (
     <header className="ui">
       <div className="ui-tools">

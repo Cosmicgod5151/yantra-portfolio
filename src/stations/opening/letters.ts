@@ -59,11 +59,22 @@ class Site {
   door(x: number, y = 0, { z = 0, size = [1, 2.1] as [number, number], step = true } = {}) {
     this.m.door({ at: [this.p.x + x, this.p.y + y, this.p.z + z], size });
     if (step) this.block(x - size[0] * 0.95, y, z + 0.7, size[0] * 1.9, 0.28, 0.7);
+    if (!y) this.light(x, z + (step ? 0.7 : 0), size[0]);
     return this;
   }
-  /** A doorway on a wall that faces right, seen inside an opening. */
-  sideDoor(x: number, y: number, z = -this.p.d / 2, size: [number, number] = [1, 2]) {
-    this.m.door({ at: [this.p.x + x, this.p.y + y, this.p.z + z], size, facing: "right" });
+  /** What a lit doorway throws on the ground at night: a flat wedge with hard edges. */
+  light(x: number, z: number, w: number) {
+    const { x: X, y: Y, z: Z } = this.p, a = w * 0.5, b = w * 1.2, far = z + 2.8, v = (px: number, pz: number) => [X + px, Y + 0.02, Z + pz];
+    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([...v(x - a, z), ...v(x - b, far), ...v(x + a, z), ...v(x + a, z), ...v(x - b, far), ...v(x + b, far)], 3));
+    this.m.add(g, "spill");
+    return this;
+  }
+  /** A doorway on a wall that faces right, seen inside an opening. lean is how far the wall tips per unit of height. */
+  sideDoor(x: number, y: number, z = -this.p.d / 2, size: [number, number] = [1, 2], lean = 0) {
+    const s = new THREE.Shape([new THREE.Vector2(-size[0] / 2, 0), new THREE.Vector2(size[0] / 2, 0)]).lineTo(size[0] / 2, size[1] - size[0] / 2).absarc(0, size[1] - size[0] / 2, size[0] / 2, 0, Math.PI, false);
+    const g = new THREE.ShapeGeometry(s, 14).rotateY(Math.PI / 2), a = g.attributes.position;
+    for (let i = 0; i < a.count; i++) a.setX(i, 0.04 + a.getY(i) * lean);
+    this.m.add(g.translate(this.p.x + x, this.p.y + y, this.p.z + z), "door");
     return this;
   }
   /** Narrow windows. Lit ones turn marigold at night. */
@@ -90,17 +101,17 @@ function A(m: Mason, p: Plot, paint: Paint, plain = false) {
     ? [[inner(b0 - 1), b0 - 1], [inner(b0 - 1) + 0.45, b0 - 1], [inner(b0 - 1) + 0.45, b0 - 0.5], [inner(b0 - 1) + 0.9, b0 - 0.5], [inner(b0 - 1) + 0.9, b0]]
     : bend(mid, b0 - 1.55, mid - inner(b0 - 1.55), 180, 90, 14);
   const across = passage.map(([x, y]): P => [w - x, y]).reverse();
-  const slot = Math.max(0.14, mid - inner(apex));
+  const slot = Math.max(0.14, mid - inner(apex)), tip = (lean + neck - foot) / h;
   s.wall([[0, 0], [foot, 0], ...passage, ...across, [w - foot, 0], [w, 0], [w - lean, h], [lean, h]],
     { holes: [[[inner(b1), b1], [w - inner(b1), b1], [mid + slot, apex], [mid - slot, apex]]] });
   if (plain) return;
   s.block(inner(b1) - 0.35, b1 - 0.3, 0.3, w - 2 * inner(b1) + 0.7, 0.3, 0.3);
   if (big) {
     s.stoop(foot + 0.1, w - 2 * foot - 0.2, floor, 4).block(foot + 0.1, 0, 0, w - 2 * foot - 0.2, floor, d);
-    s.door(1.35).sideDoor(inner(0) + 0.14, floor);
+    s.door(1.35).sideDoor(inner(floor), floor, -d / 2, [1, 2], tip);
     s.slits([[mid - 1.05, b0 + 1.05], [mid, b0 + 1.05], [mid + 1.05, b0 + 1.05]], { lit: [0, 1, 2], size: [0.42, 1.1] });
     s.slits([[1.65, 0.15], [2.15, 0.29], [2.95, 0.52], [3.4, 0.66]].map(([x, k]): P => [w - x, h * k]), { lit: [1] });
-    s.sideDoor(inner(b1) + 0.1, b1, -d / 2, [0.9, 1.8]);
+    s.sideDoor(inner(b1), b1, -d / 2, [0.9, 1.8], tip);
   } else {
     // A stair climbs through the second gate, from the front to the back.
     for (let i = 0; i < 6; i++) s.block(foot + 0.05, 0, -0.4 - i * 0.6, w - 2 * foot - 0.1, 0.38 * (i + 1), d - 0.4 - i * 0.6);
@@ -147,8 +158,8 @@ function I(m: Mason, p: Plot, paint: Paint, plain = false) {
   s.block(0, 0, 0, w, 1.3, d).block(0.5, 1.3, -0.5, w - 1, 1, d - 1);
   m.drum({ at: [x, p.y + foot, z], radius: r, height: head - foot, paint });
   s.block(0.9, head, -0.9, w - 1.8, 0.7, d - 1.8).block(0.5, head + 0.7, -0.5, w - 1, 0.7, d - 1).block(0, head + 1.4, 0, w, 1.6, d);
-  const turns = Math.round((head - foot) / 4.6) - 0.3, climb = head - foot - 2;
-  winding(m, paint, [x, p.y + foot, z], { r, out: 0.62, thick: 0.55, climb, turns, from: -0.5 });
+  const turns = Math.round((head - foot) / 4.6) + 0.4, climb = head - foot - 1.4;
+  winding(m, paint, [x, p.y + foot, z], { r, out: 0.62, thick: 0.55, climb, turns, from: -0.2 });
   s.door(w / 2, foot, { z: -d / 2 + r + 0.02, step: false, size: [0.9, 1.8] });
   s.stoop(w / 2 - 0.9, 1.8, 1.3, 4, { tread: 0.4 }).block(w / 2 - 0.9, 1.3, 0, 1.8, 0.5, 0.5);
 }
@@ -211,6 +222,7 @@ function W(m: Mason, p: Plot, paint: Paint, plain = false) {
   };
   door(q - 0.72, 0);
   door(3 * q - 0.72, 2);
+  new Site(m, p, paint).light(q - 0.72, -0.4, 0.8).light(3 * q - 0.72, -0.4, 0.8);
   const slit = (x: number, y: number, i: number, lit = false) => place(new THREE.PlaneGeometry(0.34, 1.2).translate(x, y, 0.03), i, lit ? "door" : "boneDeep");
   slit(1.35, h * 0.8, 0); slit(1.75, h * 0.6, 0, true); slit(2 * q + 1, h * 0.72, 2); slit(3 * q - 0.75, h * 0.45, 2, true);
   slit(q + 1.2, h * 0.36, 1); slit(3 * q + 1.15, h * 0.52, 3);

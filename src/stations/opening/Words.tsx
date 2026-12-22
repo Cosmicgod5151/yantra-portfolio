@@ -1,8 +1,13 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import profile from "@content/profile.json";
-import { Beat } from "@/ui/Beat";
 import Intro from "@content/stations/opening/intro.mdx";
 import Sky from "@content/stations/opening/sky.mdx";
+import { Beat } from "@/ui/Beat";
 import "./words.css";
+
+/** The printed resume is made from the plain page. Until that file exists, the link opens the page itself. */
+const resume = existsSync(join(process.cwd(), "public", "resume.pdf")) ? "/resume.pdf" : "/read";
 
 export default function Words() {
   return (
@@ -13,14 +18,14 @@ export default function Words() {
           <button type="button" className="block-button" data-act="drop">Drop the marble</button>
           <a className="line-button" href="/read">Read instead</a>
           <ul className="opening-links">
-            <li><a href="/resume.pdf">Resume</a></li>
+            <li><a href={resume}>Resume</a></li>
             <li><a href={profile.links.github}>GitHub</a></li>
             <li><a href={profile.links.linkedin}>LinkedIn</a></li>
           </ul>
         </div>
       </div>
       <div className="opening-imprint">
-        <p className="opening-name">{profile.name}</p>
+        <p className="opening-name" data-quiet>{profile.name}</p>
         <Sky />
       </div>
     </Beat>

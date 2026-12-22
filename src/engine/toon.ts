@@ -11,6 +11,8 @@ export const shared = {
   uTones: { value: new Float32Array(COUNT * 3) },
   uShadowTo: { value: new THREE.Vector3() },
   uShadowAmount: { value: 0.4 },
+  /** 0 by day, 1 at night. */
+  uNight: { value: 0 },
   /** Points towards the light. */
   uLight: { value: new THREE.Vector3(-0.5, 0.7, 0.5).normalize() },
   uShadowMap: { value: null as THREE.DepthTexture | null },
@@ -47,6 +49,7 @@ export function setTime(time: number): Mood {
     tones[far] = lerp(b, a, right);
   }
   shared.uShadowTo.value.set(...blend(m, SHADOW.dusk.to, SHADOW.night.to, SHADOW.dawn.to));
+  shared.uNight.value = m.night;
   shared.uShadowAmount.value = SHADOW.dusk.amount * m.dusk + SHADOW.night.amount * m.night + SHADOW.dawn.amount * m.dawn;
   return m;
 }
@@ -92,7 +95,7 @@ uniform vec3 uTones[${COUNT}];
 uniform vec3 uShadowTo;
 uniform float uShadowAmount;
 uniform vec3 uLight;
-uniform float uHorizonPx;
+uniform float uHorizonPx, uNight;
 ${SHADOW_GLSL}
 in vec3 vN;
 in vec4 vS;
@@ -110,6 +113,7 @@ void main() {
   bool lamp = ${LIT.map((p) => `vPaint == ${paintIndex(p)}`).join(" || ")};
   if (!lamp) {
     float facing = smoothstep(.02, .1, dot(n, uLight));
+    if (vPaint == ${paintIndex("spill")}) facing *= 1. - uNight;
     c = mix(c, uShadowTo, uShadowAmount * facing * (1. - lightReach(vS)));
   }
   color = vec4(c, 1.);

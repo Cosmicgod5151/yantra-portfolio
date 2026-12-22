@@ -22,8 +22,8 @@ class World {
   reduced = false;
   /** True while the marble is still a star high above the ground: it throws no shadow yet. */
   star = false;
-  /** Where the words stand on screen: left, top, right, bottom, -1 to 1. Stars are fainter there. */
-  quiet: [number, number, number, number] | null = null;
+  /** Where words stand on screen, up to four boxes: left, top, right, bottom, -1 to 1. Stars are fainter there. */
+  quiet: number[][] = [];
   night: Night | null = null;
   place: Place | null = null;
   /** True once the first picture is on screen. */

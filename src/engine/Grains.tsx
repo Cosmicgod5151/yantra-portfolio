@@ -68,8 +68,8 @@ export const grainUniforms = {
   uBandStars: { value: new Float32Array(5) },
   uFaint: { value: 0 },
   uPale: { value: 0 },
-  /** The part of the screen that belongs to the words: left, top, right, bottom, -1 to 1. Stars step back there. */
-  uQuiet: { value: new THREE.Vector4(9, 9, 9, 9) },
+  /** The parts of the screen that belong to words: left, top, right, bottom, -1 to 1. Stars step back there. */
+  uQuiet: { value: Array.from({ length: 4 }, () => new THREE.Vector4(9, 9, 9, 9)) },
   uSpout: { value: new THREE.Vector3() },
   uColors: { value: new Float32Array(15) },
   /** Pixels per world unit at distance 1, and pixels per CSS pixel. */
@@ -110,7 +110,7 @@ in vec4 look;
 in float bright;
 uniform mat4 uFrom, uTo, uStars;
 uniform float uMix, uTurn, uFaint, uPale, uScale, uPixel, uGrain, uStar, uAspect;
-uniform vec4 uChart, uQuiet;
+uniform vec4 uChart, uQuiet[4];
 uniform vec3 uSpout, uPointer;
 uniform vec3 uColors[5];
 uniform float uEdges[5], uBandStars[5];
@@ -140,8 +140,11 @@ void main() {
   gl_PointSize = max(uPixel, mix(grain, spark, resting));
   float down = (1. - s.y) * .5, shown = down > 1. ? 0. : uBandStars[down < uEdges[0] ? 0 : down < uEdges[1] ? 1 : down < uEdges[2] ? 2 : down < uEdges[3] ? 3 : 4];
   shown *= smoothstep(uFaint - .06, uFaint + .06, bright + .061) * (.3 + .7 * smoothstep(0., .5, bright));
-  vec2 at = clip.xy / clip.w, near = max(max(uQuiet.xw - at, at - uQuiet.zy), 0.) * vec2(uAspect, 1.);
-  shown *= mix(.3, 1., smoothstep(0., .16, length(near)));
+  vec2 at = clip.xy / clip.w;
+  for (int i = 0; i < 4; i++) {
+    float off = length(max(max(uQuiet[i].xw - at, at - uQuiet[i].zy), 0.) * vec2(uAspect, 1.)), wide = uQuiet[i].z - uQuiet[i].x;
+    shown *= mix(.25, 1., smoothstep(0., .04 + .1 * wide, off));
+  }
   vColor = vec4(mix(uColors[int(look.x * 255. + .5)], vec3(1.), uPale * resting), mix(1., shown, resting));
   vStar = resting;
   float turn = look.w * 6.283;
@@ -212,7 +215,7 @@ function Points({ all, night }: { all: Papers; night: Night }) {
     BAND_STARS.dusk.forEach((v, i) => { u.uBandStars.value[i] = v * m.dusk + BAND_STARS.night[i] * m.night + BAND_STARS.dawn[i] * m.dawn; });
     u.uFaint.value = 0.12 * m.dusk + 0.6 * m.dawn;
     u.uPale.value = m.dawn;
-    if (world.quiet) u.uQuiet.value.set(...world.quiet); else u.uQuiet.value.set(9, 9, 9, 9);
+    u.uQuiet.value.forEach((v, i) => v.fromArray(world.quiet[i] ?? [9, 9, 9, 9]));
   }, 3);
   return <primitive object={points} renderOrder={5} />;
 }

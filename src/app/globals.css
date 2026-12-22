@@ -29,12 +29,16 @@ html[data-world="on"] .poster { visibility: hidden; }
 html[data-sky="night"] { --stone: #A08A88; --stone-mark: #4E4258; }
 html[data-sky="dawn"] { --text: var(--ink); --text-away: var(--bone); --stone: #DB8463; --stone-mark: #7A2A36; }
 
-/* The main button is a small block of stone, seen from where we see the buildings. It sinks when pressed. */
-.block-button { --up: 6px; --out: 9px; position: relative; padding: .5em 1.05em .46em; border: 0; background: var(--vermilion); color: var(--bone); font-weight: 700; font-size: max(19px, 1em); line-height: 1.3; cursor: pointer; }
-.block-button::before, .block-button::after { content: ""; position: absolute; }
-.block-button::before { left: 0; right: 0; bottom: 100%; height: var(--up); background: #F2694F; transform-origin: 0 100%; transform: skewX(-56.3deg); }
-.block-button::after { top: 0; bottom: 0; left: 100%; width: var(--out); background: #A41E17; transform-origin: 0 0; transform: skewY(-33.7deg); }
+/* The main button is a small block of stone, seen from where we see the buildings: front, top and side.
+   It stands out a little further under the pointer and sinks into the wall when pressed. */
+.block-button { --up: 6px; --out: 9px; position: relative; padding: .5em 1.05em .46em; border: 0; background: var(--vermilion); color: var(--bone); font-weight: 700; font-size: max(19px, 1em); line-height: 1.3; cursor: pointer; transition: translate 90ms ease-out; }
+.block-button::before, .block-button::after { content: ""; position: absolute; transition: width 90ms ease-out, height 90ms ease-out; }
+.block-button::before { left: 0; right: 0; bottom: calc(100% - .5px); height: var(--up); background: #F2694F; transform-origin: 0 100%; transform: skewX(-56.3deg); }
+.block-button::after { top: 0; bottom: 0; left: calc(100% - .5px); width: var(--out); background: #A41E17; transform-origin: 0 0; transform: skewY(-33.7deg); }
+.block-button:hover { --up: 8px; --out: 12px; translate: -3px 2px; }
+.block-button:active { --up: 2px; --out: 3px; translate: 6px -4px; }
 .line-button { display: inline-block; padding: .46em .95em .42em; border: 2px solid currentColor; color: var(--text); font-weight: 700; line-height: 1.3; text-decoration: none; }
+.line-button:hover { background: var(--text); border-color: var(--text); color: var(--text-away); }
 
 /* Always there: the corner with the sound, and the scale at the edge. */
 .ui { position: relative; z-index: 2; }
@@ -83,4 +87,4 @@ html:not([data-at]) .corner-read, html[data-at="opening"] .corner-read { display
 .read { min-height: 100vh; padding: var(--edge); background: var(--bone); color: var(--ink); }
 html:has(.read) { background: var(--bone); }
 
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } .block-button, .block-button::before, .block-button::after { transition: none; } }

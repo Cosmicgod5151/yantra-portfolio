@@ -10,6 +10,7 @@
 .opening-press { position: absolute; bottom: 0; left: 0; display: flex; align-items: end; gap: 26px; font-size: clamp(17px, min(1.4vw, 2.3svh), 32px); white-space: nowrap; }
 .opening-links { display: flex; gap: 6px; padding: 0; list-style: none; }
 .opening-links a { display: block; padding: .5em .4em; font-size: max(19px, 1em); font-weight: 700; line-height: 1.3; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.opening-links a:hover { text-decoration-thickness: 4px; }
 
 /* The imprint, like the small print on a poster: whose it is, and what the stars are. */
 .opening-imprint { position: absolute; right: 72px; bottom: 3.6svh; width: 14.6em; font-size: clamp(16px, 1.18vw, 30px); line-height: 1.4; }
@@ -43,10 +44,14 @@
   .opening-imprint p + p { display: none; }
 }
 @media (max-aspect-ratio: 4/5) and (max-height: 700px) {
-  .opening-words p { margin-top: 12px; }
-  .opening-press { margin-top: 14px; }
+  .opening-words { bottom: 44px; }
+  .opening-words p { margin-top: 9px; }
+  .opening-press { margin-top: 11px; }
 }
-@media (max-aspect-ratio: 4/5) and (max-height: 600px) { .opening-words .more { display: none; } }
+@media (max-aspect-ratio: 4/5) and (max-height: 600px) {
+  .opening-words .more { display: none; }
+  .opening-imprint { top: 8px; line-height: 1.15; }
+}
 @media (max-aspect-ratio: 4/5) and (max-width: 379px) {
   .opening-press { column-gap: 14px; }
   .opening-press :is(.block-button, .line-button) { padding-inline: .7em; font-stretch: 90%; }

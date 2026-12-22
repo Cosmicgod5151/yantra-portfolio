@@ -56,14 +56,12 @@ export function Driver({ stops }: { stops: Stop[] }) {
 
     const lenis = world.still || world.reduced ? null : new Lenis({ lerp: 0.12, wheelMultiplier: 0.9, anchors: false });
     let held: number | null = null, stillAt = -1;
-    /** The words on screen ask the stars behind them to be quiet. */
+    /** The words on screen ask the stars behind them to be quiet. Mark them with data-quiet. */
     const hush = () => {
-      let q: typeof world.quiet = null;
-      for (const el of document.querySelectorAll("[data-quiet]")) {
-        const r = el.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < innerHeight && r.width) q = [(r.left / innerWidth) * 2 - 1, 1 - (r.top / innerHeight) * 2, (r.right / innerWidth) * 2 - 1, 1 - (r.bottom / innerHeight) * 2];
-      }
-      if (String(q) !== String(world.quiet)) { world.quiet = q; world.touch(); }
+      const boxes = [...document.querySelectorAll("[data-quiet]")].map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width && r.bottom > 0 && r.top < innerHeight).slice(0, 4)
+        .map((r) => [(r.left / innerWidth) * 2 - 1, 1 - (r.top / innerHeight) * 2, (r.right / innerWidth) * 2 - 1, 1 - (r.bottom / innerHeight) * 2]);
+      if (String(boxes) !== String(world.quiet)) { world.quiet = boxes; world.touch(); }
     };
     const read = () => {
       hush();

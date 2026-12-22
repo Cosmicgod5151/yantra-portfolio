@@ -40,7 +40,7 @@ export function loadPapers() {
     });
     const random = randomFrom(11);
     const all: Papers = {
-      count: n, star, topic, bright: Uint8Array.from(study, (t) => { const r = random(); return t === guideline ? 205 + r * 50 : 165 * r ** 2.4; }), family: Uint8Array.from(topic, (t) => FAMILY[meta.topics[t].id]),
+      count: n, star, topic, bright: Uint8Array.from(study, (t) => { const r = random(); return t === guideline ? 205 + r * 50 : 170 * r ** 3; }), family: Uint8Array.from(topic, (t) => FAMILY[meta.topics[t].id]),
       year: new Uint16Array(buf, meta.layout.year.offset, n), topics: meta.topics, paperUrl: meta.paperUrl,
     };
     papers.set(all);

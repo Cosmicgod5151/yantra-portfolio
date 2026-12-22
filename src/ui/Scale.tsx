@@ -23,7 +23,7 @@ function rim(length: number, rise: number, foot: number, pad: number, lying: boo
 const SHAPES = { wide: rim(620, 30, 0, 18, false), tall: rim(390, 16, 12, 18, true) };
 
 export function Scale({ stops }: { stops: Stop[] }) {
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null), many = stops.length > 1;
   useEffect(() => {
     const move = () => ref.current?.querySelectorAll<SVGGElement>("[data-marble]").forEach((g) => {
       const [x, y] = SHAPES[g.dataset.marble as "wide"].at(0.07 + world.progress * 0.86, 7);
@@ -32,9 +32,9 @@ export function Scale({ stops }: { stops: Stop[] }) {
     move();
     return world.listen(move);
   }, []);
-  const marks = stops.length > 1 ? stops.map((s) => s.start) : PLAN;
+  const marks = many ? stops.map((s) => s.start) : PLAN;
   return (
-    <nav className="scale" aria-label="Stations" ref={ref}>
+    <div className="scale" ref={ref} {...(many && { role: "navigation", "aria-label": "Stations" })}>
       {(["wide", "tall"] as const).map((name) => {
         const s = SHAPES[name], along = (p: number) => 0.07 + p * 0.86;
         return (
@@ -46,7 +46,7 @@ export function Scale({ stops }: { stops: Stop[] }) {
           </svg>
         );
       })}
-      {stops.length > 1 && (
+      {many && (
         <ol>
           {stops.map((s) => (
             <li key={s.slug} style={{ "--t": 0.07 + s.start * 0.86 } as React.CSSProperties}>
@@ -55,6 +55,6 @@ export function Scale({ stops }: { stops: Stop[] }) {
           ))}
         </ol>
       )}
-    </nav>
+    </div>
   );
 }

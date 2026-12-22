@@ -6,7 +6,7 @@ import { useState } from "react";
 export function Corner() {
   const [on, setOn] = useState(false);
   return (
-    <div className="corner">
+    <div className="corner" data-quiet>
       <a className="corner-read" href="/read">Read instead</a>
       <button type="button" className="sound" aria-pressed={on} aria-label={on ? "Turn sound off" : "Turn sound on"} title={on ? "Turn sound off" : "Turn sound on"} onClick={() => setOn(!on)}>
         <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">

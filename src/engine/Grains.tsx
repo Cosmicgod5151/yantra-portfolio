@@ -16,6 +16,9 @@ import { world } from "./world";
 
 const STEPS = 256;
 export const skyMatrix = new THREE.Matrix4();
+let inShape = false;
+/** Are most grains part of a shape right now, instead of stars? */
+export const grainsInShape = () => inShape;
 export const grainsAt: { now: (p: number) => { mix: number; height: number; pan: number } } = { now: (p) => ({ mix: p, height: 0.5, pan: 0 }) };
 
 interface Stop { start: number; end: number; file: string | null; at: V3 }
@@ -186,6 +189,7 @@ function Points({ all, night }: { all: Papers; night: Night }) {
       if (next) load(next.file, all.count);
     }
     const u = grainUniforms, m = mood(world.place?.time ?? 0);
+    inShape = to.file !== null || (from.file !== null && u.uMix.value < 1);
     u.uFrom.value.makeTranslation(...from.at);
     u.uTo.value.makeTranslation(...to.at);
     u.uMix.value = k === 0 ? 1 : clamp((p - to.start) / (to.end - to.start || 1e-6));

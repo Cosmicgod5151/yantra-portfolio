@@ -22,7 +22,8 @@
     "shoot": "node scripts/shoot.mjs",
     "posters": "node scripts/posters.mjs",
     "listen": "node scripts/listen.mjs",
-    "sound": "node scripts/sound.mjs"
+    "sound": "node scripts/sound.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "@mdx-js/loader": "3.1.1",

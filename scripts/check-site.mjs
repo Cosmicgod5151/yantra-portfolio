@@ -6,6 +6,7 @@
 //   npm run check:site -- --no-build   use the last build
 //   npm run check:site -- --no-fps     skip the frame rate (when other work is running)
 import { launch, SIZES } from "./lib/browser.mjs";
+import { readPage, weigh } from "./lib/legible.mjs";
 import { build, options, serve } from "./lib/serve.mjs";
 
 const o = options({ port: "3200" }), t0 = Date.now();
@@ -27,7 +28,7 @@ async function open(name, path, { viewport, init, ...context }) {
 const check = async (name, fn) => {
   const from = Date.now();
   try { const note = await fn(); passed.push(`${name}${note ? `: ${note}` : ""} (${((Date.now() - from) / 1000).toFixed(1)} s)`); }
-  catch (e) { failed.push(`${name}: ${e.message.split("\n").slice(0, 6).join("\n      ")}`); }
+  catch (e) { failed.push(`${name}: ${e.message.split("\n").slice(0, 13).join("\n      ")}`); }
 };
 const must = (ok, message) => { if (!ok) throw new Error(message); };
 const ready = (page) => page.waitForFunction(() => window.__world?.ready, null, { timeout: 40000 });
@@ -135,7 +136,36 @@ const noWebGL = [SIZES.laptop, SIZES.phone].map((viewport) => check(`no WebGL at
   return `${s.length} stations with picture and words`;
 }));
 
-await Promise.all([...sizes, ...plain, ...keyboard, calm, ...noWebGL]);
+// Words against whatever is really behind them, at every block of words, and red only on what can be pressed.
+const legible = [[SIZES.phone, "/?shoot"], [SIZES.laptop, "/?shoot"], [SIZES.laptop, "/read"]].map(([viewport, path]) => check(`legible words, ${path === "/read" ? "/read" : `home at ${viewport.width}`}`, async () => {
+  const { page, close } = await open("words", path, { viewport }), helper = await browser.newPage(), faults = new Map();
+  let stops = [null], count = 0;
+  if (path !== "/read") {
+    await page.waitForFunction(() => window.__world?.settled(), null, { timeout: 40000 });
+    stops = await page.evaluate(() => window.__world.stops.flatMap((s) => [...document.querySelectorAll(`#${s.slug} [data-from]`)].map((b) => s.start + (s.end - s.start) * (Number(b.dataset.from) * 0.5 + Number(b.dataset.to) * 0.5))));
+  }
+  for (const p of stops) {
+    if (p !== null) {
+      await page.evaluate((x) => window.__world.seek(x), p);
+      await page.waitForFunction(() => window.__world.settled(), null, { timeout: 20000 });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+    }
+    const { texts, red } = await page.evaluate(readPage);
+    count += texts.length;
+    const style = await page.addStyleTag({ content: "* { color: transparent !important; text-decoration-color: transparent !important; caret-color: transparent !important; }" });
+    const png = (await page.screenshot()).toString("base64");
+    await style.evaluate((el) => el.remove());
+    for (const f of await helper.evaluate(weigh, { png, texts })) faults.set(`"${f.text}" has contrast ${f.contrast}, needs ${f.need}${p === null ? "" : ` (at ${p.toFixed(3)})`}`, 1);
+    for (const t of texts) if (t.size < 15.9) faults.set(`"${t.text}" is only ${t.size}px`, 1);
+    for (const r of red) faults.set(`red on something that can't be pressed: ${r}`, 1);
+  }
+  await helper.close();
+  await close();
+  must(!faults.size, `${faults.size} faults:\n${[...faults.keys()].slice(0, 12).join("\n")}`);
+  return `${count} lines of text`;
+}));
+
+await Promise.all([...sizes, ...plain, ...keyboard, calm, ...noWebGL, ...legible]);
 
 // Frame rate last and alone, with the processor slowed 4 times, playing the whole night.
 if (!o["no-fps"]) for (const [name, viewport, dpr, touch] of [["phone", SIZES.phone, 2, true], ["laptop", SIZES.laptop, 1, false]]) await check(`frame rate, ${name}, 4x slower processor`, async () => {

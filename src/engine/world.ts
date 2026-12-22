@@ -74,6 +74,9 @@ class World {
 
   /** Counts a promise as loading until it is done. */
   wait<T>(p: Promise<T>) { this.loading++; return p.finally(() => { this.loading--; this.touch(); }); }
+  /** Keep drawing for a moment, for things that swing or settle after a touch. */
+  stir(seconds: number) { if (!this.still) this.awakeUntil = Math.max(this.awakeUntil, this.clock + seconds); this.touch(); }
+  awakeUntil = 0;
   /** Ask for a new picture. */
   touch() { this.changes++; this.emit(); }
   /** Runs when progress or anything else visible changes. Never set React state here. */

@@ -7,7 +7,7 @@ import { stations } from "@/stations/generated/data";
 import { scenes } from "@/stations/generated/scenes";
 import type { Layout, StationProps } from "./contract";
 import { eyes } from "@/audio";
-import { Grains, grainUniforms, grainsAt, setBlocked, skyMatrix, starAt } from "./Grains";
+import { Grains, grainUniforms, grainsAt, grainsInShape, setBlocked, skyMatrix, starAt } from "./Grains";
 import { placeHotspots } from "./hotspots";
 import { FOV, aim, skyPlane, viewAt, type View } from "./lens";
 import { Marble } from "./Marble";
@@ -23,6 +23,8 @@ const parts: Record<string, ComponentType<StationProps>> = Object.fromEntries(Ob
 
 /** The view of the current frame, for anything that needs to know what is on screen. */
 export const now: { view: View | null; camera: THREE.PerspectiveCamera | null; calls: number; triangles: number } = { view: null, camera: null, calls: 0, triangles: 0 };
+
+const hand = { x: 9, y: 9, on: 0 };
 
 function Loop({ night }: { night: Night }) {
   const { gl, scene, size } = useThree();
@@ -59,6 +61,21 @@ function Loop({ night }: { night: Night }) {
     };
   }, [night]);
 
+  // Grains in a shape move aside for the visitor's hand, and close again behind it.
+  useEffect(() => {
+    if (world.still) return;
+    const move = (e: PointerEvent) => { hand.x = (e.clientX / innerWidth) * 2 - 1; hand.y = 1 - (e.clientY / innerHeight) * 2; hand.on = 1; if (grainsInShape()) world.stir(0.5); };
+    const leave = () => { hand.on = 0; world.stir(0.6); };
+    addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", leave);
+    addEventListener("pointercancel", leave);
+    return () => { removeEventListener("pointermove", move); document.documentElement.removeEventListener("pointerleave", leave); removeEventListener("pointercancel", leave); };
+  }, []);
+  useFrame((_, dt) => {
+    const p = grainUniforms.uPointer.value, k = 1 - Math.exp(-9 * dt);
+    p.set(p.x + (hand.x - p.x) * k, p.y + (hand.y - p.y) * k, p.z + (hand.on - p.z) * k);
+  }, 2);
+
   // First: read the world (the scroll driver has already moved it on) and point the camera.
   useFrame(() => {
     const place = world.place ?? night.locate(world.progress), aspect = size.width / size.height;
@@ -78,7 +95,7 @@ function Loop({ night }: { night: Night }) {
 
   // Last: draw, but only if something changed. A still world costs nothing.
   useFrame((_, dt) => {
-    if (state.progress === world.progress && state.changes === world.changes && state.awake <= 0) return;
+    if (state.progress === world.progress && state.changes === world.changes && state.awake <= 0 && world.clock >= world.awakeUntil) return;
     state.awake = state.progress === world.progress && state.changes === world.changes ? state.awake - 1 : 3;
     state.progress = world.progress;
     state.changes = world.changes;

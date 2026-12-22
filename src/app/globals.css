@@ -65,8 +65,8 @@ html[data-world="off"] .needs-3d { display: none; }
 .scale li { position: absolute; top: calc(var(--t) * 100%); right: calc(2px + var(--bend) * 24px); translate: 0 -50%; }
 .scale a { display: flex; align-items: center; justify-content: flex-end; min-width: 44px; height: 44px; text-decoration: none; }
 .scale a::after { content: ""; width: 16px; height: 3px; margin-right: 4px; background: var(--ink); }
-.scale a span { position: absolute; right: 34px; padding: 6px 10px; background: var(--ink); color: var(--bone); font-weight: 600; font-size: 17px; line-height: 1.2; white-space: nowrap; visibility: hidden; }
-.scale a:hover span, .scale a:focus-visible span { visibility: visible; }
+.scale a span { position: absolute; right: 34px; padding: 6px 10px; background: var(--ink); color: var(--bone); font-weight: 600; font-size: 17px; line-height: 1.2; white-space: nowrap; opacity: 0; pointer-events: none; }
+.scale a:hover span, .scale a:focus-visible span { opacity: 1; }
 .scale-marble { position: absolute; top: calc(var(--t) * 100%); right: calc(5px + var(--bend) * 24px); width: 18px; height: 18px; translate: 0 -50%; border-radius: 50%; background: var(--vermilion); pointer-events: none; }
 @media (max-aspect-ratio: 4/5) {
   .controls { top: 12px; right: 12px; }

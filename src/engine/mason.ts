@@ -37,10 +37,10 @@ export class Mason {
   box({ size: [w, h, d], ...o }: Placed & { size: V3 }) {
     return this.add(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), o.paint, this.place(o));
   }
-  /** A flat outline (x, y) given thickness towards the back. Holes are allowed. */
-  slab({ shape, depth, curve = 24, ...o }: Placed & { shape: THREE.Shape | [number, number][]; depth: number; curve?: number }) {
+  /** A flat outline (x, y) given thickness towards the back, or to both sides with middle. Holes are allowed. */
+  slab({ shape, depth, curve = 24, middle = false, ...o }: Placed & { shape: THREE.Shape | [number, number][]; depth: number; curve?: number; middle?: boolean }) {
     const s = Array.isArray(shape) ? new THREE.Shape(shape.map(([x, y]) => new THREE.Vector2(x, y))) : shape;
-    return this.add(new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: curve }).translate(0, 0, -depth), o.paint, this.place(o));
+    return this.add(new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: curve }).translate(0, 0, middle ? -depth / 2 : -depth), o.paint, this.place(o));
   }
   /** A right-angled wedge that climbs from its left end to its right end. Turn it to face other ways. */
   wedge({ size: [w, h, d], ...o }: Placed & { size: V3 }) {
@@ -108,6 +108,45 @@ export class Mason {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
     return this.add(g, paint);
+  }
+
+  /**
+   * A row of arches that carries the marble's channel over open ground, like an old aqueduct.
+   * points is the line of the marble's middle; ground is the floor it stands on.
+   */
+  aqueduct({ points, radius, ground, paint, channel = paint, span = 7, pier = 1.5, thick = 2.2, doors = false }: { points: V3[]; radius: number; ground: number; paint: Paint; channel?: Paint; span?: number; pier?: number; thick?: number; doors?: boolean }) {
+    this.channel({ points, radius, paint: channel });
+    // Walk along the line and put a pier every span, measured on the ground.
+    const flat = [0];
+    for (let i = 1; i < points.length; i++) flat.push(flat[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][2] - points[i - 1][2]));
+    const all = flat[flat.length - 1], n = Math.max(1, Math.round(all / span));
+    const at = (d: number): V3 => {
+      let i = 0;
+      while (i < flat.length - 2 && flat[i + 1] < d) i++;
+      const t = (d - flat[i]) / (flat[i + 1] - flat[i] || 1), a = points[i], b = points[i + 1];
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    };
+    const under = radius + 0.41; // the channel's own underside
+    for (let i = 0; i < n; i++) {
+      const a = at((all * i) / n), b = at((all * (i + 1)) / n), L = Math.hypot(b[0] - a[0], b[2] - a[2]), ha = a[1] - under - ground, hb = b[1] - under - ground;
+      if (Math.max(ha, hb) < 0.3) continue;
+      const turn = (-Math.atan2(b[2] - a[2], b[0] - a[0]) * 180) / Math.PI, r = (L - pier) / 2, low = Math.min(ha, hb), s = new THREE.Shape();
+      s.moveTo(0, 0);
+      const spring = low - r - 0.7;
+      if (spring > 0.4) {
+        s.lineTo(pier / 2, 0).lineTo(pier / 2, spring).absarc(L / 2, spring, r, Math.PI, 0, true).lineTo(L - pier / 2, 0);
+        // A tall bridge gets a lower row of arches to steady it.
+        for (let y = spring - r * 2.6; y > r * 1.4; y -= r * 2.6) {
+          const bar = new THREE.Shape();
+          bar.moveTo(pier / 2, y).absarc(L / 2, y, r, Math.PI, 0, true).lineTo(L - pier / 2, y + r + 0.8).lineTo(pier / 2, y + r + 0.8);
+          this.slab({ at: [a[0], ground, a[2]], shape: bar, depth: thick * 0.8, paint, turn, curve: 20, middle: true });
+        }
+      }
+      s.lineTo(L, 0).lineTo(L, hb).lineTo(0, ha).lineTo(0, 0);
+      this.slab({ at: [a[0], ground, a[2]], shape: s, depth: thick, paint, turn, curve: 20, middle: true });
+      if (doors && spring <= 0.4 && low > 2.6) this.door({ at: [(a[0] + b[0]) / 2, ground, (a[2] + b[2]) / 2 + thick / 2], size: [0.9, 1.7] });
+    }
+    return this;
   }
 
   build() {

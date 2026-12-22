@@ -5,6 +5,8 @@ const config = {
   reactStrictMode: true,
   devIndicators: false,
   poweredByHeader: false,
+  // Keep the dev server from writing its own AGENTS.md into the project.
+  agentRules: false,
   // Parallel copies of the code live in .claude/worktrees: keep each build inside its own folder.
   turbopack: { root: import.meta.dirname },
   outputFileTracingRoot: import.meta.dirname,

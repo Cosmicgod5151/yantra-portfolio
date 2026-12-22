@@ -445,6 +445,16 @@
         "file": "public/data/drowsiness.json",
         "where": "CNN + LSTM, read from the notebook's saved output"
       }
+    },
+    {
+      "id": "arteniq.frames",
+      "value": 24,
+      "say": "24 film frames in every second, the number the studio's website is built around",
+      "source": {
+        "file": "arteniqcreative.com",
+        "where": "first screen: \"Twenty-four decisions a second\" and \"24 FPS\", read on 23 December 2026",
+        "url": "https://arteniqcreative.com"
+      }
     }
   ]
 }

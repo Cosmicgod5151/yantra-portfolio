@@ -11,6 +11,10 @@ I trained a neural network to tell from a heartbeat whether someone is awake or 
 - <Fact id="drowsiness.alwaysSayDrowsy" /> is also what you score by saying "drowsy" every time without looking.
 - <Fact id="drowsiness.balancedAccuracy" /> is the fair score, which counts awake and drowsy equally (balanced accuracy). That is a coin toss.
 
-What I'd do now: balance the two classes, so that guessing the common one stops paying. Keep each person in either training or testing, so the model can't pass by recognising someone. And report balanced accuracy from the start.
-
 The labels came from sleep stages and not from driving, so even a good score would have said little about drivers. I tried two networks, a CNN and a CNN with an LSTM, and both did the same.
+
+### What I'd do now
+
+- **Balance** Train on as many awake examples as drowsy ones, so that guessing the common one stops paying.
+- **Separate** Keep each person in either training or testing, so the model can't pass by recognising someone.
+- **Report** Give the balanced accuracy from the start, because plain accuracy hid all of this.

@@ -6,7 +6,7 @@ import certificates from "@content/certificates.json";
 import facts from "@content/facts.json";
 import profile from "@content/profile.json";
 import type { MDXComponents } from "mdx/types";
-import { Children, isValidElement, useId, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { Children, isValidElement, useId, type CSSProperties, type ReactNode } from "react";
 import { Fact } from "@/ui/Fact";
 import { fitTitle } from "./title";
 import s from "./read.module.css";
@@ -22,22 +22,23 @@ export function Title({ as: Tag = "h2", text, em, lines }: { as?: "h1" | "h2"; t
 }
 
 /** "47 of 49", the way the fact's own sentence says it. */
-export function Share({ id }: { id: string }) {
+export function shareText(id: string): string {
   const share = facts.facts.find((f) => f.id === id)?.say.match(/\d[\d,]* of \d[\d,]*/)?.[0];
   if (!share) throw new Error(`The sentence of the fact "${id}" doesn't say "so many of so many".`);
-  return <Fact id={id}>{share}</Fact>;
+  return share;
 }
+const Share = ({ id }: { id: string }) => <Fact id={id}>{shareText(id)}</Fact>;
 
 // Numbers worked out from public/data when the page is built, until they are facts of their own.
 const place = (v: number | null) => v ?? Infinity, RANKS = "public/data/indence-ranks.json";
 const moved = (up: boolean) => ranks.rows.filter((r) => (up ? place(r[6]) < place(r[5]) : place(r[6]) > place(r[5]))).length;
-const COUNTED: Record<string, { value: string; say: string; file: string; where: string }> = {
+export const COUNTED: Record<string, { value: string; say: string; file: string; where: string }> = {
   "ranks.better": { value: `${moved(true)}`, say: `the right paper moved up for ${moved(true)} of ${ranks.rows.length} test questions after the fix`, file: RANKS, where: "fullBefore compared with fullAfter" },
   "ranks.worse": { value: `${moved(false)}`, say: `the right paper moved down for ${moved(false)} of ${ranks.rows.length} test questions after the fix`, file: RANKS, where: "fullBefore compared with fullAfter" },
   "aircraft.target": { value: `${Math.round(aircraft.targets.map50 * 100)}%`, say: `his own target for the overall score (mAP@50): ${Math.round(aircraft.targets.map50 * 100)}%`, file: "public/data/aircraft.json", where: "targets.map50" },
 };
 /** Looks and works like a Fact. */
-export function Counted({ id }: { id: string }) {
+function Counted({ id }: { id: string }) {
   const c = COUNTED[id], key = "src" + useId().replace(/[^a-zA-Z0-9]/g, "");
   if (!c) throw new Error(`Nothing is counted under the name "${id}".`);
   return (
@@ -66,14 +67,17 @@ function Steps({ children }: { children?: ReactNode }) {
 const Heading = ({ children }: { children?: ReactNode }) => <h3 id={String(children).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}>{children}</h3>;
 const Note = ({ children }: { children?: ReactNode }) => <div className={s.note}>{children}</div>;
 
+/** "Git, Pytest", never broken inside a name. */
+export const listed = (names: string[]) => names.map((n, i) => <span key={n}><span style={{ whiteSpace: "nowrap" }}>{n}{i < names.length - 1 && ","}</span>{" "}</span>);
+
 function Skills() {
   const groups: Record<string, string[]> = { ...profile.skills, Spoken: profile.spoken };
-  return <dl className={`${s.table} ${s.named}`}>{Object.entries(groups).map(([name, list]) => <div key={name}><dt className={s.name}>{name}</dt><dd>{list.join(", ")}</dd></div>)}</dl>;
+  return <dl className={`${s.table} ${s.named}`}>{Object.entries(groups).map(([name, list]) => <div key={name}><dt className={s.name}>{name}</dt><dd>{listed(list)}</dd></div>)}</dl>;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sept", "Oct", "Nov", "Dec"];
 /** "2024-11" is "Nov 2024". */
-const month = (ym: string) => `${MONTHS[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}`;
+export const month = (ym: string) => `${MONTHS[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}`;
 function Certificates() {
   const all = certificates.certificates;
   const list = (featured: boolean) => (
@@ -106,4 +110,3 @@ export const words = {
   h2: ({ children }) => <Title text={String(children)} />,
   h3: Heading, li: Item, Share, Counted, Steps, Note, Skills, Certificates, Education, Email,
 } satisfies MDXComponents;
-export type Node = ReactElement;

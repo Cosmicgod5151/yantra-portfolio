@@ -73,3 +73,14 @@
   /* Cards hang from the start of their number, so they never cover the title. */
   .page :global(.source) { position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; margin: 8px 0; }
 }
+
+/* Printed with Ctrl+P, the page is a clean document of its own. The one-page resume is /resume.pdf. */
+@media print {
+  .page { --u: 8.4pt; --edge: 0px; }
+  .band { display: none; }
+  .part { margin-top: calc(3.4 * var(--u)); }
+  .first { margin-top: 0; }
+  .part > .title { position: static; }
+  .title, .part h3 { break-after: avoid; }
+  .mark, .table > * { break-inside: avoid; }
+}

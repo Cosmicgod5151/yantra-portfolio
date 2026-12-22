@@ -1,0 +1,29 @@
+/* One sheet of A4 in the same hand as /read: the band, one big line, titles in the margin, words beside them. */
+@page { size: A4; margin: 0; }
+.sheet {
+  position: relative; width: min(100%, 210mm); min-height: 297mm; margin: 0 auto; padding: 0 16mm 13mm;
+  background: #fff; color: var(--ink); font: 400 9.4pt/1.35 var(--font-resume), sans-serif;
+}
+.band { height: 7mm; margin: 0 -16mm; background: linear-gradient(#3B3A8C 20%, #8A3F7E 0 40%, #D9566B 0 60%, #F2884B 0 80%, #F7B32B 0); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.sheet a { color: var(--cobalt); text-decoration: none; }
+.sheet .number { color: inherit; font-weight: 700; }
+
+.head h1 { margin: 6.5mm 0 0 -0.5mm; font-size: 49.6pt; line-height: 0.9; font-weight: 800; white-space: nowrap; }
+.head p { margin-top: 4mm; font-size: 10.4pt; }
+.head address { display: flex; flex-wrap: wrap; gap: 0 7mm; margin-top: 0.6mm; font-size: 10.4pt; font-style: normal; }
+
+.part { display: grid; grid-template-columns: 30mm 1fr; margin-top: 4.8mm; }
+.part h2 { margin: 0; font-size: 13pt; line-height: 1.2; font-weight: 800; }
+.part h3 { margin-top: 2.4mm; font-size: 10.4pt; line-height: 1.38; font-weight: 700; }
+.part h3:first-child { margin-top: 0; }
+.part h3 a { margin-left: 1.6mm; font-size: 9.4pt; font-weight: 400; }
+.part ul { margin: 0; padding: 0 0 0 3.4mm; list-style: disc; }
+.part li + li { margin-top: 0.25mm; }
+.part li::marker { font-size: 0.7em; }
+.part dl { margin: 0; padding-top: 0.5mm; }
+.part dl > div { display: grid; grid-template-columns: 19.5mm 1fr; }
+.part dt { font-weight: 700; }
+.part dd { margin: 0; }
+.note { color: var(--plum); }
+.part ul + .note { margin-top: 0.7mm; }
+.foot { position: absolute; left: 46mm; bottom: 6.5mm; margin: 0; }

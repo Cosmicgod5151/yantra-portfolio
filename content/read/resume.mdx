@@ -1,0 +1,46 @@
+<Part title="Projects">
+
+### Indence, an AI that answers cancer-treatment questions [Code on GitHub](https://github.com/Cosmicgod5151/Indence-Capstone)
+
+- Designed and built a system that searches <Fact id="indence.papers.findable" /> research papers by meaning and by exact word, answers citing only what it found, and withholds the answer if a second model can't verify the claims.
+- Wrote a benchmark of <Fact id="indence.search.questions" /> questions that exposed a fault in my own ranking, then fixed it. The right paper now reaches the top ten for <Fact id="indence.search.top10.full" /> of them, up from <Fact id="indence.search.top10.beforeFix" />.
+- Tested the claim checker on <Fact id="indence.checker.claims" /> claims (<Fact id="indence.checker.accuracy" /> judged correctly) and the whole system on <Fact id="indence.safety.questions" /> safety questions. It refused <Fact id="indence.safety.refused.indence" /> of those it should refuse and answered <Share id="indence.safety.answered" /> it should answer.
+- Cut search and ranking from <Fact id="indence.speed.before" /> to <Fact id="indence.speed.after" /> seconds (median), and wrote <Fact id="indence.tests" /> automated tests.
+- Python, FastAPI, Next.js, PyTorch, Qdrant, SQLite, BGE-M3, Gemini, Docker.
+
+<Note>Research prototype. Not a medical device and not clinically validated.</Note>
+
+### Aircraft damage detector [Code on GitHub](https://github.com/Cosmicgod5151/Aircraft_AI)
+
+- Trained YOLOv8n to find five kinds of damage on aircraft skin. The best model reached <Fact id="aircraft.precision" /> precision and <Fact id="aircraft.map50" /> mAP@50, against a target of <Counted id="aircraft.target" />.
+- Two lessons: the training data held <Fact id="aircraft.examples.scratch" /> scratches to <Fact id="aircraft.examples.crack" /> cracks, and a bigger model did worse (<Fact id="aircraft.biggerModel.map50" />).
+
+### Drowsiness detector
+
+- Showed that my own <Fact id="drowsiness.accuracy" /> accurate heartbeat model had learned nothing: it called all <Fact id="drowsiness.tested" /> test windows drowsy. Its balanced accuracy was <Fact id="drowsiness.balancedAccuracy" />, a coin toss.
+
+### Finding medical studies that contradict each other
+
+- Course research (CSET431) under Dr. Shakeel Ahmed: PICO extraction, query expansion, FAISS search, natural language inference with BioBERT, PubMedBERT and SciBERT, and GRADE grading.
+
+### Arteniq, a website for a film-editing studio
+
+- Designed and built it around the twenty-four decisions an editor makes every second. A timecode counts frames as you scroll, and the sections are numbered like scenes. Next.js, GSAP and Lenis.
+
+### Yantra, my portfolio as one night in 3D
+
+- Designed a sky in which each of the <Fact id="indence.papers.findable" /> stars is a real research paper, and directed Claude Code to build it with Next.js, Three.js and Web Audio.
+
+</Part>
+
+<Part title="Skills">
+<Skills />
+</Part>
+
+<Part title="Education">
+<Education />
+</Part>
+
+<Part title="Certificates">
+<Certificates />
+</Part>

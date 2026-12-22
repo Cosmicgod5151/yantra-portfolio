@@ -1,0 +1,576 @@
+{
+ "about": "Real training history of the aircraft defect detector (YOLOv8n, 50 rounds).",
+ "rounds": [
+  {
+   "round": 1,
+   "precision": 0.38961,
+   "recall": 0.16205,
+   "map50": 0.1048,
+   "map50_95": 0.04652,
+   "boxLoss": 2.25284,
+   "classLoss": 3.25484
+  },
+  {
+   "round": 2,
+   "precision": 0.47066,
+   "recall": 0.18942,
+   "map50": 0.15135,
+   "map50_95": 0.06868,
+   "boxLoss": 2.23619,
+   "classLoss": 2.9617
+  },
+  {
+   "round": 3,
+   "precision": 0.42596,
+   "recall": 0.23949,
+   "map50": 0.16242,
+   "map50_95": 0.0746,
+   "boxLoss": 2.2184,
+   "classLoss": 3.18074
+  },
+  {
+   "round": 4,
+   "precision": 0.48752,
+   "recall": 0.28357,
+   "map50": 0.23212,
+   "map50_95": 0.11397,
+   "boxLoss": 2.09806,
+   "classLoss": 2.58761
+  },
+  {
+   "round": 5,
+   "precision": 0.42097,
+   "recall": 0.27812,
+   "map50": 0.21688,
+   "map50_95": 0.09552,
+   "boxLoss": 2.06374,
+   "classLoss": 2.63551
+  },
+  {
+   "round": 6,
+   "precision": 0.44543,
+   "recall": 0.29497,
+   "map50": 0.24384,
+   "map50_95": 0.1122,
+   "boxLoss": 2.03822,
+   "classLoss": 2.4741
+  },
+  {
+   "round": 7,
+   "precision": 0.47362,
+   "recall": 0.26507,
+   "map50": 0.23753,
+   "map50_95": 0.1116,
+   "boxLoss": 2.02437,
+   "classLoss": 2.45555
+  },
+  {
+   "round": 8,
+   "precision": 0.51632,
+   "recall": 0.35122,
+   "map50": 0.35008,
+   "map50_95": 0.17151,
+   "boxLoss": 1.93225,
+   "classLoss": 2.33784
+  },
+  {
+   "round": 9,
+   "precision": 0.57789,
+   "recall": 0.34967,
+   "map50": 0.32681,
+   "map50_95": 0.14347,
+   "boxLoss": 1.95804,
+   "classLoss": 2.09621
+  },
+  {
+   "round": 10,
+   "precision": 0.61024,
+   "recall": 0.37408,
+   "map50": 0.38908,
+   "map50_95": 0.18632,
+   "boxLoss": 1.91982,
+   "classLoss": 2.1341
+  },
+  {
+   "round": 11,
+   "precision": 0.47869,
+   "recall": 0.50687,
+   "map50": 0.4364,
+   "map50_95": 0.22199,
+   "boxLoss": 1.9169,
+   "classLoss": 2.08923
+  },
+  {
+   "round": 12,
+   "precision": 0.50427,
+   "recall": 0.47397,
+   "map50": 0.43387,
+   "map50_95": 0.209,
+   "boxLoss": 1.90345,
+   "classLoss": 2.1006
+  },
+  {
+   "round": 13,
+   "precision": 0.49194,
+   "recall": 0.44608,
+   "map50": 0.40436,
+   "map50_95": 0.19112,
+   "boxLoss": 1.82624,
+   "classLoss": 2.01322
+  },
+  {
+   "round": 14,
+   "precision": 0.57581,
+   "recall": 0.37927,
+   "map50": 0.43104,
+   "map50_95": 0.19359,
+   "boxLoss": 1.98278,
+   "classLoss": 1.99014
+  },
+  {
+   "round": 15,
+   "precision": 0.56498,
+   "recall": 0.50701,
+   "map50": 0.46314,
+   "map50_95": 0.2152,
+   "boxLoss": 1.94142,
+   "classLoss": 2.01958
+  },
+  {
+   "round": 16,
+   "precision": 0.60698,
+   "recall": 0.47539,
+   "map50": 0.46823,
+   "map50_95": 0.22468,
+   "boxLoss": 1.93347,
+   "classLoss": 1.9559
+  },
+  {
+   "round": 17,
+   "precision": 0.67625,
+   "recall": 0.4849,
+   "map50": 0.51174,
+   "map50_95": 0.24302,
+   "boxLoss": 1.91107,
+   "classLoss": 1.86919
+  },
+  {
+   "round": 18,
+   "precision": 0.64449,
+   "recall": 0.48485,
+   "map50": 0.4972,
+   "map50_95": 0.24957,
+   "boxLoss": 1.91593,
+   "classLoss": 1.88008
+  },
+  {
+   "round": 19,
+   "precision": 0.67827,
+   "recall": 0.52571,
+   "map50": 0.55557,
+   "map50_95": 0.27313,
+   "boxLoss": 1.87071,
+   "classLoss": 1.78083
+  },
+  {
+   "round": 20,
+   "precision": 0.57878,
+   "recall": 0.49661,
+   "map50": 0.52007,
+   "map50_95": 0.27355,
+   "boxLoss": 1.85872,
+   "classLoss": 1.78844
+  },
+  {
+   "round": 21,
+   "precision": 0.5408,
+   "recall": 0.55347,
+   "map50": 0.51224,
+   "map50_95": 0.25692,
+   "boxLoss": 1.88446,
+   "classLoss": 1.78839
+  },
+  {
+   "round": 22,
+   "precision": 0.65252,
+   "recall": 0.5157,
+   "map50": 0.50851,
+   "map50_95": 0.24859,
+   "boxLoss": 1.87258,
+   "classLoss": 1.75864
+  },
+  {
+   "round": 23,
+   "precision": 0.65763,
+   "recall": 0.50549,
+   "map50": 0.51623,
+   "map50_95": 0.26885,
+   "boxLoss": 1.88795,
+   "classLoss": 1.737
+  },
+  {
+   "round": 24,
+   "precision": 0.68524,
+   "recall": 0.5231,
+   "map50": 0.5618,
+   "map50_95": 0.29333,
+   "boxLoss": 1.87657,
+   "classLoss": 1.68461
+  },
+  {
+   "round": 25,
+   "precision": 0.71607,
+   "recall": 0.55464,
+   "map50": 0.57335,
+   "map50_95": 0.28362,
+   "boxLoss": 1.87309,
+   "classLoss": 1.65165
+  },
+  {
+   "round": 26,
+   "precision": 0.592,
+   "recall": 0.5802,
+   "map50": 0.54726,
+   "map50_95": 0.27765,
+   "boxLoss": 1.87246,
+   "classLoss": 1.70567
+  },
+  {
+   "round": 27,
+   "precision": 0.6236,
+   "recall": 0.58789,
+   "map50": 0.56553,
+   "map50_95": 0.29051,
+   "boxLoss": 1.85071,
+   "classLoss": 1.6153
+  },
+  {
+   "round": 28,
+   "precision": 0.65731,
+   "recall": 0.60486,
+   "map50": 0.57116,
+   "map50_95": 0.29075,
+   "boxLoss": 1.86975,
+   "classLoss": 1.63616
+  },
+  {
+   "round": 29,
+   "precision": 0.65459,
+   "recall": 0.60737,
+   "map50": 0.58283,
+   "map50_95": 0.30867,
+   "boxLoss": 1.84992,
+   "classLoss": 1.60346
+  },
+  {
+   "round": 30,
+   "precision": 0.67676,
+   "recall": 0.52285,
+   "map50": 0.5497,
+   "map50_95": 0.277,
+   "boxLoss": 1.85037,
+   "classLoss": 1.6383
+  },
+  {
+   "round": 31,
+   "precision": 0.65125,
+   "recall": 0.60548,
+   "map50": 0.5916,
+   "map50_95": 0.30946,
+   "boxLoss": 1.82295,
+   "classLoss": 1.57272
+  },
+  {
+   "round": 32,
+   "precision": 0.66004,
+   "recall": 0.58547,
+   "map50": 0.58653,
+   "map50_95": 0.30444,
+   "boxLoss": 1.84432,
+   "classLoss": 1.57335
+  },
+  {
+   "round": 33,
+   "precision": 0.6708,
+   "recall": 0.59185,
+   "map50": 0.59486,
+   "map50_95": 0.3203,
+   "boxLoss": 1.83393,
+   "classLoss": 1.57835
+  },
+  {
+   "round": 34,
+   "precision": 0.65784,
+   "recall": 0.61812,
+   "map50": 0.57977,
+   "map50_95": 0.29403,
+   "boxLoss": 1.83581,
+   "classLoss": 1.55597
+  },
+  {
+   "round": 35,
+   "precision": 0.63329,
+   "recall": 0.62712,
+   "map50": 0.59027,
+   "map50_95": 0.30238,
+   "boxLoss": 1.84095,
+   "classLoss": 1.54092
+  },
+  {
+   "round": 36,
+   "precision": 0.75031,
+   "recall": 0.55907,
+   "map50": 0.61462,
+   "map50_95": 0.32563,
+   "boxLoss": 1.81444,
+   "classLoss": 1.51845
+  },
+  {
+   "round": 37,
+   "precision": 0.6632,
+   "recall": 0.60662,
+   "map50": 0.61434,
+   "map50_95": 0.32553,
+   "boxLoss": 1.81017,
+   "classLoss": 1.5065
+  },
+  {
+   "round": 38,
+   "precision": 0.741,
+   "recall": 0.59886,
+   "map50": 0.61382,
+   "map50_95": 0.32176,
+   "boxLoss": 1.81613,
+   "classLoss": 1.50872
+  },
+  {
+   "round": 39,
+   "precision": 0.73267,
+   "recall": 0.59374,
+   "map50": 0.62561,
+   "map50_95": 0.31903,
+   "boxLoss": 1.82043,
+   "classLoss": 1.4964
+  },
+  {
+   "round": 40,
+   "precision": 0.72119,
+   "recall": 0.60631,
+   "map50": 0.62067,
+   "map50_95": 0.32162,
+   "boxLoss": 1.82519,
+   "classLoss": 1.46805
+  },
+  {
+   "round": 41,
+   "precision": 0.73925,
+   "recall": 0.58291,
+   "map50": 0.62122,
+   "map50_95": 0.32543,
+   "boxLoss": 1.81876,
+   "classLoss": 1.46515
+  },
+  {
+   "round": 42,
+   "precision": 0.75779,
+   "recall": 0.61015,
+   "map50": 0.64591,
+   "map50_95": 0.34255,
+   "boxLoss": 1.80485,
+   "classLoss": 1.45259
+  },
+  {
+   "round": 43,
+   "precision": 0.71103,
+   "recall": 0.61216,
+   "map50": 0.64581,
+   "map50_95": 0.33502,
+   "boxLoss": 1.82615,
+   "classLoss": 1.46264
+  },
+  {
+   "round": 44,
+   "precision": 0.70875,
+   "recall": 0.62094,
+   "map50": 0.63533,
+   "map50_95": 0.33732,
+   "boxLoss": 1.81985,
+   "classLoss": 1.45806
+  },
+  {
+   "round": 45,
+   "precision": 0.74462,
+   "recall": 0.60829,
+   "map50": 0.64179,
+   "map50_95": 0.33363,
+   "boxLoss": 1.8164,
+   "classLoss": 1.46047
+  },
+  {
+   "round": 46,
+   "precision": 0.73769,
+   "recall": 0.60813,
+   "map50": 0.64012,
+   "map50_95": 0.32759,
+   "boxLoss": 1.83186,
+   "classLoss": 1.45958
+  },
+  {
+   "round": 47,
+   "precision": 0.75688,
+   "recall": 0.6098,
+   "map50": 0.64202,
+   "map50_95": 0.32928,
+   "boxLoss": 1.82662,
+   "classLoss": 1.45545
+  },
+  {
+   "round": 48,
+   "precision": 0.75669,
+   "recall": 0.60505,
+   "map50": 0.64292,
+   "map50_95": 0.33241,
+   "boxLoss": 1.83653,
+   "classLoss": 1.45214
+  },
+  {
+   "round": 49,
+   "precision": 0.78239,
+   "recall": 0.58678,
+   "map50": 0.64509,
+   "map50_95": 0.33371,
+   "boxLoss": 1.82781,
+   "classLoss": 1.45115
+  },
+  {
+   "round": 50,
+   "precision": 0.77652,
+   "recall": 0.60009,
+   "map50": 0.64421,
+   "map50_95": 0.33315,
+   "boxLoss": 1.82672,
+   "classLoss": 1.45345
+  }
+ ],
+ "best": {
+  "round": 42,
+  "precision": 0.75779,
+  "recall": 0.61015,
+  "map50": 0.64591,
+  "map50_95": 0.34255,
+  "boxLoss": 1.80485,
+  "classLoss": 1.45259
+ },
+ "targets": {
+  "precision": 0.85,
+  "recall": 0.8,
+  "map50": 0.85,
+  "map50_95": 0.55
+ },
+ "biggerModel": {
+  "name": "YOLOv9c",
+  "best": {
+   "round": 100,
+   "precision": 0.39043,
+   "recall": 0.27834,
+   "map50": 0.27702,
+   "map50_95": 0.12839,
+   "boxLoss": 2.1157,
+   "classLoss": 2.4548
+  },
+  "rounds": 101
+ },
+ "classes": [
+  {
+   "name": "crack",
+   "trainingExamples": 9592,
+   "foundShare": 0.656
+  },
+  {
+   "name": "dent",
+   "trainingExamples": 8569,
+   "foundShare": 0.646
+  },
+  {
+   "name": "missing rivet head",
+   "trainingExamples": 852,
+   "foundShare": 0.759
+  },
+  {
+   "name": "paint off",
+   "trainingExamples": 711,
+   "foundShare": 0.647
+  },
+  {
+   "name": "scratch",
+   "trainingExamples": 180,
+   "foundShare": 0.562
+  }
+ ],
+ "trainingImages": 9651,
+ "confusion": {
+  "order": [
+   "crack",
+   "dent",
+   "missing rivet head",
+   "paint off",
+   "scratch",
+   "background"
+  ],
+  "rowsArePredictions": [
+   [
+    398,
+    0,
+    1,
+    1,
+    0,
+    232
+   ],
+   [
+    0,
+    358,
+    0,
+    0,
+    0,
+    214
+   ],
+   [
+    0,
+    0,
+    41,
+    0,
+    0,
+    8
+   ],
+   [
+    0,
+    1,
+    0,
+    22,
+    0,
+    14
+   ],
+   [
+    1,
+    0,
+    0,
+    1,
+    9,
+    2
+   ],
+   [
+    208,
+    195,
+    12,
+    10,
+    7,
+    0
+   ]
+  ]
+ },
+ "dataset": {
+  "name": "Innovation Hangar v2",
+  "url": "https://universe.roboflow.com/innovation-hangar/innovation-hangar-v2",
+  "licence": "CC BY 4.0"
+ }
+}

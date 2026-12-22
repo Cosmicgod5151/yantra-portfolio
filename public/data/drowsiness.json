@@ -1,0 +1,31 @@
+{
+ "about": "What the drowsiness notebook really shows. Labels came from sleep stages (asleep or awake), not from driving.",
+ "windowSeconds": 30,
+ "models": [
+  {
+   "name": "CNN",
+   "awakeRight": 0,
+   "awakeCalledDrowsy": 51,
+   "drowsyCalledAwake": 0,
+   "drowsyRight": 546,
+   "tested": 597,
+   "accuracy": 0.9146,
+   "alwaysSayDrowsy": 0.9146,
+   "balancedAccuracy": 0.5,
+   "windows": 2982
+  },
+  {
+   "name": "CNN + LSTM",
+   "awakeRight": 0,
+   "awakeCalledDrowsy": 51,
+   "drowsyCalledAwake": 0,
+   "drowsyRight": 546,
+   "tested": 597,
+   "accuracy": 0.9146,
+   "alwaysSayDrowsy": 0.9146,
+   "balancedAccuracy": 0.5,
+   "windows": 2982
+  }
+ ],
+ "demoUsedRandomNumbers": true
+}

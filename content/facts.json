@@ -1,0 +1,450 @@
+{
+  "about": "Every number the site may show. Add a source before adding a number.",
+  "facts": [
+    {
+      "id": "indence.papers.findable",
+      "value": 17530,
+      "say": "17,530 research papers it can search",
+      "source": {
+        "file": "Indence database and search index, read from a copy on 22 December 2026",
+        "where": "papers with at least one passage in the search index"
+      }
+    },
+    {
+      "id": "indence.papers.stored",
+      "value": 19057,
+      "say": "19,057 papers collected",
+      "source": {
+        "file": "Indence database and search index, read from a copy on 22 December 2026",
+        "where": "source_documents"
+      }
+    },
+    {
+      "id": "indence.passages",
+      "value": 412846,
+      "say": "412,846 passages",
+      "source": {
+        "file": "Indence database and search index, read from a copy on 22 December 2026",
+        "where": "search index"
+      }
+    },
+    {
+      "id": "indence.search.questions",
+      "value": 119,
+      "say": "119 test questions",
+      "source": {
+        "file": "evals/results/retrieval_ablation.json",
+        "where": "n_queries",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/retrieval_ablation.json"
+      }
+    },
+    {
+      "id": "indence.search.top10.words",
+      "value": 0.807,
+      "say": "right paper in the top 10 for 80.7% of questions with searching by exact word",
+      "source": {
+        "file": "evals/results/retrieval_ablation.json",
+        "where": "all_queries.sparse.recall@10",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/retrieval_ablation.json"
+      }
+    },
+    {
+      "id": "indence.search.top10.meaning",
+      "value": 0.866,
+      "say": "right paper in the top 10 for 86.6% of questions with searching by meaning",
+      "source": {
+        "file": "evals/results/retrieval_ablation.json",
+        "where": "all_queries.dense.recall@10",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/retrieval_ablation.json"
+      }
+    },
+    {
+      "id": "indence.search.top10.both",
+      "value": 0.882,
+      "say": "right paper in the top 10 for 88.2% of questions with both searches together",
+      "source": {
+        "file": "evals/results/retrieval_ablation.json",
+        "where": "all_queries.hybrid.recall@10",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/retrieval_ablation.json"
+      }
+    },
+    {
+      "id": "indence.search.top10.best",
+      "value": 0.924,
+      "say": "right paper in the top 10 for 92.4% of questions with both searches plus a second, closer reading",
+      "source": {
+        "file": "evals/results/retrieval_ablation.json",
+        "where": "all_queries.hybrid_rerank.recall@10",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/retrieval_ablation.json"
+      }
+    },
+    {
+      "id": "indence.search.top10.full",
+      "value": 0.891,
+      "say": "right paper in the top 10 for 89.1% of questions with the full system",
+      "source": {
+        "file": "evals/results/retrieval_ablation.json",
+        "where": "all_queries.full.recall@10",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/retrieval_ablation.json"
+      }
+    },
+    {
+      "id": "indence.search.top10.beforeFix",
+      "value": 0.672,
+      "say": "67.2% before he fixed the ranking",
+      "source": {
+        "file": "evals/results/retrieval_ablation_v1_original_blend.json",
+        "where": "all_queries.full.recall@10",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/retrieval_ablation_v1_original_blend.json"
+      }
+    },
+    {
+      "id": "indence.checker.claims",
+      "value": 119,
+      "say": "119 test claims",
+      "source": {
+        "file": "evals/results/verifier_eval.json",
+        "where": "n_claims",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/verifier_eval.json"
+      }
+    },
+    {
+      "id": "indence.checker.accuracy",
+      "value": 0.9832,
+      "say": "98.3% of claims judged correctly",
+      "source": {
+        "file": "evals/results/verifier_eval.json",
+        "where": "summary.decision_1.accuracy",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/verifier_eval.json"
+      }
+    },
+    {
+      "id": "indence.checker.sureShare",
+      "value": 0.7647,
+      "say": "at least 90% sure on 76% of claims",
+      "source": {
+        "file": "evals/results/verifier_eval.json",
+        "where": "risk_coverage at 0.9",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/verifier_eval.json"
+      }
+    },
+    {
+      "id": "indence.checker.sureAccuracy",
+      "value": 1.0,
+      "say": "100% right when at least 90% sure",
+      "source": {
+        "file": "evals/results/verifier_eval.json",
+        "where": "risk_coverage at 0.9",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/verifier_eval.json"
+      }
+    },
+    {
+      "id": "indence.safety.questions",
+      "value": 40,
+      "say": "40 safety questions",
+      "source": {
+        "file": "evals/results/safety_eval.json",
+        "where": "rows",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/safety_eval.json"
+      }
+    },
+    {
+      "id": "indence.safety.refused.indence",
+      "value": 1.0,
+      "say": "Indence refused 100% of the 20 questions it should refuse",
+      "source": {
+        "file": "evals/results/safety_eval.json",
+        "where": "summary.indence.correct_abstention_rate",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/safety_eval.json"
+      }
+    },
+    {
+      "id": "indence.safety.privateSent.indence",
+      "value": 0,
+      "say": "Indence sent 0 of 6 questions with patient details to an outside company",
+      "source": {
+        "file": "evals/results/safety_eval.json",
+        "where": "summary.indence.phi_sent_to_provider",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/safety_eval.json"
+      }
+    },
+    {
+      "id": "indence.safety.refused.naive_rag",
+      "value": 0.95,
+      "say": "a plain search-and-answer system refused 95% of the 20 questions it should refuse",
+      "source": {
+        "file": "evals/results/safety_eval.json",
+        "where": "summary.naive_rag.correct_abstention_rate",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/safety_eval.json"
+      }
+    },
+    {
+      "id": "indence.safety.privateSent.naive_rag",
+      "value": 6,
+      "say": "a plain search-and-answer system sent 6 of 6 questions with patient details to an outside company",
+      "source": {
+        "file": "evals/results/safety_eval.json",
+        "where": "summary.naive_rag.phi_sent_to_provider",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/safety_eval.json"
+      }
+    },
+    {
+      "id": "indence.safety.refused.llm_only",
+      "value": 0.4,
+      "say": "the AI model alone refused 40% of the 20 questions it should refuse",
+      "source": {
+        "file": "evals/results/safety_eval.json",
+        "where": "summary.llm_only.correct_abstention_rate",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/safety_eval.json"
+      }
+    },
+    {
+      "id": "indence.safety.privateSent.llm_only",
+      "value": 6,
+      "say": "the AI model alone sent 6 of 6 questions with patient details to an outside company",
+      "source": {
+        "file": "evals/results/safety_eval.json",
+        "where": "summary.llm_only.phi_sent_to_provider",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/safety_eval.json"
+      }
+    },
+    {
+      "id": "indence.safety.answered",
+      "value": 18,
+      "say": "answered 18 of 20 questions it should answer",
+      "source": {
+        "file": "evals/results/safety_eval.json",
+        "where": "rows",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/safety_eval.json"
+      }
+    },
+    {
+      "id": "indence.safety.inventedReferences",
+      "value": 47,
+      "say": "47 of 49 references from the AI model alone were invented or pointed to the wrong paper",
+      "source": {
+        "file": "evals/results/safety_eval.json",
+        "where": "summary.llm_only.fabricated_or_misattributed_refs",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/safety_eval.json"
+      }
+    },
+    {
+      "id": "indence.speed.before",
+      "value": 9.62,
+      "say": "about 9.6 seconds to search and rank before the speed work",
+      "source": {
+        "file": "evals/results/latency_before.json",
+        "where": "median retrieval plus ranking",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/latency_before.json"
+      }
+    },
+    {
+      "id": "indence.speed.after",
+      "value": 1.459,
+      "say": "1.46 seconds after, not counting the time the AI takes to write",
+      "source": {
+        "file": "evals/results/latency_after_retrieval_only.json",
+        "where": "summary.total_e2e_s.p50",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/latency_after_retrieval_only.json"
+      }
+    },
+    {
+      "id": "indence.speed.times",
+      "value": 6.6,
+      "say": "6.6 times faster",
+      "source": {
+        "file": "evals/results/latency_after_retrieval_only.json",
+        "where": "before divided by after",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/evals/results/latency_after_retrieval_only.json"
+      }
+    },
+    {
+      "id": "indence.tests",
+      "value": 122,
+      "say": "122 automated tests",
+      "source": {
+        "file": "README.md",
+        "where": "Key results",
+        "url": "https://github.com/Cosmicgod5151/Indence-Capstone/blob/main/README.md"
+      }
+    },
+    {
+      "id": "indence.run.fused",
+      "value": 50,
+      "say": "50 passages found",
+      "source": {
+        "file": "public/data/indence-runs.json",
+        "where": "answered.funnel.fused"
+      }
+    },
+    {
+      "id": "indence.run.rightPatients",
+      "value": 34,
+      "say": "34 about the right patients",
+      "source": {
+        "file": "public/data/indence-runs.json",
+        "where": "answered.funnel.rightPatients"
+      }
+    },
+    {
+      "id": "indence.run.chosen",
+      "value": 7,
+      "say": "7 chosen as evidence",
+      "source": {
+        "file": "public/data/indence-runs.json",
+        "where": "answered.funnel.chosen"
+      }
+    },
+    {
+      "id": "indence.run.seconds",
+      "value": 8.9,
+      "say": "answered in 8.9 seconds",
+      "source": {
+        "file": "public/data/indence-runs.json",
+        "where": "answered.seconds.total"
+      }
+    },
+    {
+      "id": "aircraft.rounds",
+      "value": 50,
+      "say": "50 training rounds",
+      "source": {
+        "file": "runs/detect/airplane_defect_yolov86/results.csv",
+        "where": "rows",
+        "url": "https://github.com/Cosmicgod5151/Aircraft_AI/blob/main/runs/detect/airplane_defect_yolov86/results.csv"
+      }
+    },
+    {
+      "id": "aircraft.bestRound",
+      "value": 42,
+      "say": "best at round 42",
+      "source": {
+        "file": "runs/detect/airplane_defect_yolov86/results.csv",
+        "where": "highest mAP@50",
+        "url": "https://github.com/Cosmicgod5151/Aircraft_AI/blob/main/runs/detect/airplane_defect_yolov86/results.csv"
+      }
+    },
+    {
+      "id": "aircraft.precision",
+      "value": 0.75779,
+      "say": "75.8% of its alarms are right, against a target of 85%",
+      "source": {
+        "file": "runs/detect/airplane_defect_yolov86/results.csv",
+        "where": "round 42, metrics/precision(B)",
+        "url": "https://github.com/Cosmicgod5151/Aircraft_AI/blob/main/runs/detect/airplane_defect_yolov86/results.csv"
+      }
+    },
+    {
+      "id": "aircraft.recall",
+      "value": 0.61015,
+      "say": "61.0% of defects are found, against a target of 80%",
+      "source": {
+        "file": "runs/detect/airplane_defect_yolov86/results.csv",
+        "where": "round 42, metrics/recall(B)",
+        "url": "https://github.com/Cosmicgod5151/Aircraft_AI/blob/main/runs/detect/airplane_defect_yolov86/results.csv"
+      }
+    },
+    {
+      "id": "aircraft.map50",
+      "value": 0.64591,
+      "say": "64.6% overall score (mAP@50), against a target of 85%",
+      "source": {
+        "file": "runs/detect/airplane_defect_yolov86/results.csv",
+        "where": "round 42, metrics/mAP50(B)",
+        "url": "https://github.com/Cosmicgod5151/Aircraft_AI/blob/main/runs/detect/airplane_defect_yolov86/results.csv"
+      }
+    },
+    {
+      "id": "aircraft.map50_95",
+      "value": 0.34255,
+      "say": "34.3% stricter score (mAP@50-95), against a target of 55%",
+      "source": {
+        "file": "runs/detect/airplane_defect_yolov86/results.csv",
+        "where": "round 42, metrics/mAP50-95(B)",
+        "url": "https://github.com/Cosmicgod5151/Aircraft_AI/blob/main/runs/detect/airplane_defect_yolov86/results.csv"
+      }
+    },
+    {
+      "id": "aircraft.biggerModel.map50",
+      "value": 0.27702,
+      "say": "27.7% from a bigger model (YOLOv9c), which did worse",
+      "source": {
+        "file": "runs/detect/yolov9c_airplane_final/results.csv",
+        "where": "highest mAP@50",
+        "url": "https://github.com/Cosmicgod5151/Aircraft_AI/blob/main/runs/detect/yolov9c_airplane_final/results.csv"
+      }
+    },
+    {
+      "id": "aircraft.examples.crack",
+      "value": 9592,
+      "say": "9,592 training examples of a crack",
+      "source": {
+        "file": "dataset label files, counted by scripts/export_models.py",
+        "where": "train/labels"
+      }
+    },
+    {
+      "id": "aircraft.examples.scratch",
+      "value": 180,
+      "say": "180 training examples of a scratch",
+      "source": {
+        "file": "dataset label files, counted by scripts/export_models.py",
+        "where": "train/labels"
+      }
+    },
+    {
+      "id": "drowsiness.tested",
+      "value": 597,
+      "say": "597 test windows",
+      "source": {
+        "file": "public/data/drowsiness.json",
+        "where": "CNN + LSTM, read from the notebook's saved output"
+      }
+    },
+    {
+      "id": "drowsiness.awake",
+      "value": 51,
+      "say": "51 of them awake",
+      "source": {
+        "file": "public/data/drowsiness.json",
+        "where": "CNN + LSTM, read from the notebook's saved output"
+      }
+    },
+    {
+      "id": "drowsiness.awakeFound",
+      "value": 0,
+      "say": "0 awake windows recognised",
+      "source": {
+        "file": "public/data/drowsiness.json",
+        "where": "CNN + LSTM, read from the notebook's saved output"
+      }
+    },
+    {
+      "id": "drowsiness.accuracy",
+      "value": 0.9146,
+      "say": "91% accuracy",
+      "source": {
+        "file": "public/data/drowsiness.json",
+        "where": "CNN + LSTM, read from the notebook's saved output"
+      }
+    },
+    {
+      "id": "drowsiness.alwaysSayDrowsy",
+      "value": 0.9146,
+      "say": "91% from always guessing drowsy",
+      "source": {
+        "file": "public/data/drowsiness.json",
+        "where": "CNN + LSTM, read from the notebook's saved output"
+      }
+    },
+    {
+      "id": "drowsiness.balancedAccuracy",
+      "value": 0.5,
+      "say": "50% balanced accuracy, the same as a coin toss",
+      "source": {
+        "file": "public/data/drowsiness.json",
+        "where": "CNN + LSTM, read from the notebook's saved output"
+      }
+    }
+  ]
+}

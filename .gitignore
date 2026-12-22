@@ -1,0 +1,23 @@
+# Private drop box and notes: never committed
+/inbox/*
+!/inbox/README.md
+
+# Secrets
+.env*
+!.env.example
+
+# Website build
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+/test-results/
+/playwright-report/
+
+# System and Python
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

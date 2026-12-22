@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yantra: concept sketch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root { --ink: #121740; --bone: #F8F5EE; --vermilion: #C4281C; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: clamp(12px, 2.5vw, 32px); background: var(--bone); color: var(--ink); font: 400 18px/1.55 "Anek Latin", system-ui, sans-serif; }
+#y { display: block; width: 100%; height: min(72vh, 60vw); min-height: 340px; cursor: pointer; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 16px 0 28px; }
+.controls input { flex: 1; min-width: 160px; accent-color: var(--vermilion); }
+button { font: inherit; font-weight: 600; color: var(--bone); background: var(--vermilion); border: 0; padding: 8px 18px; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0 0 8px; }
+p, li { max-width: 68ch; }
+</style>
+</head>
+<body>
+<canvas id="y" role="img" aria-label="An observatory at night. The name Ashirwad is a staircase. A red marble hops down it while stars form an aircraft, a heartbeat and a 24-mark dial, then rises as the sun."></canvas>
+<div class="controls">
+  <button id="play">Pause</button>
+  <span>Dusk</span>
+  <input type="range" id="time" min="0" max="1000" step="1" value="0" aria-label="Time of night">
+  <span>Dawn</span>
+  <button id="sound" aria-pressed="false">Turn sound on</button>
+</div>
+<h1>Concept sketch, not the design</h1>
+<p>This flat drawing shows the mood, colours, order of events and theme tune. The real site is 3D and follows <code>SPEC.md</code>. Take from it:</p>
+<ul>
+  <li>Dusk, night and dawn as flat bands of colour, with one hard shadow that moves like a sundial.</li>
+  <li>The name as a monument with tiny doorways that light up at night.</li>
+  <li>Grains that stream from the sky into each shape and settle as pigment.</li>
+  <li>One red marble, first a falling star and last the sun.</li>
+</ul>
+<p>Here the stars are random. On the site each one is a real paper from <code>public/data/papers.bin</code>.</p>
+<script>
+(() => {
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = i => document.getElementById(i);
+const c = $('y'), x = c.getContext('2d'), slider = $('time'), soundBtn = $('sound'), playBtn = $('play');
+let W = 0, H = 0, u = RM ? 0.4 : 0.004, auto = !RM, px = -9999, py = -9999, ac, master, on = false, last = 0;
+let hit = -1, swing = -1, shape = '', droneAt = -9, grains = [], T = {};
+const dip = Array(8).fill(0), dv = Array(8).fill(0);
+
+// Colour helpers
+const A = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const M = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const S = a => 'rgb(' + a.map(Math.round).join(',') + ')';
+const sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const DUSK = ['#3B3A8C', '#8A3F7E', '#D9566B', '#F2884B', '#F7B32B'].map(A);
+const NIGHT = ['#121740', '#181F50', '#20275C', '#2A3068', '#3A3D78'].map(A);
+const DAWN = ['#C6D1E6', '#D6DDEB', '#E4E8EF', '#F5E0D8', '#F9CDB2'].map(A);
+const INK = A('#121740');
+const BLOCK = ['#1D3FBF', '#F8F5EE', '#5B2A58', '#8FD0B5', '#C2472F', '#F8F5EE', '#1D3FBF', '#8FD0B5'].map(A);
+const LETTER = ['#F7B32B', '#C2472F', '#F6A6B2', '#1F4A3D', '#F9DCC6', '#1D3FBF', '#F7B32B', '#1F4A3D'].map(A);
+const GRAIN_NIGHT = ['#F3E3C3', '#C4D2FF', '#FFB9CB', '#FFD894', '#B2EAD2'].map(A);
+const GRAIN_DAWN = ['#2B22C9', '#1D3FBF', '#E24B7C', '#EE9A12', '#157A60'].map(A);
+
+// The name plays its own tune: A, S (E flat), H (B natural), then home to D
+const NAME = 'ASHIRWAD', NOTE = [440, 622.25, 493.88, 587.33, 293.66, 329.63, 440, 587.33];
+const FALL = 0.04, HOP = 0.026, ROLL = FALL + HOP * 8, RISE = 0.76;
+
+const tone = (f, v, d, w) => {
+  if (!on) return;
+  const t = ac.currentTime + (w || 0), o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(v, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.05);
+};
+const bar = f => { tone(f, 0.6, 1); tone(f * 3.93, 0.15, 0.18); tone(f * 9.2, 0.04, 0.06); };
+
+const geo = () => {
+  const bw = W * 0.53 / 8, G = H * 0.86, R = Math.max(6, Math.min(16, W * 0.014)), b = H * 0.075;
+  const cx = W * 0.775, cy = H * 0.5, rx = W * 0.17, ry = H * 0.32;
+  return { bw, G, R, b, cx, cy, rx, ry, bx: i => W * 0.035 + i * bw, by: i => H * (0.3 + 0.045 * i),
+    arc: a => [cx + Math.cos(a) * (rx - b / 2 - R), cy + Math.sin(a) * (ry - b / 2 - R)] };
+};
+
+// Shapes the grains can take
+const seed = () => {
+  const r = Math.random, N = W < 480 ? 1000 : Math.round(Math.min(4200, 1700 * W / 680)), q = geo();
+  const C = W * 0.7, D = H * 0.225, Z = Math.min(H * 0.185, W * 0.115), n4 = () => (r() + r() + r() + r() - 2) * 0.9;
+  const quad = (a, b, e, d) => { const m = r(), n = r(); return [0, 1].map(i => (a[i] * (1 - m) + b[i] * m) * (1 - n) + (d[i] * (1 - m) + e[i] * m) * n); };
+  const ecg = t => { const e = (m, a, z) => a * Math.exp(-((t - m) * (t - m)) / (2 * z * z)); return e(0.2, 0.12, 0.03) + e(0.36, -0.16, 0.012) + e(0.4, 1.05, 0.014) + e(0.44, -0.32, 0.014) + e(0.64, 0.24, 0.045); };
+  const F = {
+    sky: () => [r() * W * 1.1 - W * 0.05, Math.pow(r(), 1.3) * H * 0.8],
+    plane: i => {
+      const k = r(), f = i % 2 ? 1 : -1; let p;
+      if (k < 0.42) { const a = r() * 6.283, s = Math.sqrt(r()); p = [Math.cos(a) * s * 1.55, Math.sin(a) * s * 0.15]; }
+      else if (k < 0.88) { p = quad([0.42, 0.08], [-0.28, 0.08], [-0.78, 1.02], [-0.5, 1.02]); p[1] *= f; }
+      else { p = quad([-1.12, 0.06], [-1.42, 0.05], [-1.66, 0.44], [-1.46, 0.44]); p[1] *= f; }
+      return [C + p[0] * Z, D + p[1] * Z];
+    },
+    beat: () => { const s = r(); return [W * 0.42 + s * W * 0.55, D + Z * 0.35 - ecg((s * 3) % 1) * Z * 1.15 + n4() * 2.4]; },
+    dial: i => {
+      if (i % 5 < 3) { const k = Math.floor(r() * 24), a = k / 24 * 6.283, m = 0.82 + r() * (k % 6 ? 0.13 : 0.26); return [C + Math.cos(a) * m * Z * 1.1 + n4() * 1.6, D + Math.sin(a) * m * Z * 1.1 + n4() * 1.6]; }
+      let s = r(), n = r(); if (s + n > 1) { s = 1 - s; n = 1 - n; }
+      return [C + (-0.26 + s * 0.68) * Z, D + (-0.4 + s * 0.4 + n * 0.8) * Z];
+    },
+    heap: i => { const k = i % 5, d = n4() * W * 0.038, m = H * 0.115 * Math.exp(-(d * d) / (W * W * 0.0011)); return [W * (0.62 + k * 0.078) + d, q.G + 3 - Math.sqrt(r()) * r() * m * 1.25]; }
+  };
+  T = {};
+  for (const k in F) T[k] = Array.from({ length: N }, (_, i) => F[k](i));
+  for (const k of ['plane', 'beat', 'dial']) for (let i = 0; i < N; i++) if (i % 7 < 2) T[k][i] = T.sky[i];
+  grains = Array.from({ length: N }, (_, i) => ({ x: T.sky[i][0], y: T.sky[i][1], a: 0, b: 0, k: 20 + r() * 30, s: 0.6 + r() * 0.7 }));
+};
+
+// Where the marble is at time u: [x, y, radius, falling?]
+const marble = () => {
+  const q = geo(), top = i => [q.bx(i) + q.bw / 2, q.by(i) - q.R], lip = q.arc(Math.PI - 0.06);
+  if (u < FALL) { const p = u / FALL; return [top(0)[0] + (1 - p) * W * 0.12, -30 + (top(0)[1] + 30) * p * p, q.R, 1]; }
+  if (u < ROLL) {
+    const k = Math.min(7, Math.floor((u - FALL) / HOP)), p = (u - FALL) / HOP - k, a = top(k), b = k === 7 ? lip : top(k + 1), h = k === 7 ? H * 0.2 : H * 0.1;
+    return [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p - 4 * h * p * (1 - p), q.R, 0];
+  }
+  if (u < RISE) { const p = (u - ROLL) / (RISE - ROLL), a = q.arc(Math.PI / 2 + (Math.PI / 2 - 0.06) * Math.cos(p * Math.PI * 5)); return [a[0], a[1], q.R, 0]; }
+  const p = sm(RISE, 0.9, u), o = sm(0.965, 1, u), e = q.arc(0.06);
+  return [e[0] + (q.cx - e[0]) * p, e[1] + (H * 0.24 - e[1]) * p - Math.sin(p * Math.PI) * H * 0.08, (q.R + (H * 0.115 - q.R) * p) * (1 - o), 0];
+};
+
+const step = dt => {
+  const q = geo(), nt = sm(0.2, 0.34, u) * (1 - sm(0.7, 0.84, u)), dn = sm(0.7, 0.84, u) * (1 - sm(0.965, 1, u));
+  const three = (a, b, d) => S(M(M(a, b, nt), d, dn));
+  const want = u < 0.26 || u > 0.965 ? 'sky' : u < 0.42 ? 'plane' : u < 0.58 ? 'beat' : u < RISE ? 'dial' : 'heap';
+  if (want !== shape) {
+    shape = want;
+    const s = nt > 0.5 ? [880, 1174.66, 1318.5, 1760] : [587.33, 659.26, 880, 1174.66];
+    for (let i = 0; i < 18; i++) tone(s[Math.floor(Math.random() * 4)] * (Math.random() < 0.3 ? 2 : 1), 0.05, 0.12 + Math.random() * 0.2, Math.random() * 0.9);
+    if (want === 'heap') [146.83, 220, 293.66, 329.63, 440].forEach((f, i) => tone(f, 0.3, 3.5, i * 0.16));
+  }
+  if (u < FALL) hit = -1; else if (u < ROLL) { const k = Math.min(7, Math.floor((u - FALL) / HOP)); if (k !== hit) { hit = k; dv[k] += 130; bar(NOTE[k]); } }
+  if (u < ROLL) swing = -1; else if (u < RISE) { const k = Math.floor((u - ROLL) / (RISE - ROLL) * 5 + 0.5); if (k !== swing) { swing = k; if (k > 0) bar([146.83, 110, 164.81, 123.47, 146.83][(k - 1) % 5]); } }
+  if (on && ac.currentTime - droneAt > 2.6) { droneAt = ac.currentTime; tone(73.42, 0.2, 3.4); tone(110, 0.12, 3.4); }
+
+  for (let i = 0; i < 5; i++) { x.fillStyle = three(DUSK[i], NIGHT[i], DAWN[i]); x.fillRect(0, q.G * i / 5 - 0.5, W, q.G / 5 + 1); }
+
+  const drawGrains = () => {
+    const near = px > -999, rot = 0.05 * Math.sin(performance.now() * 0.0002);
+    x.globalAlpha = shape === 'sky' ? 0.3 + 0.7 * Math.max(nt, dn) : 1;
+    for (let k = 0; k < 5; k++) {
+      x.fillStyle = S(M(GRAIN_NIGHT[k], GRAIN_DAWN[k], dn));
+      for (let i = k; i < grains.length; i += 5) {
+        const o = grains[i], t = T[shape][i]; let tx = t[0], ty = t[1];
+        if (shape === 'sky') { tx += t[1] * rot; ty -= (t[0] - W / 2) * rot; }
+        if (RM) { o.x = tx; o.y = ty; } else {
+          let ax = (tx - o.x) * o.k - o.a * 8, ay = (ty - o.y) * o.k - o.b * 8;
+          if (near) { const dx = o.x - px, dy = o.y - py, d2 = dx * dx + dy * dy; if (d2 < 3600) { const f = (1 - d2 / 3600) * 1500 / Math.sqrt(d2 + 9); ax += dx * f; ay += dy * f; } }
+          o.a += ax * dt; o.b += ay * dt; o.x += o.a * dt; o.y += o.b * dt;
+        }
+        const z = 1.5 * o.s + 0.5; x.fillRect(o.x - z / 2, o.y - z / 2, z, z);
+      }
+    }
+    x.globalAlpha = 1;
+  };
+  const drawMarble = () => {
+    const p = marble(); if (p[2] < 0.5) return;
+    if (p[3]) { x.strokeStyle = '#FFD9CF'; x.lineWidth = 2; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(p[0] + W * 0.05, p[1] - H * 0.16); x.stroke(); }
+    x.fillStyle = '#E5372A'; x.beginPath(); x.arc(p[0], p[1], p[2], 0, 7); x.fill();
+    if (u < RISE) { x.fillStyle = '#FFD9CF'; x.beginPath(); x.arc(p[0] - p[2] * 0.35, p[1] - p[2] * 0.35, p[2] * 0.22, 0, 7); x.fill(); }
+  };
+
+  if (shape !== 'heap') drawGrains();
+  if (u >= RISE) drawMarble();
+
+  // Ground and the moving shadow
+  x.fillStyle = three(A('#7A2A36'), A('#1B1436'), A('#E9C3AE')); x.fillRect(0, q.G, W, H - q.G);
+  const sh = (u - 0.45) * W * 0.5;
+  x.fillStyle = three(A('#5E1F2E'), A('#120D28'), A('#D3A48D'));
+  x.beginPath(); x.moveTo(W * 0.035, q.G); x.lineTo(W * 0.565, q.G); x.lineTo(W * 0.565 + sh, H); x.lineTo(W * 0.035 + sh, H); x.fill();
+
+  // The great arc with its 24 marks
+  x.lineWidth = q.b; x.strokeStyle = S(M(M(A('#EDC7A8'), INK, nt * 0.3), A('#DB8463'), dn));
+  x.beginPath(); x.ellipse(q.cx, q.cy, q.rx, q.ry, 0, 0, Math.PI); x.stroke();
+  x.lineWidth = 1.5; x.strokeStyle = S(M(M(A('#A8664F'), INK, nt * 0.3), A('#7A2A36'), dn));
+  for (let i = 1; i < 24; i++) {
+    const a = Math.PI * i / 24, m = q.b * (i % 6 ? 0.18 : 0.42), C = Math.cos(a), Q = Math.sin(a);
+    x.beginPath(); x.moveTo(q.cx + C * (q.rx + q.b * 0.42 - m * 1.6), q.cy + Q * (q.ry + q.b * 0.42 - m * 1.6)); x.lineTo(q.cx + C * (q.rx + q.b * 0.42), q.cy + Q * (q.ry + q.b * 0.42)); x.stroke();
+  }
+
+  // The staircase that spells the name
+  for (let i = 0; i < 8; i++) {
+    dv[i] += (-460 * dip[i] - 15 * dv[i]) * dt; dip[i] += dv[i] * dt;
+    const X = q.bx(i), Y = q.by(i) + dip[i], B = M(BLOCK[i], INK, nt * 0.3), e = q.bw * 0.13;
+    x.fillStyle = S(M(B, INK, 0.35)); x.beginPath(); x.moveTo(X + q.bw, Y); x.lineTo(X + q.bw + e, Y + e); x.lineTo(X + q.bw + e, q.G); x.lineTo(X + q.bw, q.G); x.fill();
+    x.fillStyle = S(B); x.fillRect(X, Y, q.bw + 0.5, q.G - Y);
+    x.fillStyle = S(LETTER[i]); x.font = '800 ' + Math.round(q.bw * 0.84) + 'px "Anek Latin", sans-serif'; x.textAlign = 'center'; x.fillText(NAME[i], X + q.bw / 2, Y + q.bw * 0.9);
+    const w = q.bw * 0.32, h = Math.min(q.bw * 0.95, (q.G - Y) * 0.3);
+    x.fillStyle = S(M(M(B, INK, 0.62), A('#FFC861'), nt)); x.beginPath(); x.moveTo(X + q.bw / 2 - w / 2, q.G); x.lineTo(X + q.bw / 2 - w / 2, q.G - h + w / 2);
+    x.arc(X + q.bw / 2, q.G - h + w / 2, w / 2, Math.PI, 0); x.lineTo(X + q.bw / 2 + w / 2, q.G); x.fill();
+  }
+  if (u < RISE) drawMarble();
+  if (shape === 'heap') drawGrains();
+};
+
+const fit = () => {
+  const r = c.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (r.width < 10) return;
+  W = r.width; H = r.height; c.width = Math.round(W * d); c.height = Math.round(H * d); x.setTransform(d, 0, 0, d, 0, 0); seed(); step(0.016);
+};
+const label = () => { playBtn.textContent = auto ? 'Pause' : 'Play'; };
+soundBtn.addEventListener('click', () => {
+  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination); }
+  on = !on; ac.resume(); master.gain.setTargetAtTime(on ? 0.25 : 0, ac.currentTime, 0.03);
+  soundBtn.textContent = on ? 'Turn sound off' : 'Turn sound on'; soundBtn.setAttribute('aria-pressed', String(on));
+});
+playBtn.addEventListener('click', () => { auto = !auto; label(); });
+slider.addEventListener('input', () => { auto = false; u = slider.value / 1000; label(); if (RM) step(0.016); });
+c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; });
+c.addEventListener('pointerleave', () => { px = py = -9999; });
+c.addEventListener('click', e => {
+  const r = c.getBoundingClientRect(), q = geo(), i = Math.floor((e.clientX - r.left - W * 0.035) / q.bw);
+  if (i >= 0 && i < 8 && e.clientY - r.top > q.by(i) - 20) { dv[i] += 130; bar(NOTE[i]); }
+});
+new ResizeObserver(fit).observe(c);
+const loop = n => {
+  const dt = Math.max(0, Math.min(0.033, (n - last) / 1000)); last = n;
+  if (W) { if (auto) { u = (u + dt / 16) % 1; slider.value = Math.round(u * 1000); } if (auto || !RM) step(dt); }
+  requestAnimationFrame(loop);
+};
+label(); fit();
+if (document.fonts) document.fonts.load('800 40px "Anek Latin"').then(() => step(0.016));
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

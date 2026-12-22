@@ -1,0 +1,25 @@
+{
+  "name": "Ashirwad Pratap Singh",
+  "headline": "I build instruments.",
+  "role": "AI/ML engineer and web designer. Final-year B.Tech at Bennett University, open to roles and website projects.",
+  "location": "Noida, India",
+  "links": {
+    "email": "ac812870@gmail.com",
+    "linkedin": "https://linkedin.com/in/ashirwadpratap",
+    "github": "https://github.com/Cosmicgod5151"
+  },
+  "education": {
+    "degree": "B.Tech in Computer Science Engineering (Artificial Intelligence and Machine Learning)",
+    "place": "Bennett University, Greater Noida, India",
+    "finishes": 2027
+  },
+  "skills": {
+    "Languages": ["Python", "C++", "SQL"],
+    "AI": ["LLMs", "RAG", "Prompt engineering", "Hybrid and vector search", "Reranking", "LLM evaluation", "Embeddings", "NLP", "Deep learning", "Computer vision"],
+    "Libraries": ["PyTorch", "Hugging Face Transformers", "Scikit-learn", "TensorFlow", "Keras", "OpenCV", "Ultralytics YOLO"],
+    "Engineering": ["FastAPI", "Flask", "REST APIs", "PostgreSQL", "Redis", "Qdrant", "FAISS", "SQLite", "Docker", "Git", "Pytest"],
+    "Web": ["Next.js", "Three.js", "GSAP", "Web Audio", "Claude Code"]
+  },
+  "spoken": ["English", "Hindi"],
+  "source": "Resume, December 2026. The Web row comes from the Indence interface, arteniqcreative.com and this site."
+}

@@ -1,0 +1,116 @@
+{
+  "about": "One grain per paper that Indence can search. Position comes from the paper's own passage vectors, weighted to its introduction and conclusion, laid out with t-SNE.",
+  "count": 17530,
+  "passages": 412846,
+  "storedPapers": 19057,
+  "seed": 20261222,
+  "layout": {
+    "cloud": {
+      "offset": 0,
+      "type": "int16",
+      "perPaper": 3
+    },
+    "sky": {
+      "offset": 105180,
+      "type": "int16",
+      "perPaper": 2
+    },
+    "year": {
+      "offset": 175300,
+      "type": "uint16",
+      "perPaper": 1
+    },
+    "topic": {
+      "offset": 210360,
+      "type": "uint8",
+      "perPaper": 1
+    },
+    "study": {
+      "offset": 227890,
+      "type": "uint8",
+      "perPaper": 1
+    }
+  },
+  "scale": 32767,
+  "topics": [
+    {
+      "id": "breast",
+      "name": "Breast",
+      "count": 2334
+    },
+    {
+      "id": "lung",
+      "name": "Lung",
+      "count": 1378
+    },
+    {
+      "id": "bowel",
+      "name": "Bowel",
+      "count": 1532
+    },
+    {
+      "id": "prostate",
+      "name": "Prostate",
+      "count": 767
+    },
+    {
+      "id": "liver",
+      "name": "Liver and bile duct",
+      "count": 865
+    },
+    {
+      "id": "stomach",
+      "name": "Stomach and gullet",
+      "count": 926
+    },
+    {
+      "id": "pancreas",
+      "name": "Pancreas",
+      "count": 372
+    },
+    {
+      "id": "gynae",
+      "name": "Ovary, womb and cervix",
+      "count": 1391
+    },
+    {
+      "id": "blood",
+      "name": "Blood",
+      "count": 1006
+    },
+    {
+      "id": "headneck",
+      "name": "Head and neck",
+      "count": 994
+    },
+    {
+      "id": "skin",
+      "name": "Skin",
+      "count": 329
+    },
+    {
+      "id": "urinary",
+      "name": "Kidney and bladder",
+      "count": 553
+    },
+    {
+      "id": "brain",
+      "name": "Brain",
+      "count": 446
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "count": 4637
+    }
+  ],
+  "studyTypes": [
+    "rct",
+    "meta_analysis",
+    "systematic_review",
+    "guideline",
+    "other"
+  ],
+  "titlesPerFile": 1000,
+  "paperUrl": "https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/"
+}

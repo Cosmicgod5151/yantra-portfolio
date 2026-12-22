@@ -1,0 +1,19 @@
+{
+  "about": "Only certificates with a working verify link or a file on record. Newest first.",
+  "certificates": [
+    {
+      "name": "Build Basic Generative Adversarial Networks (GANs)",
+      "issuer": "DeepLearning.AI",
+      "platform": "Coursera",
+      "date": "2026-03-09",
+      "verify": "https://coursera.org/verify/OCMJZ9XKDQ5Y"
+    },
+    {
+      "name": "Introduction to Artificial Intelligence (AI)",
+      "issuer": "IBM",
+      "platform": "Coursera",
+      "date": "2025-11-14",
+      "verify": "https://coursera.org/verify/CVH11851WOOK"
+    }
+  ]
+}

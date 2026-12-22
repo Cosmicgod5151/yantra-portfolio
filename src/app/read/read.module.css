@@ -29,6 +29,7 @@
 .lead, .project > .title + p { font-size: calc(1.7 * var(--u)); line-height: 1.22; font-weight: 600; text-wrap: balance; }
 .part h3 { font-size: calc(1.5 * var(--u)); line-height: 1.2; font-weight: 700; margin-top: calc(2.8 * var(--u)); }
 .part h3 + * { margin-top: calc(0.7 * var(--u)); }
+.part h3 + ul { margin-top: calc(1 * var(--u)); }
 
 .part ul, .part ol { padding: 0; list-style: none; }
 .part dl, .part dd { margin: 0; }
@@ -39,6 +40,7 @@
 .name { font-weight: 700; }
 .note, .from, .when, .colophon { color: var(--plum); }
 .from { display: block; }
+.table { text-wrap: wrap; }
 /* On a phone a name starts its line of text instead of standing beside it. */
 @media (max-width: 40rem) {
   .named.mark, .table.named > * { display: block; }
@@ -47,7 +49,7 @@
   .table.named dt { display: inline; }
 }
 
-.links { display: flex; flex-wrap: wrap; gap: 0 calc(1.4 * var(--u)); }
+.links { display: flex; flex-wrap: wrap; gap: calc(0.25 * var(--u)) calc(1.4 * var(--u)); }
 .links li:first-child { flex-basis: 100%; }
 .first > .strongest { margin-top: calc(2.2 * var(--u)); }
 .page a { color: var(--cobalt); text-underline-offset: 0.18em; }
@@ -63,7 +65,10 @@
 .page :global(.source-say)::first-letter { text-transform: uppercase; }
 .page :global(.source) a { color: var(--bone); text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; }
 
-@media (min-width: 40rem) { .page { --marks: calc(7.2 * var(--u)); } .number { font-size: calc(1.65 * var(--u)); } }
+/* Browsers too old for such cards show the number without one, instead of every card at once. */
+@supports not selector(:popover-open) { .page :global(.source) { display: none; } }
+
+@media (min-width: 40rem) { .page { --marks: calc(7 * var(--u)); } .number { font-size: calc(1.65 * var(--u)); } }
 @media (min-width: 60rem) {
   .part { --gap: calc(6 * var(--u)); display: flow-root; width: calc(var(--side) + var(--gap) + var(--measure)); padding-left: calc(var(--side) + var(--gap)); }
   /* The title stays beside its words while they scroll. Lifted a little, so that the tops of the letters line up. */

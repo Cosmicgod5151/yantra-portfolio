@@ -2,19 +2,19 @@ export const order = 5
 
 ## The detector that always said drowsy
 
-An instrument that always gives the same reading isn't measuring anything.
+An instrument that always gives the same reading isn’t measuring anything.
 
 I trained a neural network to tell from a heartbeat whether someone is awake or drowsy. It was <Fact id="drowsiness.accuracy" /> accurate, which looks great. Then I counted its answers.
 
 - <Fact id="drowsiness.tested" /> half-minute stretches of heartbeat were in the test, and <Fact id="drowsiness.awake" /> of them came from someone awake.
 - <Fact id="drowsiness.awakeFound" /> of those were recognised. It had called every single one drowsy.
-- <Fact id="drowsiness.alwaysSayDrowsy" /> is also what you score by saying "drowsy" every time without looking.
+- <Fact id="drowsiness.alwaysSayDrowsy" /> is also what you score by saying “drowsy” every time without looking.
 - <Fact id="drowsiness.balancedAccuracy" /> is the fair score, which counts awake and drowsy equally (balanced accuracy). That is a coin toss.
 
 The labels came from sleep stages and not from driving, so even a good score would have said little about drivers. I tried two networks, a CNN and a CNN with an LSTM, and both did the same.
 
-### What I'd do now
+### What I’d do now
 
 - **Balance** Train on as many awake examples as drowsy ones, so that guessing the common one stops paying.
-- **Separate** Keep each person in either training or testing, so the model can't pass by recognising someone.
+- **Separate** Keep each person in either training or testing, so the model can’t pass by recognising someone.
 - **Report** Give the balanced accuracy from the start, because plain accuracy hid all of this.

@@ -67,8 +67,8 @@ function Steps({ children }: { children?: ReactNode }) {
 const Heading = ({ children }: { children?: ReactNode }) => <h3 id={String(children).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}>{children}</h3>;
 const Note = ({ children }: { children?: ReactNode }) => <div className={s.note}>{children}</div>;
 
-/** "Git, Pytest", never broken inside a name. */
-export const listed = (names: string[]) => names.map((n, i) => <span key={n}><span style={{ whiteSpace: "nowrap" }}>{n}{i < names.length - 1 && ","}</span>{" "}</span>);
+/** "Git, Ultralytics YOLO", with short names never broken over two lines. */
+export const listed = (names: string[]) => names.map((n, i) => <span key={n}><span style={n.split(" ").length < 3 ? { whiteSpace: "nowrap" } : undefined}>{n}{i < names.length - 1 && ","}</span>{" "}</span>);
 
 function Skills() {
   const groups: Record<string, string[]> = { ...profile.skills, Spoken: profile.spoken };
@@ -92,7 +92,7 @@ function Certificates() {
   );
   return (
     <div className={s.certificates} data-real="content/certificates.json">
-      <p>{all.length} courses on Coursera. Each name opens its certificate there.</p>
+      <p>{all.length} courses on Coursera, the ones closest to my work first. Each name opens its certificate there.</p>
       {list(true)}
       {list(false)}
     </div>

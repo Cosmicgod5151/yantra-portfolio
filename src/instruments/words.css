@@ -8,6 +8,7 @@
 @media (max-aspect-ratio: 4/5) {
   .beat.project .beat-stay { padding-bottom: 92px; }
   .project-words { max-width: none; font-size: 18px; line-height: 1.4; }
+  .project-words.slab { margin-right: 13px; }
   .project-words h2 { font-size: min(9.6vw, 44px); }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 4/5) {

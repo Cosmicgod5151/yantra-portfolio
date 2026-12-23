@@ -59,7 +59,7 @@ Four small files in `content/stations/<short-name>/`. `check:claims` fails until
 
 Plain words, short sentences, sentence case. First person. No hype, no "passionate", no "cutting-edge", no "coming soon". Say what went wrong too: that is the tone of the site.
 
-**Numbers.** First add each one to `content/facts.json` with its value, a sentence that contains it, and its source (file, place, and the address if it is online). Then write `<Fact id="…" />` in the words and list it under `claims` in `station.ts`. Never type a number into the words. If you can't find where a number comes from, leave it out and tell him.
+**Numbers.** First add each one to `content/facts.json` with its value, a sentence that contains it, and its source (file, place, and the address if it is online). Then write `<Fact id="…" />` in the words, and list each one under `claims` in `station.ts`: `{ text: "days it was tested on", factId: "tide.days" }`, with the text saying what the number means but not the number itself. Never type a number into the words. If you can't find where a number comes from, leave it out and tell him.
 
 ## 5. Check it
 

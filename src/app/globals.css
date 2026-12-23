@@ -61,7 +61,8 @@ html[data-sky="dawn"] { --text: var(--ink); --text-away: var(--bone); --rim: #D3
 .part { width: max(8px, .85svh); height: 2px; margin-top: -1px; background: currentColor; }
 .part.long { width: max(15px, 1.6svh); }
 .end { font-size: max(16px, .85vw); font-weight: 650; }
-.end span { position: absolute; right: 18px; top: 0; transform-origin: 100% 50%; transform: translateY(-46%) rotate(calc(var(--a) * -1)); }
+/* A tab of the scale itself, so the word can be read whatever stands behind it. */
+.end span { position: absolute; right: -4px; top: 0; padding: 5px 24px 3px 11px; background: var(--rim); transform-origin: 100% 50%; transform: translateY(-46%) rotate(calc(var(--a) * -1)); }
 .dial ol { margin: 0; padding: 0; list-style: none; }
 .dial li a { position: absolute; left: -14px; top: -16px; width: 48px; height: 32px; pointer-events: auto; color: inherit; }
 .dial li a::before { content: ""; position: absolute; left: 14px; top: 13px; width: 22px; height: 6px; background: currentColor; }

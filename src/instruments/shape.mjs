@@ -2,7 +2,8 @@
 // picture, an SVG or a 3D model): two thirds of them draw it in the sky above the instrument, facing us,
 // and the rest stay stars.
 const RIGHT = [0.906, 0, -0.423], UP = [-0.124, 0.956, -0.265];
-export const PLACE = { wide: { at: [73, 9, -16], box: [30, 15] }, tall: { at: [73, 11, -16], box: [31, 15] } };
+/** Below the controls at the top of the screen and above the instrument. */
+export const PLACE = { wide: { at: [73, 5, -16], box: [28, 13] }, tall: { at: [73.5, -1, -16], box: [30, 15] } };
 
 export function shapeInSky({ points, per, size }, { count, layout, random, normal }) {
   const { at, box } = PLACE[layout], n = points.length / per, out = new Float32Array(count * 4);

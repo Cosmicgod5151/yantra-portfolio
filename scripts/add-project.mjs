@@ -51,7 +51,7 @@ const station: Station = {
   ...plan(${q(o.kind)}${given ? `, { ${given} }` : ""}),
   formation: ${o.shape ? '"main"' : '"sky"'},
   skills: ${q(skills).replaceAll('","', '", "')},
-  // Every number the words show: { text: "…", factId: "…" }, with its source in content/facts.json.
+  // Every number the words show, as text and factId, with its source in content/facts.json.
   claims: [],
   poster: ${q(`/posters/${slug}`)},
   posterAt: 0.55,

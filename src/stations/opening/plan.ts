@@ -80,8 +80,8 @@ export const landing = (layout: Layout, i: number, radius: number): V3 => {
 /** The great arc: half a ring of stone. Its left edge, height and radius are drawn on the front plane. */
 export interface Arc { x: number; R: number; depth: number; /** Height it stands at when it is seen behind the roofs. */ roof?: number }
 export const ARC: Record<Layout, Arc> = {
-  /** Across the plaza, exactly above the second column of words. */
-  wide: { x: 53.6, R: 13.8, depth: 64 },
+  /** Far across the plaza, rising from behind the last two steps. Its foot begins where the second column of words does. */
+  wide: { x: 46.15, R: 17.4, depth: 64 },
   tall: { x: 14.4, R: 5.8, depth: 90, roof: 25.6 },
 };
 /** The arc in the world: its middle, its inner and outer edge, and how thick it is. */

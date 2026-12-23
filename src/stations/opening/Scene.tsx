@@ -106,8 +106,8 @@ function useArc(layout: Layout): [Arc, number?] {
 
 /** Evening climbs the walls: everything below a line that falls exactly like the steps do. */
 const shade = (y: number, from = -2): [number, number][] => [[from, y - 0.335 * from], [320, y - 0.335 * 320], [320, -160], [from, -160]];
-/** Morning light comes from the other side, so the shade does too. It stops short of the great arc. */
-const morning = (foot: number, slope = 0.335): [number, number][] => [[foot, 0], [120, (120 - foot) * slope], [120, -160], [foot - 20, -160]];
+/** Morning light comes from the other side, so the shade does too: a wedge that leaves the great arc and the words in the light. */
+const morning = (foot: number): [number, number][] => [[foot, 0], [120, (120 - foot) * 0.335], [120, (foot - 120) * 0.28]];
 
 export default function Scene({ station, layout }: StationProps) {
   const wide = layout === "wide", steps = STEPS[layout], [arc, distance] = useArc(layout);

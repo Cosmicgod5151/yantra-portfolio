@@ -54,8 +54,8 @@ const sizes = Object.entries(SIZES).map(([name, viewport]) => check(`${viewport.
   await close();
 }));
 
-const plain = [SIZES.phone, SIZES.laptop].map((viewport) => check(`/read at ${viewport.width}`, async () => {
-  const { page, errors, close } = await open("read", "/read", { viewport });
+const plain = ["/read", "/making-of"].flatMap((path) => [SIZES.phone, SIZES.laptop].map((viewport) => [path, viewport])).map(([path, viewport]) => check(`${path} at ${viewport.width}`, async () => {
+  const { page, errors, close } = await open("read", path, { viewport });
   must((await page.locator("h1").count()) === 1, "it needs exactly one main heading");
   await fits(page, "");
   noErrors(errors);
@@ -63,7 +63,7 @@ const plain = [SIZES.phone, SIZES.laptop].map((viewport) => check(`/read at ${vi
 }));
 
 // Everything that can be pressed must be reachable with Tab, visible when it is, and in the order of the page.
-const keyboard = [["/?test", "keyboard only, home"], ["/read", "keyboard only, /read"]].map(([path, name]) => check(name, async () => {
+const keyboard = [["/?test", "keyboard only, home"], ["/read", "keyboard only, /read"], ["/making-of", "keyboard only, /making-of"]].map(([path, name]) => check(name, async () => {
   const { page, errors, close } = await open("keys", path, { viewport: SIZES.laptop });
   if (path.startsWith("/?")) await ready(page);
   const want = await page.evaluate(() => {
@@ -153,10 +153,10 @@ const small = check("nothing cut off on a small phone, 360x640", async () => {
   await close();
   return `${stops.length} blocks of words`;
 });
-const legible = [[SIZES.phone, "/?shoot"], [SIZES.laptop, "/?shoot"], [SIZES.laptop, "/read"]].map(([viewport, path]) => check(`legible words, ${path === "/read" ? "/read" : `home at ${viewport.width}`}`, async () => {
+const legible = [[SIZES.phone, "/?shoot"], [SIZES.laptop, "/?shoot"], [SIZES.laptop, "/read"], [SIZES.laptop, "/making-of"], [SIZES.phone, "/making-of"]].map(([viewport, path]) => check(`legible words, ${!path.startsWith("/?") ? `${path} at ${viewport.width}` : `home at ${viewport.width}`}`, async () => {
   const { page, close } = await open("words", path, { viewport }), helper = await browser.newPage(), faults = new Map();
   let stops = [null], count = 0;
-  if (path !== "/read") {
+  if (path.startsWith("/?")) {
     await page.waitForFunction(() => window.__world?.settled(), null, { timeout: 40000 });
     // Words that aren't lit are cut away to nothing, but they still have a place on the screen.
     await page.addStyleTag({ content: '[data-light="out"], .unseen { visibility: hidden !important; }' });

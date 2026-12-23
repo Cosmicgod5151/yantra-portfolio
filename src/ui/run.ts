@@ -1,5 +1,6 @@
 "use client";
 // "Drop the marble" and "Let it run". Both move the one number at the machine's own speed.
+// Only "Drop the marble" turns the sound on. "Let it run" leaves it as the visitor has it.
 // Any scroll, touch or arrow key from the visitor takes over at once.
 import { coming, startUnlessMuted } from "@/audio";
 import { runAt, runLength, runTime } from "@/engine/run";
@@ -19,7 +20,6 @@ export function run(to = 1) {
   patience = seconds < 0.5 ? 1.5 : 0;
   until = to;
   running.set(true);
-  startUnlessMuted();
 }
 export const pause = () => running.set(false);
 

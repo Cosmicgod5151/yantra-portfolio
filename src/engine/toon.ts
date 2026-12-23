@@ -34,21 +34,22 @@ export function lightAt(time: number, out = new THREE.Vector3()) {
 }
 
 /**
- * A station can hold the light itself while the marble is there: once the marble is the sun, shadows must
- * fall away from it. Set hold when the scene mounts, clear it when it unmounts. It gets the direction towards
- * the light and may change it. The lit sides of every building follow by themselves.
+ * A station can turn the light itself while the marble is there: once the marble is the sun, shadows must fall
+ * away from it. Set lamp[slug] when the scene mounts and delete it when it unmounts. It gets the direction towards
+ * the light and may change it; it runs every frame, so it must leave the light alone when the marble is elsewhere.
  */
-export const lamp: { hold: ((light: THREE.Vector3) => void) | null } = { hold: null };
+export const lamp: Record<string, (light: THREE.Vector3) => void> = {};
 
 let lastTime = -1;
 export function setTime(time: number): Mood {
   const m = mood(time);
-  if (time === lastTime && !lamp.hold) return m;
-  lastTime = lamp.hold ? -1 : time;
+  const held = Object.values(lamp);
+  if (time === lastTime && !held.length) return m;
+  lastTime = held.length ? -1 : time;
   const tones = shared.uTones.value;
   fillTones(tones, m);
   lightAt(time, shared.uLight.value);
-  lamp.hold?.(shared.uLight.value);
+  for (const turn of held) turn(shared.uLight.value);
   // The darker side is always the one away from the light: swap sides as the light crosses over.
   const right = smooth(-0.25, 0.25, shared.uLight.value.x);
   for (let p = 0; p < PAINTS.length; p++) for (let c = 0; c < 3; c++) {

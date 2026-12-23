@@ -14,8 +14,8 @@
 /* The control: the site's own timecode, and a strip of film with the marble on it. */
 .timecode { font-size: min(4vw, 7.2svh); font-weight: 800; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .arteniq-words .shows { margin-top: .5em; min-height: 1.4em; }
-.turn label { display: block; margin-top: .9em; }
-.turn .still { display: none; }
+.turn-shadow label { display: block; margin-top: .9em; }
+.turn-shadow .still { display: none; }
 .strip { --ball: 34px; --high: 40px; position: relative; height: calc(var(--high) + 20px); margin: .5em 0 .1em; }
 /* Holes along both edges, and a line between the frames. */
 .strip::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--high); background:
@@ -31,8 +31,8 @@
 .strip input:focus-visible { outline: 3px solid var(--bone); outline-offset: 4px; box-shadow: none; }
 
 /* Without the 3D world the slab shows the frames itself. */
-html[data-world="off"] .turn .still { display: block; width: 100%; height: auto; margin-top: .7em; }
-@media (min-aspect-ratio: 4/5) { html[data-world="off"] .arteniq-words:has(.still) { bottom: 14svh; } html[data-world="off"] .turn .still { width: min(100%, 52svh); } }
+html[data-world="off"] .turn-shadow .still { display: block; width: 100%; height: auto; margin-top: .7em; }
+@media (min-aspect-ratio: 4/5) { html[data-world="off"] .arteniq-words:has(.still) { bottom: 14svh; } html[data-world="off"] .turn-shadow .still { width: min(100%, 52svh); } }
 
 /* A phone on its side. */
 @media (max-height: 520px) and (min-aspect-ratio: 4/5) {
@@ -49,7 +49,7 @@ html[data-world="off"] .turn .still { display: block; width: 100%; height: auto;
   .arteniq-words { left: max(16px, 5vw); right: max(28px, 7.5vw); bottom: max(76px, 9.4svh); padding: 18px 18px 20px; font-size: clamp(17px, 2.3vw, 24px); line-height: 1.34; }
   .arteniq-words h2 { font-size: min(8.2vw, 4.4svh); }
   .arteniq-words .shows { min-height: 2.68em; }
-  .turn label { font-stretch: 92%; white-space: nowrap; }
+  .turn-shadow label { font-stretch: 92%; white-space: nowrap; }
   .timecode { font-size: min(11.5vw, 5.8svh); }
 }
 /* A small phone: tighter, so the dial stays in sight. */
@@ -60,7 +60,7 @@ html[data-world="off"] .turn .still { display: block; width: 100%; height: auto;
   .arteniq-words .more { display: none; }
   .arteniq-words .block-button { margin: .6em 0 0; }
   .arteniq-words .shows { min-height: 1.22em; margin-top: .3em; }
-  .turn label { margin-top: .4em; }
+  .turn-shadow label { margin-top: .4em; }
   .strip { --high: 34px; margin-top: 0; }
   .strip input::-webkit-slider-thumb { margin-top: 20px; }
 }

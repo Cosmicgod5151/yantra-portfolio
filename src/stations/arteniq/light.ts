@@ -18,10 +18,8 @@ function turn(light: THREE.Vector3) {
 }
 
 /** The world has one hold on its light, and a neighbour may want it too. Ours is only taken while the marble is here. */
-let before: typeof lamp.hold = null;
 export function takeLight() {
-  const here = world.place?.segment.station.slug === "arteniq";
-  if (here && lamp.hold !== turn) { before = lamp.hold; lamp.hold = turn; }
-  if (!here && lamp.hold === turn) letGo();
+  if (world.place?.segment.station.slug === "arteniq") lamp.arteniq = turn;
+  else letGo();
 }
-export function letGo() { if (lamp.hold === turn) { lamp.hold = before; before = null; } }
+export function letGo() { delete lamp.arteniq; }

@@ -29,7 +29,7 @@ export function Turn({ start, end }: { start: number; end: number }) {
   };
   const { time, shows } = FILM[n];
   return (
-    <div className="turn">
+    <div className="turn-shadow">
       <p className="timecode" data-real="public/stations/arteniq/frames.json">{time}</p>
       <p className="shows">{shows}</p>
       {/* Without the 3D world the frames are shown here instead. */}

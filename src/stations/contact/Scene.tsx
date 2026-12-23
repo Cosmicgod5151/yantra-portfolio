@@ -26,8 +26,8 @@ export default function Scene({ layout }: StationProps) {
   useEffect(() => {
     const seg = world.night!.segments.find((s) => s.station.slug === "contact")!;
     guide.contact = guideMarble(layout, seg.at);
-    lamp.hold = holdLight(layout);
-    return () => { delete guide.contact; lamp.hold = null; };
+    lamp.contact = holdLight(layout);
+    return () => { delete guide.contact; delete lamp.contact; };
   }, [layout]);
   useFrame(swing, 3);
   useFrame(() => {

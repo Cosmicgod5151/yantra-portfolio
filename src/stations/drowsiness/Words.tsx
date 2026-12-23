@@ -33,7 +33,7 @@ export default function Words() {
       </div></div>
       <Beat from={m.asks} to={m.asked} hold={1.2} className="drowsy ask">
         <div className="drowsy-words" data-quiet><Ask /><Pulse /></div>
-        <p className="drawn">Illustration: the heartbeat is drawn and the network isn’t running.</p>
+        <p className="drawn">Illustration: no network is running.</p>
       </Beat>
       <Beat from={m.claims} to={m.claimed} hold={0.5} className="drowsy claim">
         <div className="drowsy-words" data-quiet><Claim /></div>

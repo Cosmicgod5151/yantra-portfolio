@@ -78,3 +78,4 @@
   .lesson p:last-child { margin-top: .4em; }
 }
 @media (max-aspect-ratio: 4/5) and (min-height: 880px) { .generous { display: block; margin-top: .3em; } }
+@media (max-aspect-ratio: 4/5) and (max-height: 740px) { .aircraft-words.lesson { position: relative; inset: auto; } .aircraft-words.lesson::before { content: ""; position: absolute; z-index: -1; inset: -12px -24px -160px; background: #171130; border-top: 8px solid #3A3D78; } }

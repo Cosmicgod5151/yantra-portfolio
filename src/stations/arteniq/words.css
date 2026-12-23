@@ -66,3 +66,4 @@ html[data-world="off"] .turn-still { --poster: max(100svh, 100vw / 1.6); --w: va
   .strip { --high: 34px; margin-top: 0; }
   .strip input::-webkit-slider-thumb { margin-top: 20px; }
 }
+@media (max-width: 345px) { .turn-shadow label, .turn-shadow p { white-space: normal; font-stretch: 82%; } }

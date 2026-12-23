@@ -135,3 +135,5 @@ html[data-world="off"] .sk-plain { display: block; position: relative; padding: 
 .sk-plain ol { margin-top: 16px; }
 .sk-plain ol li { margin-top: 10px; }
 @media (max-aspect-ratio: 4/5) { html[data-world="off"] .sk-plain { padding: 56px 16px 96px; } }
+/* Short phones: solid ground behind the courses, so the heading never lies on the scale. */
+@media (max-aspect-ratio: 4/5) and (max-height: 740px) { .sk-words:not(.slab)::before { content: ""; position: absolute; z-index: -1; inset: -12px -20px -160px; background: #E9C3AE; border-top: 8px solid #DB8463; } }

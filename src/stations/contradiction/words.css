@@ -74,3 +74,4 @@
   .twins-ask .twins-words { bottom: 76px; }
 }
 @media (max-aspect-ratio: 4/5) { .cup-sign { font-stretch: 84%; } .arch-sign { font-stretch: 76%; } }
+@media (max-width: 345px) { .twins-words fieldset { font-stretch: 78%; letter-spacing: -.01em; } }

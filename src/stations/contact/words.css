@@ -150,3 +150,4 @@ html[data-world="off"] .to-start { display: inline-block; }
   .ways-row, .morning .ways-row { gap: 14px; }
   .way, .morning .way { font-stretch: 76%; }
 }
+@media (max-width: 345px) { .contact.morning .contact-words { position: relative; inset: auto; } .contact.morning .contact-words::before { content: ""; position: absolute; z-index: -1; inset: -8px -20px -160px; background: #E9C3AE; } }

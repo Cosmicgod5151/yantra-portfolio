@@ -42,7 +42,8 @@ const parts = {
 };
 
 /** The point of the whole night where the question is picked, for "Try another question". */
-const RIM = (() => { const s = spans(stations).find((x) => x.slug === "indence")!; return s.start + ((s.end - s.start) * (BEATS.pick[0] + BEATS.pick[1])) / 2; })();
+const middle = (beat: string) => { const s = spans(stations).find((x) => x.slug === "indence")!; return s.start + ((s.end - s.start) * (BEATS[beat][0] + BEATS[beat][1])) / 2; };
+const RIM = middle("pick"), WATER = middle("water");
 
 const LEVELS: { Words: MDXContent; story?: { door: 3 | 4; Tale: MDXContent } }[] = [
   { Words: GateWords }, { Words: Understand }, { Words: SearchWords, story: { door: 3, Tale: HalfSearch } }, { Words: Rank, story: { door: 4, Tale: Buried } }, { Words: Appraise }, { Words: Write }, { Words: Verify },
@@ -50,7 +51,7 @@ const LEVELS: { Words: MDXContent; story?: { door: 3 | 4; Tale: MDXContent } }[]
 
 function Level({ k, Words, story }: { k: number } & (typeof LEVELS)[number]) {
   const [from, to] = BEATS["level" + k];
-  const own = <Words components={{ ...parts, Proof: ({ children }: { children?: ReactNode }) => <Proof k={k} rim={RIM}>{children}</Proof> }} />;
+  const own = <Words components={{ ...parts, Proof: ({ children }: { children?: ReactNode }) => <Proof k={k} rim={RIM} end={WATER}>{children}</Proof> }} />;
   return (
     <Beat from={from} to={to} hold={k === 3 || k === 4 || k === 7 ? 0.9 : 0.7} className={`well ${k % 2 ? "to-right" : "to-left"} level-${k}`}>
       {story ? <Room door={story.door} tale={<story.Tale components={parts} />}>{own}</Room> : <div className="level">{own}</div>}
@@ -62,7 +63,7 @@ export default function Words() {
   const beat = (name: string, hold: number, className: string, children: ReactNode) => <Beat from={BEATS[name][0]} to={BEATS[name][1]} hold={hold} className={`well ${className}`}><div className="level">{children}</div></Beat>;
   return (
     <>
-      {beat("intro", 0.6, "at-intro", <><Intro components={parts} /><Onward rim={RIM} /></>)}
+      {beat("intro", 0.6, "at-intro", <><Intro components={parts} /><p className="onward-row"><Onward rim={RIM} /> <span>or scroll on</span></p></>)}
       {beat("pick", 0.7, "at-pick", <Choice />)}
       {LEVELS.map((l, i) => <Fragment key={i}><Level k={i + 1} {...l} /><Labels k={i + 1} /></Fragment>)}
       {beat("water", 0.8, "at-water", <Reached rim={RIM}><WaterWords components={parts} /></Reached>)}

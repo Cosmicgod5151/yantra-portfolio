@@ -142,7 +142,11 @@ h1:focus, h2:focus, h3:focus { outline: none; }
 /* A window this low, or a page zoomed this far, has no room for the pictures. The plain page has everything. */
 .low { display: none; }
 @media (max-height: 460px) and (pointer: fine) {
-  .low { position: fixed; z-index: 4; inset: auto 0 0; display: block; padding: 10px 16px; background: var(--ink); color: var(--bone); font-size: 17px; line-height: 1.3; }
+  .low { position: absolute; z-index: 4; inset: calc(100svh - 56px) 0 auto; display: block; padding: 10px 16px; background: var(--ink); color: var(--bone); font-size: 17px; line-height: 1.3; }
   .low a { font-weight: 700; }
 }
-@media (max-width: 400px) { .corner { flex-wrap: wrap; gap: 4px 12px; font-size: 17px; } }
+@media (max-width: 400px) { .corner { gap: 4px 12px; font-size: 17px; } }
+@media (max-width: 345px) { .corner { left: 10px; right: 10px; gap: 9px; font-size: 16px; font-stretch: 88%; } }
+/* Phones: words lie over the names on 3D things, never under them. */
+@media (max-aspect-ratio: 4/5) { .beat-stay { z-index: 1; } }
+@media (max-aspect-ratio: 4/5), (max-width: 900px) { .corner .wide-only { display: none; } }

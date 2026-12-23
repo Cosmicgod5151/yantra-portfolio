@@ -20,7 +20,9 @@ export const scrollFor = (p: number) => { const i = Math.min(find(ps, p), ps.len
 
 /** Every block of words: where it stands still, how much of it is lit, and whether it is on its way out. */
 let beats: { el: HTMLElement; from: number; to: number; lit: number; leaving: boolean; state: string }[] = [];
-const SWEEP = 0.42;
+const SWEEP = 0.34;
+/** Words light up this much of a screen before they stand still. */
+const EARLY = 0.15;
 
 /**
  * Words never slide across the picture. They stand still while a slanted edge of light crosses the
@@ -28,7 +30,7 @@ const SWEEP = 0.42;
  * it would on a sundial. Once started, a sweep always finishes, so no word is ever left cut in half.
  */
 function light(y: number, dt: number) {
-  const early = innerHeight * 0.15;
+  const early = innerHeight * EARLY;
   let changed = false;
   const wanted = (b: (typeof beats)[number]) => y > b.from - early && y < b.to + early / 3;
   // One block at a time: the next waits until the last is quite gone.
@@ -61,7 +63,8 @@ function measure(stops: Stop[]) {
       const stay = beat.firstElementChild as HTMLElement, y = top(beat), end = y + Math.max(1, beat.offsetHeight - stay.offsetHeight);
       const was = old.find((x) => x.el === stay);
       beats.push({ el: stay, from: y, to: end, lit: was?.lit ?? 0, leaving: was?.leaving ?? false, state: was?.state ?? "" });
-      pairs.push([y, lerp(s.start, s.end, Number(beat.dataset.from))], [end, lerp(s.start, s.end, Number(beat.dataset.to))]);
+      // The marble is there by the time the words light up, so no instrument stands empty beside them.
+      pairs.push([y - innerHeight * EARLY, lerp(s.start, s.end, Number(beat.dataset.from))], [end, lerp(s.start, s.end, Number(beat.dataset.to))]);
     });
   });
   // The first words are there from the start and the last ones stay to the end.

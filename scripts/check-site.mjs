@@ -137,6 +137,22 @@ const noWebGL = [SIZES.laptop, SIZES.phone].map((viewport) => check(`no WebGL at
 }));
 
 // Words against whatever is really behind them, at every block of words, and red only on what can be pressed.
+const small = check("nothing cut off on a small phone, 360x640", async () => {
+  const { page, errors, close } = await open("small", "/?shoot", { viewport: { width: 360, height: 640 } });
+  await page.waitForFunction(() => window.__world?.settled(), null, { timeout: 40000 });
+  await page.addStyleTag({ content: '[data-light="out"], .unseen { visibility: hidden !important; }' });
+  const cut = new Set(), stops = await page.evaluate(() => window.__world.stops.flatMap((s) => [...document.querySelectorAll(`#${s.slug} [data-from]`)].map((b) => s.start + (s.end - s.start) * (b.dataset.from * 0.5 + b.dataset.to * 0.5))));
+  for (const p of stops) {
+    await page.evaluate((x) => window.__world.seek(x), p);
+    await page.waitForFunction(() => window.__world.settled(), null, { timeout: 20000 });
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+    for (const t of await page.evaluate(() => [...document.querySelectorAll(".beat-stay :is(h1, h2, h3, p, a, button, legend, li)")].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).visibility !== "hidden" && !e.closest(".hotspot, [popover]") && r.width > 2 && r.height > 2 && (r.left < -1 || r.right > innerWidth + 1); }).map((e) => (e.getAttribute("aria-label") || e.textContent).trim().slice(0, 44)))) cut.add(t);
+  }
+  must(!cut.size, `off the side of the screen: ${[...cut].slice(0, 5).map((t) => `"${t}"`).join(", ")}`);
+  noErrors(errors);
+  await close();
+  return `${stops.length} blocks of words`;
+});
 const legible = [[SIZES.phone, "/?shoot"], [SIZES.laptop, "/?shoot"], [SIZES.laptop, "/read"]].map(([viewport, path]) => check(`legible words, ${path === "/read" ? "/read" : `home at ${viewport.width}`}`, async () => {
   const { page, close } = await open("words", path, { viewport }), helper = await browser.newPage(), faults = new Map();
   let stops = [null], count = 0;
@@ -167,7 +183,7 @@ const legible = [[SIZES.phone, "/?shoot"], [SIZES.laptop, "/?shoot"], [SIZES.lap
   return `${count} lines of text`;
 }));
 
-await Promise.all([...sizes, ...plain, ...keyboard, calm, ...noWebGL, ...legible]);
+await Promise.all([...sizes, ...plain, ...keyboard, calm, small, ...noWebGL, ...legible]);
 
 // Frame rate last and alone, with the processor slowed 4 times, playing the whole night.
 if (!o["no-fps"]) for (const [name, viewport, dpr, touch] of [["phone", SIZES.phone, 2, true], ["laptop", SIZES.laptop, 1, false]]) await check(`frame rate, ${name}, 4x slower processor`, async () => {

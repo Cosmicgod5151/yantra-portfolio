@@ -55,7 +55,7 @@ const OTHERS: Record<Exclude<Question, "answered">, string> = {
  * The evidence of level k. If the question was stopped here, the reason stands in its place, in Indence's
  * own words; if it never got this far, one line says so. The words above keep explaining the level.
  */
-export function Proof({ k, rim, children }: { k: number; rim: number; children: React.ReactNode }) {
+export function Proof({ k, rim, end, children }: { k: number; rim: number; end: number; children: React.ReactNode }) {
   const q = useSignal(question, "answered" as Question), stop = STOP[q];
   return (
     <>
@@ -66,7 +66,10 @@ export function Proof({ k, rim, children }: { k: number; rim: number; children: 
           <Again rim={rim} />
         </div>
       )}
-      {stop < k && <p className="unasked">Your question was stopped at Level {stop}, so nothing moves here. <button type="button" className="text-button" onClick={() => again(rim)}>Try another question</button></p>}
+      {stop < k && <div className="unasked">
+        <p>Your question was stopped at Level {stop}. It never came down here, so nothing moves.</p>
+        <p><button type="button" className="text-button" onClick={() => world.glide?.(end, 2.4)}>See how it ends</button> <button type="button" className="text-button" onClick={() => again(rim)}>Try another question</button></p>
+      </div>}
     </>
   );
 }

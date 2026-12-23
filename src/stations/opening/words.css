@@ -60,3 +60,5 @@
   .opening-press :is(.block-button, .line-button) { padding-inline: .7em; font-stretch: 90%; }
 }
 .opening-words p a { font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+/* Short phones: solid ground, so the headline never lies on the letters. */
+@media (max-aspect-ratio: 4/5) and (max-height: 740px) { .opening-words { z-index: 0; } .opening-words::before { content: ""; position: absolute; z-index: -1; inset: -14px -24px -200px; background: #7A2A36; border-top: 8px solid #A05550; } }

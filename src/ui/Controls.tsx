@@ -19,9 +19,10 @@ export function Controls({ stops }: { stops: { slug: string; title: string }[] }
         <span>{on ? "Turn sound off" : "Turn sound on"}</span>
       </button>
       <button type="button" className="corner-link needs-3d runs" onClick={() => (going ? pause() : run())}>{going ? "Pause" : "Let it run"}</button>
-      <button type="button" className="corner-link" popoverTarget="index">Projects</button>
+      <button type="button" className="corner-link" popoverTarget="index" onBlur={(e) => { const list = document.getElementById("index"), to = e.relatedTarget as Node | null; if (to && list?.matches(":popover-open") && !list.contains(to)) list.hidePopover(); }}>Menu</button>
+      <a className="corner-link wide-only" href="#contact">Contact</a>
       <a className="corner-link" href="/read">Read instead</a>
-      <nav popover="auto" id="index" className="index" aria-label="Go to" onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) e.currentTarget.hidePopover(); }}>{stops.map((s) => <a key={s.slug} href={`#${s.slug}`}>{s.title}</a>)}</nav>
+      <nav popover="auto" id="index" className="index" aria-label="Go to" onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) e.currentTarget.hidePopover(); }}>{stops.map((s) => <a key={s.slug} href={`#${s.slug}`}>{s.title}</a>)}<a href="/resume.pdf">Resume (PDF)</a></nav>
     </div>
     </>
   );

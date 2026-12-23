@@ -28,7 +28,7 @@ export default function Words() {
       <div aria-hidden="true">
         <Pin station="skills" at={HEAD} during={TURNING} align="right" className="arm"><Picked rings={SKILLS} /></Pin>
         {PROJECTS.slice(0, ARMS.length).map((p, i) => <Pin key={p.slug} station="skills" at={tip(ARMS[i])} during={TURNING} align={Math.cos(ARMS[i] * rad) > 0 ? "left" : "right"} className="arm"><Tag rings={SKILLS} project={i}>{p.title}</Tag></Pin>)}
-        {YEARS.map((y) => <Pin key={y.year} station="skills" at={{ wide: onScale(y.at, SCALE.gutter + 1.3, 0.9), tall: onScale(Math.max(-0.62, Math.min(0.62, y.at)), 41.5) }} during={YEAR} className="year" data-real="content/certificates.json">{y.year}</Pin>)}
+        {YEARS.map((y) => <Pin key={y.year} station="skills" at={{ wide: onScale(y.at, SCALE.gutter + 1.3, 0.9), tall: onScale(Math.max(-0.58, Math.min(0.58, y.at)), 44) }} during={YEAR} className="year" data-real="content/certificates.json">{y.year}</Pin>)}
       </div>
       <Beat from={TURNING[0]} to={TURNING[1]} hold={1.6} className="skills rings">
         <div className="skills-words slab"><TurnText /><Turn rings={SKILLS} projects={PROJECTS} /></div>

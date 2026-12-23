@@ -19,7 +19,7 @@ export const RINGS = [{ inner: 2.9, outer: 5.1 }, { inner: 5.4, outer: 7.65 }, {
 /** The pointer's tip, above the ground. Its shadow reads the year scale. */
 export const TIP = 38.6;
 /** Where the arms that point at projects are hinged: degrees on the rim. */
-export const ARMS = [66, 45, 24, 3, -18, 105, 170, 194];
+export const ARMS = [66, 45, 24, 3, -18, -38, 105, 170];
 export const ARM = { at: 13.2, long: 4.5 };
 
 /** The year scale: a bank from inner to outer, and the gutter the marble rolls in. half is the angle from the middle to each end. */

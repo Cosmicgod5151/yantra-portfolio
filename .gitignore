@@ -32,3 +32,7 @@ public/formations/
 # Working screenshots (the chosen ones go in docs/morning)
 /shots/
 /public/sound/worklet.js
+
+# My own notes. They stay on this computer.
+docs/MORNING.md
+docs/requests.md

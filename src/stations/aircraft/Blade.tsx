@@ -7,6 +7,7 @@ import type { Layout } from "@/engine/contract";
 import { grainUniforms } from "@/engine/Grains";
 import { smooth } from "@/engine/math";
 import { along } from "@/engine/night";
+import { rgb } from "@/engine/palette";
 import { world } from "@/engine/world";
 import { ARC, HUB, X } from "./plan.mjs";
 import { JOURNEY } from "./track";
@@ -15,13 +16,11 @@ const { marks, seconds, path, pace } = JOURNEY;
 
 export function Blade({ layout }: { layout: Layout }) {
   const { sheet, spots, light } = useMemo(() => {
-    const light = { uX: { value: 0 }, uOn: { value: 0 }, uAt: { value: new THREE.Vector3() } };
+    const light = { uX: { value: 0 }, uOn: { value: 0 } };
     const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(18), 3).setUsage(THREE.DynamicDrawUsage));
-    const v = Number(new URLSearchParams(location.search).get("v") ?? 0);
-    const looks = [[0x3c3f6c, 1], [0x5a5f96, 1], [0x3d6a92, 1], [0x6a6480, 1], [0x5b4f78, 1], [0x3d4a9a, 1]];
     const sheet = new THREE.Mesh(g, new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uTone: { value: new THREE.Color().setHex(looks[v][0], THREE.LinearSRGBColorSpace) } },
+      uniforms: { uTone: { value: new THREE.Vector3(...rgb("#3C3F6C")) } },
       // Pushed back a little, so the marble that carries it is always in front.
       vertexShader: `void main() { vec4 p = viewMatrix * modelMatrix * vec4(position, 1.); p.xyz *= 1. + 2.4 / length(p.xyz); gl_Position = projectionMatrix * p; }`,
       fragmentShader: `uniform vec3 uTone; out vec4 color; void main() { color = vec4(uTone, 1.); }`,
@@ -54,7 +53,7 @@ void main() { vec4 w = modelMatrix * vec4(position, 1.); gl_Position = projectio
   }, [layout, spots]);
   useFrame(() => {
     const place = world.place, u = place?.segment.station.slug === "aircraft" ? place.u : 0;
-    const on = smooth(0, 0.35, (u - marks.lip) * seconds) * (1 - smooth(0, 0.35, (u - marks.last) * seconds - 0.1));
+    const on = smooth(0, 0.35, (u - marks.lip) * seconds) * (1 - smooth(0, 0.35, (u - marks.free) * seconds));
     sheet.visible = on > 0;
     light.uOn.value = on > 0.98 ? 1 : 0;
     if (!on) return;

@@ -44,6 +44,15 @@ export function gate(m: Mason, score: number) {
   m.add(new THREE.ExtrudeGeometry(s, { depth: 0.9, bevelEnabled: false, curveSegments: 20 }).translate(0, 0, -0.45).rotateY(Math.PI / 2), "bone", place);
 }
 
+/** The peg the marble pushes ahead of it, drawn at the lowest point of the arc. It stays at the best score. */
+export const peg = (m: Mason) => m.box({ at: [0, 0, -1.7], size: [0.55, 1.6, 2.4], paint: "marigold" });
+/** Where the bigger model stood: a stone at the back edge, out of the marble's way. */
+export function stone(m: Mason, score: number) {
+  m.add(new THREE.BoxGeometry(0.7, 2, 1.5).translate(0, 1, -2.1), "mint", new THREE.Matrix4().makeRotationZ(angle(score) * DEG).setPosition(...onArc(angle(score))));
+}
+/** The body of a heap, under its grains. */
+export const heap = (m: Mason, r: number, steep: number) => m.drum({ at: [0, 0, 0], radius: r, top: 0.01, height: r * steep, paint: "ink", sides: 72 });
+
 /** What holds it up: a stepped base with a row of doors, and an arcade under the long climb. */
 export function under_(m: Mason, plain = false) {
   if (!plain) {

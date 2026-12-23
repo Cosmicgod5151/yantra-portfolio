@@ -18,8 +18,10 @@ export default function bake({ count, papers, layout, random }) {
 
   // The heaps: every grain lies where it can be seen, on the side that faces us. Mint for the scratches, all colours for the cracks.
   const pile = ({ x, z, r }, i) => {
-    const q = Math.sqrt(random()), a = random() * 2 * Math.PI, h = (1 - q) * r * STEEP;
-    heaps.set([x + Math.cos(a) * q * r, FLOOR + 0.06 + h, z + Math.sin(a) * q * r, 0], i * 4);
+    let q, a, hidden;
+    do { q = Math.sqrt(random()); a = random() * 2 * Math.PI; hidden = Math.cos(a) * STEEP * SCREEN.back[0] + Math.sin(a) * STEEP * SCREEN.back[2] + SCREEN.back[1] < 0.04; } while (hidden);
+    const h = (1 - q) * r * STEEP;
+    heaps.set([x + Math.cos(a) * q * r, FLOOR + 0.12 + h, z + Math.sin(a) * q * r, 0], i * 4);
   };
   let cracks = HEAPS.cracks.count, scratches = HEAPS.scratches.count;
   for (let i = 0; i < count; i++) {

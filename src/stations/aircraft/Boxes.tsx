@@ -1,7 +1,7 @@
 "use client";
 // The boxes the model draws: yellow ones round real damage, blue ones where there is none. As many of each as the
 // round's real recall and precision say. A box locks on when the blade of light reaches it.
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { clamp, smooth } from "@/engine/math";
 import type { Paint } from "@/engine/palette";
@@ -39,8 +39,11 @@ export function Boxes() {
     const c = countsAt(u);
     return Object.assign(now, { u, right: c.found, wrong: c.wrong, blade: bladeAt(u), on: smooth(-0.1, 0.5, (u - marks.lip) * seconds) * (1 - smooth(0, 0.4, (u - marks.free) * seconds)) });
   };
+  // They are drawn on the picture, not things in the world: no shadow.
+  const all = useRef<THREE.Group>(null);
+  useEffect(() => { all.current?.traverse((o) => o.layers.set(0)); }, []);
   return (
-    <>
+    <group ref={all}>
       <Pieces renderOrder={3} count={found.length * 8} place={(i, piece) => {
         const n = i >> 3, s = read(), before = s.u < marks.first ? clamp((s.blade - found[n].at[0]) / 1.2) : 1, grown = clamp(s.right - n) * before * s.on;
         if (grown < 0.02) return false;
@@ -51,6 +54,6 @@ export function Boxes() {
         if (grown < 0.02) return false;
         bar(piece, alarms[n], i & 7, grown, "cobalt");
       }} />
-    </>
+    </group>
   );
 }

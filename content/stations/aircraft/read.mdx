@@ -6,9 +6,9 @@ A camera model that looks for damage on aircraft skin.
 
 I trained a small, fast detector (YOLOv8n) to draw a box around every crack, dent, missing rivet head, patch of lost paint and scratch. I gave it <Fact id="aircraft.rounds" /> rounds of training and kept the best one, round <Fact id="aircraft.bestRound" />. It missed the target I had set.
 
-- <Fact id="aircraft.map50" /> is its overall score on photos held back from training, and my target was <Fact id="aircraft.target.map50" />. The score is called mAP@50: a box counts when it overlaps the real damage by at least half. A stricter version (mAP@50-95) gives <Fact id="aircraft.map50_95" />.
+- <Fact id="aircraft.map50" /> is its overall score on photos held back from training, and my target was <Fact id="aircraft.target.map50" />. The score is called mAP@50: a box counts when it overlaps the real damage by at least half. A stricter version (mAP@50-95) gives <Fact id="aircraft.map50_95" />. Both are a little generous, because I picked the best round on the same photos.
 - <Fact id="aircraft.precision" /> of its alarms are right, and it finds <Fact id="aircraft.recall" /> of the damage.
-- <Fact id="aircraft.examples.scratch" /> training examples of a scratch were all it had, against <Fact id="aircraft.examples.crack" /> of a crack. Scratches are also what it misses most.
+- <Fact id="aircraft.examples.scratch" /> training examples of a scratch were all it had, against <Fact id="aircraft.examples.crack" /> of a crack. Scratches are also what it missed most, though there were too few in the test to be sure.
 - <Fact id="aircraft.biggerModel.map50" /> is what a bigger model scored (YOLOv9c). Next time I would fix the data before trying a bigger model.
 
 Trained on [Innovation Hangar v2](https://universe.roboflow.com/innovation-hangar/innovation-hangar-v2) from Roboflow Universe, CC BY 4.0. Made with Python, PyTorch and Ultralytics YOLO.

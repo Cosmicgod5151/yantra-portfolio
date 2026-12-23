@@ -36,7 +36,12 @@ export const FLIGHT = { bank: 36, climb: 22, turn: 10, scale: 1.15, at: /** @typ
 /** What the camera looks at while the marble is on the arc, and how much must fit. */
 export const VIEW = {
   wide: { look: /** @type {V3} */ ([X + 3.9, FLOOR + 23.4, 0]), fit: /** @type {[number, number]} */ ([47, 55]) },
-  tall: { look: /** @type {V3} */ ([X + 4.1, FLOOR + 23, 0]), fit: /** @type {[number, number]} */ ([46.5, 54]) },
+  tall: { look: /** @type {V3} */ ([X + 2.8, FLOOR + 23, 0]), fit: /** @type {[number, number]} */ ([52, 54]) },
+};
+/** Then it looks down at the heaps, with the arc behind them. */
+export const HEAP_VIEW = {
+  wide: { look: /** @type {V3} */ ([X + 9.6, FLOOR + 10.4, 10]), fit: /** @type {[number, number]} */ ([50, 43]) },
+  tall: { look: /** @type {V3} */ ([X + 7, FLOOR + 10.6, 10]), fit: /** @type {[number, number]} */ ([51, 43]) },
 };
 /** How far away the camera stands on an ordinary laptop and phone. @param {Layout} layout */
 export function eyeOf(layout) {

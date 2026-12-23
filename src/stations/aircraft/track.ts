@@ -46,6 +46,8 @@ function journey() {
   track.roll([...lip, ...[0.25, 0.5, 0.75, 1].map((k) => seat(lerp(ARC.from, start, k)))], { enter: 3, leave: 1.6, pull: 1 / 9 });
   const first = track.seconds;
   carry(track, CLIMB[CLIMB.length - 1], (s) => seat(angle(score(s))));
+  // A note whenever it gets past another ten in a hundred for the first time. The scale never comes home: that note is the target's.
+  for (let s = 0, k = 2; s < CLIMB[CLIMB.length - 1]; s += STEP) if (score(s) > k / 10) { track.contacts.push({ voice: "brass", step: k - 2, force: 0.34, seconds: first + s }); k++; }
   const last = track.seconds;
   track.wait(0.5);
   const free = track.seconds;
@@ -87,3 +89,11 @@ export function countsAt(u: number) {
   const r = roundAt(u) - 1, i = Math.min(Math.floor(r), COUNTS.length - 2), t = smooth(0, 1, r - i);
   return { found: lerp(COUNTS[i].found, COUNTS[i + 1].found, t), wrong: lerp(COUNTS[i].wrong, COUNTS[i + 1].wrong, t) };
 }
+/** The best score so far: the peg that the marble pushes along stays there. */
+export function bestAt(u: number) {
+  const s = (u - marks.first) * seconds;
+  if (s <= 0) return Math.max(0, (bladeAngle(u) - ARC.from) / (ARC.to - ARC.from));
+  const i = find(CLIMB, s);
+  return Math.max(...ROUNDS.slice(0, i + 1).map((r) => r.map50), score(clamp(s, 0, CLIMB[CLIMB.length - 1])));
+}
+const bladeAngle = (u: number) => Math.min(angle(ROUNDS[0].map50), Math.asin((bladeAt(u) - ARC.x) / (ARC.inner - RADIUS)) / DEG || ARC.from);

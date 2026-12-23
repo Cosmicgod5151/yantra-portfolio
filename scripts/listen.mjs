@@ -17,7 +17,7 @@ try {
   page.on("console", (m) => { if (m.type() === "error") console.error("console:", m.text()); });
   await page.goto(server.url + "/?shoot&quality=low", { waitUntil: "load" });
   await page.waitForFunction(() => window.__world?.settled(), null, { timeout: 45000 });
-  const done = page.waitForEvent("download", { timeout: 170000 });
+  const done = page.waitForEvent("download", { timeout: 260000 });
   await page.evaluate(async ({ from, to, scrub }) => {
     const script = scrub ? (t) => 0.5 + 0.5 * Math.sin(t * 0.9) * Math.sin(t * 2.3 + 1) * Math.cos(t * 0.31) : undefined;
     const buf = await window.__world.record({ from, to: to ?? undefined, script }), a = document.createElement("a");

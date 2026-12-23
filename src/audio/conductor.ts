@@ -64,6 +64,6 @@ export class Conductor {
 
     // Crickets own the night, birds the dawn.
     sound.setBed("crickets", 0.085 * m.night ** 1.4, when);
-    sound.setBed("birds", 0.1 * m.dawn ** 1.4, when);
+    sound.setBed("birds", 0.21 * m.dawn ** 1.4, when);
   }
 }

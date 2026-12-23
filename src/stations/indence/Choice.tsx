@@ -51,8 +51,7 @@ export function Proof({ k, rim, children }: { k: number; rim: number; children: 
       <div className="proof" hidden={stop <= k}>{children}</div>
       {q !== "answered" && stop === k && (
         <div className="refusal" data-real={REAL}>
-          <p><strong>Stopped here.</strong> Indence says: “{REASON[q]}”</p>
-          <p>{OTHERS[q]}</p>
+          <p><strong>Stopped here.</strong> Indence says: “{REASON[q]}” {OTHERS[q]}</p>
           <Again rim={rim} />
         </div>
       )}

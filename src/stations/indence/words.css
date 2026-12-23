@@ -127,9 +127,15 @@ html[data-world="off"] .well .level h3 { margin-bottom: .4em; }
   .choice { font-size: 17px; }
   .choice legend { font-size: 1.35em; }
   .level-6 .safety { display: none; }
+  .refusal .block-button { margin-top: .5em; }
   .cut { font-size: max(16.5px, calc(var(--unit) * .68px)); line-height: 1.2; }
   .cut > div { width: calc(var(--unit) * 15.4px); }
   .at-next h3, .at-made h3 { font-size: clamp(26px, 7.2vw, 52px); }
   .tech { gap: .5em 16px; font-size: 17px; }
   .text:has(.weigh-says:not(:empty)) > p { display: none; }
+}
+/* Phones: behind an opened door is a dark room, so its words never lie on the white landing. */
+@media (max-aspect-ratio: 4/5) {
+  .well .level.tale::before { content: ""; position: absolute; z-index: -1; inset: -22px -16px -140px; background: var(--ink); border-top: 9px solid #33386B; }
+  .well .level.tale h3 { font-size: clamp(22px, 6.2vw, 40px); }
 }

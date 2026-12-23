@@ -28,7 +28,7 @@ const on = (k: number, [x, y, z]: V3) => { const at = (l: "wide" | "tall"): V3 =
 
 const SLOTS = ["Treatment", "Disease", "Biomarker", "Setting"].map((name, i) => ({ name, label: on(2, [-7.5, SLOT.y(i) + SLOT.h / 2, SLOT.z]), word: on(2, [SLOT.x, SLOT.y(i) + SLOT.h / 2, 2.8]), empty: on(2, [SLOT.x, SLOT.y(i) + SLOT.h / 2, 1.2]) }));
 const LAMPS = [on(3, [-6.5, MAP.at[1] + 1.35, MAP.at[2] + 1]), on(3, [6.4, MAP.at[1] + 1.35, MAP.at[2] + 1])];
-const BENCH = [["1st", columnX(0)], ["10th", columnX(9)], ["later", columnX(LATER) + 0.5], ["lost", columnX(13)]].map(([name, x]) => ({ name: String(name), at: on(4, [Number(x), 0.52, 3.02]) }));
+const BENCH = [["1st", columnX(0)], ["10th", columnX(9)], ["later", columnX(LATER) + 0.25], ["lost", columnX(13) + 0.45]].map(([name, x]) => ({ name: String(name), at: on(4, [Number(x), 0.52, 3.02]) }));
 const FIRST = on(4, [firstAt[0] + 0.6, 16.2, 2.6]);
 const MARKED = TICKS.map((t) => ({ t, at: on(5, [onRuler(t), 1.25, 2.24]) }));
 const SIDE = { better: on(5, [PLOT.left + 0.2, PLOT.high + 1.7, 0.6]), same: on(5, [onRuler(1), PLOT.high + 1.7, 0.6]) };

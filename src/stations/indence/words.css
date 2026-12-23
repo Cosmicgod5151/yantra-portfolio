@@ -1,0 +1,135 @@
+/* The words of the well. On a wide screen the headline stands on the big wall beside the instrument, and
+   the rest inside the zigzag, between the two white flights. On a phone everything stands on the wall
+   under the landing. --u is one unit of the world on screen, the same sum the camera does (station.ts:
+   54 by 33.75 units, middle at 52% of the height), so words and stones keep their places on every screen. */
+.well { --u: min(calc(100svh / 33.75), calc(100vw / 54)); }
+.beat.well .beat-stay { display: block; padding: 0; color: var(--text); }
+/* On the walls of the well words are always pale. Out on the plain they follow the sky, like everywhere. */
+.well:is(.to-left, .to-right, .at-pick, .at-water, .at-intro) .beat-stay { --text: var(--bone); --text-away: var(--ink); }
+.well [hidden] { display: none !important; }
+.well h2, .well h3 { margin: 0; font-weight: 800; letter-spacing: -.012em; text-wrap: balance; outline-offset: 8px; }
+.well p { text-wrap: pretty; }
+.well .count { font-weight: 700; }
+.well .text > * + *, .well .proof > * + *, .refusal > * + * { margin-top: .62em; }
+
+.level h3 { position: absolute; font-size: calc(var(--u) * 1.72); line-height: 1.04; }
+.level .text { position: absolute; font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; }
+.to-right .level h3 { left: calc(50vw - 5 * var(--u)); top: max(58px, calc(52svh - 14.7 * var(--u))); width: calc(13.2 * var(--u)); }
+.to-right .level .text { left: calc(50vw - 20.5 * var(--u)); top: calc(52svh - 5.9 * var(--u)); width: calc(13.6 * var(--u)); }
+.to-left .level h3 { left: calc(50vw - 5.9 * var(--u)); top: max(58px, calc(52svh - 15.4 * var(--u))); width: calc(19 * var(--u)); }
+.to-left .level .text { left: calc(50vw + 7.4 * var(--u)); top: calc(52svh - 1.4 * var(--u)); width: calc(16.4 * var(--u)); }
+
+/* In the well the corner's controls can have white steps behind them. They get the frame's own dark ground. */
+html[data-at="indence"] .corner::before { content: ""; position: absolute; z-index: -1; inset: -40px -60vw -5px -18px; background: var(--rim); }
+
+html:is([data-at="indence"], [data-well="near"]) .end span { padding: 2px 6px 0; background: var(--rim); }
+
+/* The rim: the title over the dark cliff, then the questions on the blue wall. */
+.at-intro .level { position: absolute; left: 5.4vw; bottom: 9svh; width: min(27em, 41vw); font-size: max(18px, 1.5vw); line-height: 1.4; }
+.at-intro h2 { font-size: calc(var(--u) * 3.4); line-height: 1; margin-bottom: .22em; }
+.well-more { margin-top: .6em; }
+.safety { font-weight: 700; margin-top: .7em; }
+
+.at-pick .level { position: absolute; left: 5.4vw; bottom: 11svh; width: min(33em, 37vw); }
+.choice { margin: 0; padding: 0; border: 0; min-width: 0; font-size: max(17px, calc(var(--u) * .69)); line-height: 1.32; }
+.choice legend { padding: 0; font-size: 1.5em; font-weight: 800; line-height: 1.1; margin-bottom: .5em; }
+.choice label { display: grid; grid-template-columns: 1.35em 1fr; gap: .62em; align-items: start; padding: .34em 0; cursor: pointer; }
+.choice input { appearance: none; width: 1.35em; height: 1.05em; margin: .12em 0 0; border: 2px solid var(--bone); background: none; cursor: pointer; }
+.choice input:checked { border-color: var(--vermilion); background: var(--vermilion); }
+.choice label:hover span { text-decoration: underline; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.choice input:checked + span { font-weight: 700; }
+
+/* Pressable things in the well: small, flat, vermilion where the hand goes. */
+.chip { min-height: 32px; padding: .16em .6em .1em; border: 2px solid var(--bone); background: none; color: var(--bone); font-weight: 650; line-height: 1.25; cursor: pointer; }
+.chip:hover { background: var(--bone); color: var(--ink); }
+.chip[aria-pressed="true"] { border-color: var(--vermilion); background: var(--deep-vermilion); color: var(--bone); }
+.side-door { display: grid; grid-template-columns: 1.15em 1fr; gap: .6em; align-items: center; min-height: 40px; padding: 0; border: 0; background: none; font-weight: 700; line-height: 1.2; text-align: left; cursor: pointer; }
+.side-door::before { content: ""; width: 1.15em; height: 1.85em; border-radius: .58em .58em 0 0; background: var(--vermilion); }
+.side-door:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.switch { display: flex; align-items: center; gap: .7em; min-height: 40px; padding: 0; border: 0; background: none; font-weight: 700; cursor: pointer; }
+.switch i { position: relative; width: 3em; height: 1.5em; border: 2px solid var(--bone); }
+.switch i::after { content: ""; position: absolute; inset: 2px auto 2px 2px; width: 1.15em; background: var(--bone); transition: left 90ms ease-out; }
+.switch[aria-checked="true"] i { background: var(--vermilion); border-color: var(--vermilion); }
+.switch[aria-checked="true"] i::after { left: calc(100% - 1.15em - 2px); }
+.log { padding: .2em .5em .12em; background: var(--ink); color: var(--bone); font: 600 1em/1.4 ui-monospace, Consolas, monospace; }
+.flip, .weigh-kinds { display: flex; flex-wrap: wrap; gap: 5px; }
+.weigh { display: flex; flex-direction: column; gap: .5em; }
+.weigh-says:empty { display: none; }
+.proof:has(.weigh-says:not(:empty)) .weigh-rest { display: none; }
+.refusal .block-button { margin-top: .9em; font-size: max(18px, 1em); }
+
+/* Words on stone. They lie in the plane of the walls, which lean 7.8 degrees on screen. */
+.on-wall > div { max-width: none; transform: matrix(.906, .124, 0, .956, 0, 0); }
+.on-wall { color: var(--bone); font-weight: 700; line-height: 1.12; white-space: nowrap; }
+.on-wall.top > div { transform-origin: 0 0; translate: 0 0; }
+.slot-name { color: var(--ink); font-size: max(16px, calc(var(--unit) * .8px)); }
+.slot-word { color: var(--ink); font-size: max(16px, calc(var(--unit) * .84px)); }
+.slot-word span { display: inline-block; }
+.slot-empty { color: var(--bone); font-size: max(16px, calc(var(--unit) * .72px)); font-weight: 500; }
+.lamp, .first, .side { font-size: max(16px, calc(var(--unit) * .72px)); }
+.bench { color: var(--ink); font-size: max(16px, calc(var(--unit) * .7px)); }
+.tick { color: var(--ink); font-size: max(16px, calc(var(--unit) * .78px)); }
+.load { color: var(--ink); font-size: calc(var(--unit) * .95px); font-weight: 800; }
+.tower-name { color: var(--text); font-size: max(16px, calc(var(--unit) * 1px)); font-weight: 800; }
+.cut { color: var(--ink); font-size: calc(var(--unit) * .7px); font-weight: 600; line-height: 1.24; white-space: normal; }
+.cut > div { width: calc(var(--unit) * 14.8px); }
+.cut ol { margin: 0; padding: 0; list-style: none; }
+.cut li + li { margin-top: .62em; }
+.cut li { clip-path: polygon(0 0, 100% 0, 100% var(--cut), 0 var(--cut)); }
+.cut a { pointer-events: auto; color: inherit; font-weight: 800; white-space: nowrap; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.cut a:hover { text-decoration-thickness: 4px; }
+
+/* The water and the plain. */
+.at-water .level { position: absolute; left: calc(50vw - 17.2 * var(--u)); top: calc(52svh - 15.4 * var(--u)); width: calc(19.5 * var(--u)); font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; }
+.at-water h3, .at-score h3, .at-next h3, .at-made h3 { position: static !important; width: auto !important; margin-bottom: .4em; }
+.at-water .text, .at-score .text, .at-next .text, .at-made .text { position: static !important; width: auto !important; }
+.star { border-radius: 50%; }
+.star::after { content: ""; position: absolute; inset: 8%; border: 2px solid var(--vermilion); border-radius: 50%; }
+.star:is(:hover, .open)::after { inset: 0; border-width: 4px; }
+.star-paper { position: fixed; z-index: 3; left: 50%; bottom: 5svh; translate: -50% 0; width: min(38em, calc(100vw - 32px)); padding: 14px 18px 12px; background: var(--bone); color: var(--ink); font-size: 17px; line-height: 1.38; }
+.star-paper a { color: var(--deep-vermilion); font-weight: 700; }
+.at-score .level { position: absolute; left: 65.5vw; top: 11svh; width: min(25em, 28.5vw); font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; }
+.at-next .level, .at-made .level { position: absolute; left: 23vw; right: 7vw; top: 11svh; font-size: max(17px, calc(var(--u) * .7)); line-height: 1.42; }
+.at-next .text { max-width: 33em; }
+.at-next h3, .at-made h3 { font-size: calc(var(--u) * 2.1); }
+.tech { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .62em 3vw; max-width: 50em; }
+.tech dt { font-weight: 800; }
+.tech dd { margin: 0; line-height: 1.32; }
+
+/* A squarish or small screen has no room inside the zigzag: there the words get a block of their own. */
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2), (min-aspect-ratio: 4/5) and (max-width: 1240px) {
+  .to-right .level .text, .to-left .level .text { top: auto; bottom: 4svh; width: min(40vw, 25em); padding: 16px 18px 14px; background: var(--ink); }
+  .to-right .level .text { left: 3vw; }
+  .to-left .level .text { left: auto; right: max(9svh, 9vw); }
+  .at-pick .level { width: min(33em, 41vw); }
+}
+@media (min-aspect-ratio: 4/5) and (max-height: 520px) {
+  .level .proof > p, .well .safety, .well-more, .at-score .text > p + p, html[data-at="indence"] .end { display: none; }
+  .at-water .level, .at-score .level, .at-next .level, .at-made .level { top: 58px; }
+  .level .text, .choice, .at-intro .level { font-size: 16px; line-height: 1.3; }
+  .choice label { padding: 1px 0; }
+}
+
+/* Without the 3D the words stand on plain blocks over the still picture. */
+html[data-world="off"] .well .level { position: absolute; left: 5.4vw; right: auto; top: auto; bottom: 9svh; width: min(36em, 100vw - 32px); padding: 20px 24px; background: var(--ink); font-size: max(17px, calc(var(--u) * .655)); }
+html[data-world="off"] .well .level :is(h3, .text) { position: static; width: auto; padding: 0; }
+html[data-world="off"] .well .level h3 { margin-bottom: .4em; }
+
+@media (max-aspect-ratio: 4/5) {
+  .level, .at-intro .level, .at-pick .level, .at-water .level, .at-score .level, .at-next .level, .at-made .level { position: absolute; left: 16px; right: 16px; top: auto; bottom: max(58px, 7svh); width: auto; font-size: clamp(17px, 2.3vw, 24px); line-height: 1.36; }
+  .level h3, .to-right .level h3, .to-left .level h3 { position: static; width: auto; font-size: clamp(26px, 7.2vw, 52px); font-stretch: 92%; margin-bottom: .3em; }
+  .level .text, .to-right .level .text, .to-left .level .text { position: static; width: auto; font-size: 1em; line-height: 1.36; }
+  .well .text > * + *, .well .proof > * + * { margin-top: .5em; }
+  .at-intro h2 { font-size: 13vw; }
+  .at-pick .level { bottom: auto; top: 50svh; right: auto; width: min(100vw - 32px, 33em); }
+  .choice legend { max-width: 11em; }
+  .at-intro .well-more { display: none; }
+  .choice { font-size: 17px; }
+  .choice legend { font-size: 1.35em; }
+  .level-6 .safety { display: none; }
+  .cut { font-size: max(16.5px, calc(var(--unit) * .68px)); line-height: 1.2; }
+  .cut > div { width: calc(var(--unit) * 15.4px); }
+  .at-next h3, .at-made h3 { font-size: clamp(26px, 7.2vw, 52px); }
+  .tech { gap: .5em 16px; font-size: 17px; }
+  .text:has(.weigh-says:not(:empty)) > p { display: none; }
+}

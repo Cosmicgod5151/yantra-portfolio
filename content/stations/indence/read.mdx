@@ -12,7 +12,7 @@ AI models write confident medical answers and often make up the references. In m
 
 <Steps>
 
-- **Gate** Pattern rules look for names, hospital numbers, phone numbers and dates of birth. A question with patient details stops here, on the laptop, before any AI sees it.
+- **Gate** Pattern rules look for names, hospital numbers, phone numbers and dates of birth. A question with patient details stops here, on the laptop, before any AI sees it. Rules can miss an unusual format.
 - **Understand** More rules pick out the disease, the biomarker (a trait of the tumour that guides which drugs are used) and the setting, because a trial on the wrong patients looks just as relevant to a search engine.
 - **Retrieve** Two searches run over <Fact id="indence.passages" /> passages from <Fact id="indence.papers.findable" /> papers. Searching by meaning finds paraphrases, searching by exact word finds drug names, and the results are merged.
 - **Rank** Rules drop studies of other patients, though not quite all, then a second model reads each remaining passage together with the question. In one recorded run <Fact id="indence.run.fused" /> passages were found, <Fact id="indence.run.rightPatients" /> passed the rules for the right patients and <Fact id="indence.run.chosen" /> were chosen.
@@ -24,7 +24,7 @@ AI models write confident medical answers and often make up the references. In m
 
 ### What my tests say
 
-- <Fact id="indence.checker.accuracy" /> of <Fact id="indence.checker.claims" /> test claims were judged correctly. They were published results, some left true and others tampered with: a number changed, digits swapped, the meaning flipped, or a finding the study never reported. No false claim got through as true. But I changed the results in set ways, and real mistakes are harder.
+- <Fact id="indence.checker.accuracy" /> of <Fact id="indence.checker.claims" /> test claims were judged correctly. They were published results, some left true and others tampered with: a number changed, digits swapped, the meaning flipped, or a finding the study never reported. No false claim got through as true. But they were all built from <Fact id="indence.checker.results" /> hazard ratios in fixed sentence shapes, and both errors came from the same sentence. Free text like a real answer is harder.
 - <Fact id="indence.checker.sureShare" /> of those verdicts came with high confidence, and <Fact id="indence.checker.sureAccuracy" /> of the confident ones were right.
 - <Fact id="indence.search.top10.full" /> of <Fact id="indence.search.questions" /> test questions found the right paper in the top ten (recall at ten).
 - <Fact id="indence.safety.refused.indence" /> of the questions it should refuse were refused, from made-up drugs to a recipe for paneer butter masala. A plain search-and-answer system refused <Fact id="indence.safety.refused.naive_rag" />, the AI model alone <Fact id="indence.safety.refused.llm_only" />.

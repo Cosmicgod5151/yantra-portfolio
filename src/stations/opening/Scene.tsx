@@ -29,7 +29,7 @@ export default function Scene({ layout }: StationProps) {
     const place = world.place;
     if (place?.segment.station.slug !== "opening") return;
     const { notes, seconds } = place.segment;
-    steps.current.forEach((g, i) => { if (g) g.position.y = sink((place.u - notes[i].at) * seconds, GIVE_WAY) + letters.depth(i, 0.55); });
+    steps.current.forEach((g, i) => { if (g) g.position.y = sink((place.u - notes[i].at) * seconds, GIVE_WAY) + letters.depth(i, 1.1); });
     // So do the arc and the channel, a little.
     if (ring.current) ring.current.position.y = sink((place.u - notes[8].at) * seconds, SETTLE);
     if (way.current) way.current.position.y = sink((place.u - notes[9].at) * seconds, SETTLE);

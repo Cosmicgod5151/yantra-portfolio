@@ -100,6 +100,8 @@ def read_facts(a):
     add("indence.tests", n, f"{n} automated tests", "README.md", "Key results", GH_INDENCE + "README.md")
 
     # Indence: the recorded run --------------------------------------------------------------
+    built = sum(c["kind"] == "supported" for c in data("indence-claims.json")["rows"])
+    add("indence.checker.results", built, f"Built from {built} published results", "public/data/indence-claims.json", "claims of kind supported; every other claim changes one of them")
     run = data("indence-runs.json")["answered"]; f = "public/data/indence-runs.json"
     for k, say in (("fused", "{} passages found"), ("rightPatients", "{} passed the rules for the right patients"), ("chosen", "{} chosen as evidence")):
         add(f"indence.run.{k}", run["funnel"][k], say.format(run["funnel"][k]), f, f"answered.funnel.{k}")

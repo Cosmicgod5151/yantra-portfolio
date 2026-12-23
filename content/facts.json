@@ -127,6 +127,15 @@
       }
     },
     {
+      "id": "indence.checker.results",
+      "value": 25,
+      "say": "Built from 25 published results",
+      "source": {
+        "file": "public/data/indence-claims.json",
+        "where": "claims of kind supported; every other claim changes one of them"
+      }
+    },
+    {
       "id": "indence.checker.accuracy",
       "value": 0.9832,
       "say": "98.3% of claims judged correctly",

@@ -89,3 +89,4 @@
   .title, .part h3 { break-after: avoid; }
   .mark, .table > * { break-inside: avoid; }
 }
+.project img { display: block; width: min(100%, 34em); height: auto; margin-block: .6em; border: 1px solid currentColor; }

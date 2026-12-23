@@ -5,9 +5,11 @@ import { soundOn, toggle } from "@/audio";
 import { useSignal } from "@/engine/signal";
 import { drop, pause, run, running } from "./run";
 
-export function Controls() {
+export function Controls({ stops }: { stops: { slug: string; title: string }[] }) {
   const on = useSignal(soundOn, false), going = useSignal(running, false);
   return (
+    <>
+    <p className="low">This window is small for the night in 3D. <a href="/read">The plain page</a> says it all.</p>
     <div className="corner" data-quiet>
       <button type="button" className="corner-link sound" onClick={toggle}>
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -17,8 +19,11 @@ export function Controls() {
         <span>{on ? "Turn sound off" : "Turn sound on"}</span>
       </button>
       <button type="button" className="corner-link needs-3d runs" onClick={() => (going ? pause() : run())}>{going ? "Pause" : "Let it run"}</button>
+      <button type="button" className="corner-link" popoverTarget="index">Projects</button>
       <a className="corner-link" href="/read">Read instead</a>
+      <nav popover="auto" id="index" className="index" aria-label="Go to">{stops.map((s) => <a key={s.slug} href={`#${s.slug}`}>{s.title}</a>)}</nav>
     </div>
+    </>
   );
 }
 

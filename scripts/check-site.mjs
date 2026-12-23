@@ -142,6 +142,8 @@ const legible = [[SIZES.phone, "/?shoot"], [SIZES.laptop, "/?shoot"], [SIZES.lap
   let stops = [null], count = 0;
   if (path !== "/read") {
     await page.waitForFunction(() => window.__world?.settled(), null, { timeout: 40000 });
+    // Words that aren't lit are cut away to nothing, but they still have a place on the screen.
+    await page.addStyleTag({ content: '[data-light="out"], .unseen { visibility: hidden !important; }' });
     stops = await page.evaluate(() => window.__world.stops.flatMap((s) => [...document.querySelectorAll(`#${s.slug} [data-from]`)].map((b) => s.start + (s.end - s.start) * (Number(b.dataset.from) * 0.5 + Number(b.dataset.to) * 0.5))));
   }
   for (const p of stops) {

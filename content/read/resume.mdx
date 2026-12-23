@@ -3,8 +3,8 @@
 ### Indence, an AI that answers cancer-treatment questions [Code on GitHub](https://github.com/Cosmicgod5151/Indence-Capstone)
 
 - Designed and built a system that searches <Fact id="indence.papers.findable" /> research papers by meaning and by exact word, cites only what it found, and withholds answers that fail a second model’s check.
-- Built a benchmark of <Fact id="indence.search.questions" /> AI-written questions that exposed a fault in my ranking, then fixed it: the right paper now reaches the top ten for <Fact id="indence.search.top10.full" />, up from <Fact id="indence.search.top10.beforeFix" />.
-- Tested the claim checker on <Fact id="indence.checker.claims" /> claims, true and altered results (<Fact id="indence.checker.accuracy" /> judged correctly), and the system on <Fact id="indence.safety.questions" /> safety questions: it refused <Fact id="indence.safety.refused.indence" /> of those it should and answered <Share id="indence.safety.answered" /> it should.
+- Built a benchmark of <Fact id="indence.search.questions" /> AI-written questions that exposed a fault in my ranking, then fixed it: the right paper now reaches the top ten for <Fact id="indence.search.top10.full" /> of the same questions, up from <Fact id="indence.search.top10.beforeFix" />.
+- Tested the claim checker on <Fact id="indence.checker.claims" /> claims built from <Fact id="indence.checker.results" /> published results (<Fact id="indence.checker.accuracy" /> judged correctly), and the system on <Fact id="indence.safety.questions" /> safety questions: it refused <Fact id="indence.safety.refused.indence" /> of those it should and answered <Share id="indence.safety.answered" /> it should.
 - Cut search and ranking from about <Fact id="indence.speed.before" /> seconds (old logs) to <Fact id="indence.speed.after" /> (later queries) and wrote <Fact id="indence.tests" /> automated tests.
 - Python, FastAPI, Next.js, PyTorch, Qdrant, SQLite, BGE-M3, Gemini, Docker.
 
@@ -13,7 +13,7 @@
 ### Aircraft damage detector [Code on GitHub](https://github.com/Cosmicgod5151/Aircraft_AI)
 
 - Trained YOLOv8n to find five kinds of damage on aircraft skin. The best model reached <Fact id="aircraft.precision" /> precision and <Fact id="aircraft.map50" /> mAP@50, against a target of <Fact id="aircraft.target.map50" />.
-- Two lessons: the training data held <Fact id="aircraft.examples.scratch" /> scratches to <Fact id="aircraft.examples.crack" /> cracks, and a bigger model did worse (<Fact id="aircraft.biggerModel.map50" />).
+- Two lessons: the training data held <Fact id="aircraft.examples.scratch" /> scratches to <Fact id="aircraft.examples.crack" /> cracks, and a bigger model reached only <Fact id="aircraft.biggerModel.map50" />.
 
 ### Drowsiness detector
 

@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <>
       <Driver stops={stops} />
-      <div className="ui"><Controls /><Scale stops={stops} /></div>
+      <div className="ui"><Controls stops={stops} /><Scale stops={stops} /></div>
       <main>
         {stations.map((s, i) => {
           const Words = words[s.slug];

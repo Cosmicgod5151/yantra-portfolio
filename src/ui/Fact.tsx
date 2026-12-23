@@ -12,7 +12,7 @@ export function Fact({ id, children }: { id: string; children?: ReactNode }) {
   const { source } = fact;
   return (
     <>
-      <button type="button" className="fact" data-fact={id} popoverTarget={key} style={{ anchorName: `--${key}` } as never}>{children ?? factText(fact)}</button>
+      <button type="button" className="fact" data-fact={id} popoverTarget={key} style={{ anchorName: `--${key}` } as never}>{children ?? factText(fact)}<span className="unseen">, show source</span></button>
       <span popover="auto" id={key} role="note" className="source" style={{ positionAnchor: `--${key}` } as never} data-source={id}>
         <span className="source-say">{fact.say}</span>
         <span className="source-from">Source: {source.file}{source.where ? `, ${source.where}` : ""}</span>

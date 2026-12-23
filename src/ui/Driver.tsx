@@ -4,6 +4,7 @@ import Lenis from "lenis";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { clamp, find, lerp } from "@/engine/math";
 import { hourAt } from "@/engine/night";
+import { door } from "./door";
 import { world } from "@/engine/world";
 import * as sound from "@/audio";
 import { pause, runStep, running } from "./run";
@@ -15,11 +16,6 @@ export interface Stop { slug: string; title: string; start: number; end: number;
 /** Pairs of scroll position and progress, both rising. */
 let ys: number[] = [0, 1], ps: number[] = [0, 1];
 const progressAt = (y: number) => { const i = Math.min(find(ys, y), ys.length - 2); return clamp(lerp(ps[i], ps[i + 1], clamp((y - ys[i]) / (ys[i + 1] - ys[i] || 1)))); };
-/** Where a visitor who jumps to a station should arrive: at its first words, not on the way in. */
-function door({ slug, start, end }: Stop) {
-  const beat = document.getElementById(slug)?.querySelector<HTMLElement>("[data-from]"), from = Number(beat?.dataset.from ?? 0), to = Number(beat?.dataset.to ?? 0);
-  return start === 0 ? 0 : start + (end - start) * (from + (to - from) * 0.3) + 1e-4;
-}
 export const scrollFor = (p: number) => { const i = Math.min(find(ps, p), ps.length - 2); return lerp(ys[i], ys[i + 1], clamp((p - ps[i]) / (ps[i + 1] - ps[i] || 1e-9))); };
 
 /** Every block of words: where it stands still, how much of it is lit, and whether it is on its way out. */
@@ -31,25 +27,19 @@ const SWEEP = 0.6;
  * screen and brings them in; later a shadow with the same edge takes them away, left to right, the way
  * it would on a sundial. Once started, a sweep always finishes, so no word is ever left cut in half.
  */
-function light(y: number, dt: number, band: HTMLElement | null) {
+function light(y: number, dt: number) {
   const early = innerHeight * 0.15;
-  let changed = false, sweep = "";
+  let changed = false;
   for (const b of beats) {
-    const goal = y > b.from - early && y < b.to + early ? 1 : 0;
+    const goal = y > b.from - early && y < b.to + early / 3 ? 1 : 0;
     if (b.lit === 0 || b.lit === 1) b.leaving = y > (b.from + b.to) / 2;
     b.lit = dt ? clamp(b.lit + Math.sign(goal - b.lit) * (dt / SWEEP)) : goal;
-    const e = (b.leaving ? 1 - b.lit : b.lit) * 122, moving = b.lit > 0 && b.lit < 1, state = b.lit ? "in" : "out";
+    const e = (b.leaving ? 1 - b.lit : b.lit) * 122, state = b.lit ? "in" : "out";
     const clip = b.lit === 1 ? "none" : !b.lit ? "polygon(0 0, 0 0, 0 0)" : b.leaving ? `polygon(${e - 22}% 0, 130% 0, 130% 100%, ${e}% 100%)` : `polygon(0 0, ${e - 22}% 0, ${e}% 100%, 0 100%)`;
     const move = !b.lit ? "none" : y < b.from ? `0 ${(y - b.from).toFixed(1)}px` : y > b.to ? `0 ${(y - b.to).toFixed(1)}px` : "none";
     if (b.el.style.clipPath !== clip) b.el.style.clipPath = clip;
     if (b.el.style.translate !== move) b.el.style.translate = move;
-    if (moving) sweep = `${b.leaving ? "shade" : "shine"}|polygon(${e - 36}% 0, ${e - 22}% 0, ${e}% 100%, ${e - 14}% 100%)`;
     if (b.state !== state) { b.el.dataset.light = b.state = state; changed = true; }
-  }
-  if (band) {
-    const [kind, clip] = sweep.split("|");
-    if (band.dataset.kind !== (kind || "off")) band.dataset.kind = kind || "off";
-    if (clip) band.style.clipPath = clip;
   }
   return changed;
 }
@@ -62,7 +52,7 @@ function measure(stops: Stop[]) {
   stops.forEach((s, i) => {
     const section = document.getElementById(s.slug);
     if (!section) return;
-    if (i) pairs.push([top(section) - innerHeight / 2, s.start]);
+    if (i) pairs.push([top(section) - innerHeight * 0.2, s.start]);
     section.querySelectorAll<HTMLElement>("[data-from]").forEach((beat) => {
       const stay = beat.firstElementChild as HTMLElement, y = top(beat), end = y + Math.max(1, beat.offsetHeight - stay.offsetHeight);
       const was = old.find((x) => x.el === stay);
@@ -99,7 +89,7 @@ export function hasWebGL() {
 
 export function Driver({ stops }: { stops: Stop[] }) {
   const [Stage, setStage] = useState<ComponentType<{ onFail: () => void }> | null>(null);
-  const box = useRef<HTMLDivElement>(null), band = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const query = new URLSearchParams(location.search), root = document.documentElement;
@@ -131,7 +121,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
       box.current.style.opacity = "0";
       setTimeout(() => { world.seek(stillAt); if (box.current) box.current.style.opacity = "1"; }, 200);
     };
-    const fit = () => { measure(stops); lenis?.resize(); light(scrollY, 0, band.current); read(); };
+    const fit = () => { measure(stops); lenis?.resize(); light(scrollY, 0); read(); };
     const seek = (p: number) => {
       held = p;
       const y = scrollFor(p);
@@ -146,8 +136,14 @@ export function Driver({ stops }: { stops: Stop[] }) {
       const link = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]'), s = link && stops.find((x) => "#" + x.slug === link.getAttribute("href"));
       if (!s || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
+      link.closest<HTMLElement>("[popover]")?.hidePopover();
       world.glide?.(door(s), 1.6);
       history.replaceState(null, "", "#" + s.slug);
+      // The keyboard goes along: the next Tab starts at the words you came for.
+      setTimeout(() => {
+        const title = document.getElementById(s.slug)?.querySelector<HTMLElement>("h1, h2, h3");
+        if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
+      }, world.reduced ? 60 : 1700);
     };
     addEventListener("click", travel);
     world.glide = (p, seconds) => {
@@ -180,13 +176,14 @@ export function Driver({ stops }: { stops: Stop[] }) {
       } else if (wasRunning) requestAnimationFrame(() => { held = null; });
       wasRunning = auto !== null;
       lenis?.raf(t);
-      if (light(scrollY, world.still || world.reduced ? 0 : dt, band.current)) hush();
+      if (light(scrollY, world.still || world.reduced ? 0 : dt)) hush();
       world.step(dt);
       sound.tick(dt);
       last = t;
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
+    root.dataset.driven = "";
     fit();
     const sizes = new ResizeObserver(fit);
     sizes.observe(document.querySelector("main")!);
@@ -262,7 +259,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
     };
   }, [stops]);
 
-  return <><div className="sweep" ref={band} data-kind="off" aria-hidden="true" /><div className="stage" ref={box} aria-hidden="true">{Stage && <Stage onFail={() => { document.documentElement.dataset.world = "off"; setStage(null); }} />}</div></>;
+  return <div className="stage" ref={box} aria-hidden="true">{Stage && <Stage onFail={() => { document.documentElement.dataset.world = "off"; setStage(null); }} />}</div>;
 }
 
 /** The still picture for a place in the night: the middle of the block of words we are in. */

@@ -6,6 +6,7 @@ import { coming, startUnlessMuted } from "@/audio";
 import { runAt, runLength, runTime } from "@/engine/run";
 import { signal } from "@/engine/signal";
 import { world } from "@/engine/world";
+import { door } from "./door";
 
 export const running = signal(false);
 let seconds = 0, until = 1;
@@ -38,7 +39,8 @@ export function drop() {
   world.jump?.(0);
   seconds = 0;
   patience = 1.5;
-  until = world.night.segments[0].end;
+  // Its last hop leads down to the first project's words, so nobody is left looking at an empty terrace.
+  until = world.night.segments[1] ? door({ slug: world.night.segments[1].station.slug, start: world.night.segments[1].start, end: world.night.segments[1].end }) : 1;
   running.set(true);
   startUnlessMuted();
 }

@@ -11,6 +11,14 @@ export const ASKED: Record<Question, string> = { answered: runs.answered.questio
 const REASON: Record<Exclude<Question, "answered">, string> = { zorvatinib: by("unknown_entity").reason, patient: by("phi").reason, paneer: by("out_of_scope").reason };
 const REAL = "public/data/indence-runs.json";
 
+/** The same news for people who don't see the marble stop. */
+const TOLD: Record<Question, string> = {
+  answered: "This question goes all the way down and is answered.",
+  patient: "This question is stopped at Level 1, the privacy gate.",
+  paneer: "This question is stopped at Level 2: it is not about cancer treatment.",
+  zorvatinib: "This question is stopped at Level 3: no study mentions this drug.",
+};
+
 export function Choice() {
   const now = useSignal(question, "answered" as Question);
   return (
@@ -22,6 +30,7 @@ export function Choice() {
           <span>{ASKED[q]}</span>
         </label>
       ))}
+      <p role="status" className="unseen">{TOLD[now]}</p>
     </fieldset>
   );
 }

@@ -14,6 +14,6 @@ const arteniq: Station = {
   room: "open", skills: ["Next.js", "GSAP", "Lenis"],
   claims: [{ text: "Decisions an editor makes every second:", factId: "arteniq.frames" }],
   poster: "/posters/arteniq", posterAt: KEY_AT[0] - 0.02,
-  tall: { camera: [key(0.11, TALL, [40.5, 41], 0.36), key(0.92, TALL, [40.5, 41], 0.36)] },
+  tall: { camera: [key(0.11, TALL, [40.5, 46.5], 0.36), key(0.92, TALL, [40.5, 46.5], 0.36)] },
 };
 export default arteniq;

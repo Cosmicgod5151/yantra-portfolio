@@ -24,5 +24,5 @@ export function Controls() {
 
 /** Turns sound on, drops the star and hands the night back once it has hopped down the name. */
 export function DropButton() {
-  return <button type="button" className="block-button needs-3d" onClick={(e) => { if (e.detail) e.currentTarget.blur(); drop(); }}>Drop the marble</button>;
+  return <button type="button" className="block-button needs-3d drop" onClick={(e) => { if (e.detail) e.currentTarget.blur(); drop(); }}>Drop the marble</button>;
 }

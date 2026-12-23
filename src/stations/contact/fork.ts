@@ -1,33 +1,13 @@
 // What the visitor has chosen, shared by the page and the 3D, and how heavy stone answers it.
 import * as THREE from "three";
 import type { Layout } from "@/engine/contract";
-import { clip, touch } from "@/audio";
 import { clamp, lerp, smooth } from "@/engine/math";
-import { signal } from "@/engine/signal";
 import { world } from "@/engine/world";
-import { pause } from "@/ui/run";
+import { near, side, type Side } from "./side";
 import type { Guided } from "@/engine/Marble";
 import { FORK, JOURNEY, SWING, TIP, YAW, dip, fly, grown, lean, runUp, seat, settle } from "./plan";
 import { RADIUS } from "@/engine/track";
 
-export type Side = "hiring" | "website";
-export const side = signal<Side | null>(null);
-/** The side somebody is pointing at: the crescent leans a little towards it, to show what a press would do. */
-const near = signal<Side | null>(null);
-export const hint = (to: Side | null) => { near.set(to); world.stir(0.2); };
-/** Tips the crescent. It is the visitor's marble now, so a night that runs by itself stops here. */
-export function choose(to: Side) {
-  if (side.value === to) return;
-  pause();
-  side.set(to);
-  world.stir(0.2);
-  // Stone gives way, then the marble arrives on the other side.
-  const pan = to === "hiring" ? -0.6 : 0.6;
-  clip("thud", 0.2, 0.8, pan / 2);
-  clearTimeout(arriving);
-  arriving = setTimeout(() => touch({ voice: "brass", step: to === "hiring" ? 2 : 4, force: 0.5, pan }), 620);
-}
-let arriving: ReturnType<typeof setTimeout> | undefined;
 const way = (s: Side | null) => (s === "hiring" ? -1 : s === "website" ? 1 : 0);
 const goal = () => TIP * (way(side.value) + 0.16 * (way(near.value) - way(side.value)) * (near.value ? 1 : 0));
 

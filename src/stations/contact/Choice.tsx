@@ -3,7 +3,7 @@
 // The words that belong to a side are shown by CSS alone (see words.css), so they work without scripts too.
 import { useId, type ReactNode } from "react";
 import { useSignal } from "@/engine/signal";
-import { choose, hint, side, type Side } from "./fork";
+import { choose, hint, side, type Side } from "./side";
 
 export const SIDES: { id: Side; name: string }[] = [{ id: "hiring", name: "I’m hiring" }, { id: "website", name: "I need a website" }];
 

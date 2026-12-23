@@ -13,7 +13,7 @@ import { FOV, aim, skyPlane, viewAt, type View } from "./lens";
 import { Marble } from "./Marble";
 import { Night } from "./night";
 import { SKY, blend } from "./palette";
-import { quality, watchFrames } from "./quality";
+import { quality, rescue, watchFrames } from "./quality";
 import { useSignal } from "./signal";
 import { Sky, skyUniforms } from "./Sky";
 import { ShadowPass, setTime, shared } from "./toon";
@@ -123,7 +123,22 @@ function Standing({ slug }: { slug: string }) {
 function Stations({ night }: { night: Night }) {
   const [here, setHere] = useState(() => world.place?.segment.index ?? 0);
   useEffect(() => world.listen(() => { const i = world.place?.segment.index ?? 0; setHere((old) => (old === i ? old : i)); }), []);
-  return night.segments.filter((s) => Math.abs(s.index - here) <= 1).map((s) => {
+  // The one in view first. The others follow in quiet moments, so the first seconds stay smooth.
+  const [reach, setReach] = useState(world.still || world.reduced ? 1 : 0);
+  useEffect(() => {
+    if (reach) return;
+    const quiet = (f: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 1200 }) : setTimeout(f, 300));
+    let gone = false;
+    const off = world.listen(() => {
+      if (!world.ready) return;
+      off();
+      quiet(() => { if (!gone) setReach(1); });
+      // The rest of the night is fetched ahead, so a lost connection doesn't stop it.
+      if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) setTimeout(() => { for (const get of Object.values(scenes)) quiet(() => { if (!gone) get().catch(() => {}); }); }, 5000);
+    });
+    return () => { gone = true; off(); };
+  }, [reach]);
+  return night.segments.filter((s) => Math.abs(s.index - here) <= reach).map((s) => {
     const Part = parts[s.station.slug];
     return (
       <Suspense key={s.station.slug} fallback={null}>
@@ -156,7 +171,7 @@ export default function Stage({ onFail }: { onFail: () => void }) {
         flat linear frameloop="always" dpr={[Math.min(1, dpr), dpr]}
         gl={{ antialias: true, alpha: false, stencil: false, powerPreference: "high-performance" }}
         camera={{ manual: true, fov: FOV, near: 1, far: 1000 } as never}
-        onCreated={({ gl }) => { gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); onFail(); }); }}
+        onCreated={({ gl }) => { gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; rescue.now = onFail; gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); onFail(); }); }}
       >
         <Loop night={night} />
         <Sky />

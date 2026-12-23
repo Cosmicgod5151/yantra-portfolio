@@ -7,7 +7,8 @@ const config = {
   poweredByHeader: false,
   // Keep the dev server from writing its own AGENTS.md into the project. It takes both settings.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  // The styles travel inside the page, so the first words wait for nothing else.
+  experimental: { agentUpgrade: false, inlineCss: true },
   // Parallel copies of the code live in .claude/worktrees: keep each build inside its own folder.
   turbopack: { root: import.meta.dirname },
   outputFileTracingRoot: import.meta.dirname,

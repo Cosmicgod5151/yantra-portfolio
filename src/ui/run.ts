@@ -12,9 +12,15 @@ let seconds = 0, until = 1;
 /** How long the star may still wait for the sound, so its first note is never late or lost. */
 let patience = 0;
 
+/** A press that came before the 3D did is kept, and carried out as soon as it stands. */
+function whenReady(act: () => void) {
+  const off = world.listen(() => { if (world.ready && world.night) { off(); act(); } });
+}
+
 /** Runs from here, or from the start if the night is over. to is the progress to stop at. */
 export function run(to = 1) {
-  if (!world.night || world.reduced) return;
+  if (world.reduced) return;
+  if (!world.night || !world.ready) return whenReady(() => run(to));
   if (world.progress >= 0.9995) world.jump?.(0);
   seconds = runTime(world.night, world.progress >= 0.9995 ? 0 : world.progress);
   patience = seconds < 0.5 ? 1.5 : 0;
@@ -28,8 +34,8 @@ export function drop() {
   startUnlessMuted();
   // With reduced motion nothing travels: the letters play the tune where they stand.
   if (world.reduced) { dispatchEvent(new Event("play-tune")); return; }
+  if (!world.night || !world.ready) return whenReady(drop);
   world.jump?.(0);
-  if (!world.night) return;
   seconds = 0;
   patience = 1.5;
   until = world.night.segments[0].end;

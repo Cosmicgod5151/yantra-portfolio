@@ -22,7 +22,7 @@ import { Beat } from "@/ui/Beat";
 import { Fact } from "@/ui/Fact";
 import { Choice, Proof, Reached } from "./Choice";
 import { Count } from "./Counts";
-import { Labels } from "./Labels";
+import { Labels } from "./LabelsLater";
 import { Stars } from "./Stars";
 import { BEATS } from "./station";
 import { CloseDoor, Flip, LogLine, Room, SideDoor, Switch } from "./Stories";

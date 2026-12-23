@@ -85,9 +85,13 @@ function measure(stops: Stop[]) {
   if (ps[ps.length - 1] < 1) { if (ys[ys.length - 1] >= end - 1) ps[ps.length - 1] = 1; else { ys.push(Math.max(1, end)); ps.push(1); } }
 }
 
+/** Signs that somebody is here. */
+const SIGNS = ["pointermove", "pointerdown", "touchstart", "wheel", "keydown", "scroll"];
+
+/** A graphics chip, that is. Drawing this world on the processor alone would freeze the page. */
 export function hasWebGL() {
   try {
-    const gl = document.createElement("canvas").getContext("webgl2");
+    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
     return !!gl;
   } catch { return false; }
@@ -198,6 +202,10 @@ export function Driver({ stops }: { stops: Stop[] }) {
       if (lenis) lenis.scrollTo(y, { duration: 0.5, force: true }); else scrollTo({ top: y, behavior: "instant" });
     };
     addEventListener("focusin", focus);
+    // The sounds are fetched when a hand comes near a button that makes sound, not before.
+    const near = (e: Event) => { if ((e.target as Element).closest?.(".sound, .drop")) { sound.warm(); removeEventListener("pointerover", near); removeEventListener("focusin", near); } };
+    addEventListener("pointerover", near);
+    addEventListener("focusin", near);
     document.fonts?.ready.then(fit);
     if (location.hash) { const s = stops.find((x) => "#" + x.slug === location.hash); if (s) seek(door(s)); }
 
@@ -211,17 +219,28 @@ export function Driver({ stops }: { stops: Stop[] }) {
 
     // Words first. The 3D comes after, and only if this browser can draw it.
     let gone = false;
-    if (query.get("3d") === "off" || !hasWebGL()) root.dataset.world = "off";
+    if (query.get("3d") === "off" || (query.get("3d") !== "on" && !hasWebGL())) root.dataset.world = "off";
     else {
       const start = () => Promise.all([import("@/engine/Stage"), import("@/engine/quality")]).then(([m, q]) => {
         if (gone) return;
         if (query.has("quality")) q.setQuality(query.get("quality") as "low"); else q.chooseQuality();
         setStage(() => m.default);
-        if (!world.still) setTimeout(sound.warm, 2500);
       }).catch(() => { root.dataset.world = "off"; });
-      // The words and the picture must be on screen before the heavy work begins.
-      const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(() => start(), { timeout: 1500 }) : setTimeout(start, 200));
-      if (world.still) start(); else if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });
+      // The words and the still picture come first and answer at once. The heavy work begins with the visitor's
+      // first move, or after a few quiet seconds.
+      let begun = false;
+      const begin = () => {
+        if (begun || gone) return;
+        begun = true;
+        for (const e of SIGNS) removeEventListener(e, begin);
+        void start();
+      };
+      if (world.still) begin();
+      else {
+        for (const e of SIGNS) addEventListener(e, begin, { passive: true });
+        const later = () => setTimeout(begin, 3500);
+        if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
+      }
     }
     const off = world.listen(() => {
       if (world.ready && root.dataset.world !== "on") root.dataset.world = "on";
@@ -235,6 +254,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
       gone = true;
       off(); cancelAnimationFrame(frame); sizes.disconnect(); lenis?.destroy();
       removeEventListener("resize", fit); removeEventListener("scroll", read); removeEventListener("focusin", focus);
+      removeEventListener("pointerover", near); removeEventListener("focusin", near);
       removeEventListener("click", travel);
       world.glide = world.jump = null;
       for (const e of TAKES_OVER) removeEventListener(e, taken);

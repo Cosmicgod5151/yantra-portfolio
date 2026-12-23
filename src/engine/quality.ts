@@ -27,11 +27,20 @@ export function chooseQuality() {
   setQuality(phone ? (cores >= 8 ? 2 : 3) : cores >= 8 ? 0 : 2);
 }
 
-let slow = 0, seen = 0;
+let slow = 0, seen = 0, stalls = 0;
+/** What to do when even the lowest level is hopeless: back to the still pictures. */
+export const rescue: { now: (() => void) | null } = { now: null };
 /** Call every drawn frame with its length in seconds. */
 export function watchFrames(dt: number) {
-  if (world.still || dt > 0.25) return;
+  if (world.still || document.hidden) return;
   if (++seen < 20) return; // the first frames compile shaders
+  // One long frame is a tab coming back. Many are a chip that can't keep up.
+  if (dt > 0.25) {
+    if (++stalls === 4) setQuality(LADDER.length - 1);
+    if (stalls > 12) rescue.now?.();
+    return;
+  }
+  stalls = Math.max(0, stalls - 0.2);
   slow = Math.max(0, slow + (dt > 1 / 42 ? 1 : -0.6));
   if (slow > 26 && rung < LADDER.length - 1) { slow = 0; seen = 0; setQuality(rung + 1); }
 }

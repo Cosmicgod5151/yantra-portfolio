@@ -28,7 +28,7 @@ const on = (k: number, [x, y, z]: V3) => { const at = (l: "wide" | "tall"): V3 =
 const fixedOn = <T,>(make: () => T) => make();
 
 const SLOTS = ["Treatment", "Disease", "Biomarker", "Setting"].map((name, i) => ({ name, label: on(2, [-7.5, SLOT.y(i) + SLOT.h / 2, SLOT.z]), word: on(2, [SLOT.x, SLOT.y(i) + SLOT.h / 2, 2.8]), empty: on(2, [SLOT.x, SLOT.y(i) + SLOT.h / 2, 1.2]) }));
-const LAMPS = [on(3, [-8.2, MAP.at[1] + 1.1, MAP.at[2]]), on(3, [8, MAP.at[1] + 1.35, MAP.at[2] + 1])];
+const LAMPS = [on(3, [-8, MAP.at[1] - 4.4, MAP.at[2] + 1]), on(3, [7.4, MAP.at[1] - 4.9, MAP.at[2] + 1])];
 const BENCH = [["1st", columnX(0)], ["10th", columnX(9)], ["later", columnX(LATER) + 0.5], ["lost", columnX(13)]].map(([name, x]) => ({ name: String(name), at: on(4, [Number(x), 0.52, 3.02]) }));
 const FIRST = on(4, [firstAt[0], 15.2, 2.6]);
 const MARKED = TICKS.map((t) => ({ t, at: on(5, [onRuler(t), 1.25, 2.24]) }));
@@ -55,7 +55,7 @@ export function Labels({ k }: { k: number }) {
         : <Wall key={i} at={s.empty} during={SEEN.words[i]} className="slot-empty">{q === "paneer" ? "nothing" : "not said"}</Wall>; })}
     </>
   );
-  if (k === 3 && stop >= 3) return <><Wall at={LAMPS[0]} during={SEEN.lamps} className="lamp" align="bottom">By meaning</Wall><Wall at={LAMPS[1]} during={SEEN.lampB} className="lamp" align="right">By word</Wall></>;
+  if (k === 3 && stop >= 3) return <><Wall at={LAMPS[0]} during={SEEN.lamps} className="lamp">By meaning</Wall><Wall at={LAMPS[1]} during={SEEN.lampB} className="lamp">By word</Wall></>;
   if (k === 4) return door === 4
     ? <>{BENCH.map(({ name, at: p }) => <Wall key={name} at={p} during={SEEN.first} className="bench" data-real="public/data/indence-ranks.json">{name}</Wall>)}</>
     : stop > 4 ? <Wall at={FIRST} during={SEEN.first} className="first" align="bottom">First result</Wall> : null;

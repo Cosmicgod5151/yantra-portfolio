@@ -13,7 +13,7 @@
 .level h3 { position: absolute; font-size: calc(var(--u) * 1.72); line-height: 1.04; }
 .level .text { position: absolute; font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; }
 .to-right .level h3 { left: calc(50vw - 5 * var(--u)); top: calc(52svh - 14.7 * var(--u)); width: calc(13.2 * var(--u)); }
-.to-right .level .text { left: calc(50vw - 20.5 * var(--u)); top: calc(52svh - 4.7 * var(--u)); width: calc(13.6 * var(--u)); }
+.to-right .level .text { left: calc(50vw - 20.5 * var(--u)); top: calc(52svh - 5.9 * var(--u)); width: calc(13.6 * var(--u)); }
 .to-left .level h3 { left: calc(50vw - 5.9 * var(--u)); top: calc(52svh - 15.4 * var(--u)); width: calc(19 * var(--u)); }
 .to-left .level .text { left: calc(50vw + 7.4 * var(--u)); top: calc(52svh - 1.4 * var(--u)); width: calc(16.4 * var(--u)); }
 
@@ -38,7 +38,7 @@ html[data-at="indence"] .end span { padding: 2px 6px 0; background: var(--rim); 
 .choice input:checked + span { font-weight: 700; }
 
 /* Pressable things in the well: small, flat, vermilion where the hand goes. */
-.chip { min-height: 34px; padding: .22em .7em .16em; border: 2px solid var(--bone); background: none; color: var(--bone); font-weight: 650; line-height: 1.25; cursor: pointer; }
+.chip { min-height: 32px; padding: .16em .6em .1em; border: 2px solid var(--bone); background: none; color: var(--bone); font-weight: 650; line-height: 1.25; cursor: pointer; }
 .chip:hover { background: var(--bone); color: var(--ink); }
 .chip[aria-pressed="true"] { border-color: var(--vermilion); background: var(--deep-vermilion); color: var(--bone); }
 .side-door { display: grid; grid-template-columns: 1.15em 1fr; gap: .6em; align-items: center; min-height: 40px; padding: 0; border: 0; background: none; font-weight: 700; line-height: 1.2; text-align: left; cursor: pointer; }
@@ -50,7 +50,7 @@ html[data-at="indence"] .end span { padding: 2px 6px 0; background: var(--rim); 
 .switch[aria-checked="true"] i { background: var(--vermilion); border-color: var(--vermilion); }
 .switch[aria-checked="true"] i::after { left: calc(100% - 1.15em - 2px); }
 .log { padding: .2em .5em .12em; background: var(--ink); color: var(--bone); font: 600 1em/1.4 ui-monospace, Consolas, monospace; }
-.flip, .weigh-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.flip, .weigh-kinds { display: flex; flex-wrap: wrap; gap: 5px; }
 .weigh { display: flex; flex-direction: column; gap: .5em; }
 .weigh-says:empty { display: none; }
 .proof:has(.weigh-says:not(:empty)) .weigh-rest { display: none; }
@@ -77,34 +77,51 @@ html[data-at="indence"] .end span { padding: 2px 6px 0; background: var(--rim); 
 
 /* The water and the plain. */
 .at-water .level { position: absolute; left: calc(50vw - 17.2 * var(--u)); top: calc(52svh - 15.4 * var(--u)); width: calc(19.5 * var(--u)); font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; }
-.at-water h3, .at-score h3, .at-next h3 { position: static !important; width: auto !important; margin-bottom: .4em; }
-.at-water .text, .at-score .text, .at-next .text { position: static !important; width: auto !important; }
+.at-water h3, .at-score h3, .at-next h3, .at-made h3 { position: static !important; width: auto !important; margin-bottom: .4em; }
+.at-water .text, .at-score .text, .at-next .text, .at-made .text { position: static !important; width: auto !important; }
 .star { border-radius: 50%; }
 .star::after { content: ""; position: absolute; inset: 8%; border: 2px solid var(--vermilion); border-radius: 50%; }
 .star:is(:hover, .open)::after { inset: 0; border-width: 4px; }
 .star-paper { position: fixed; z-index: 3; left: 50%; bottom: 5svh; translate: -50% 0; width: min(38em, calc(100vw - 32px)); padding: 14px 18px 12px; background: var(--bone); color: var(--ink); font-size: 17px; line-height: 1.38; }
 .star-paper a { color: var(--deep-vermilion); font-weight: 700; }
 .at-score .level { position: absolute; left: 65.5vw; top: 11svh; width: min(25em, 28.5vw); font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; }
-.at-next .level { position: absolute; left: 23vw; right: 7vw; top: 10svh; font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); column-gap: 3.4vw; align-content: start; }
-.at-next h3 { grid-column: 1; }
-.at-next .text { grid-column: 1; }
-.tech { grid-column: 2; grid-row: 1 / span 2; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .55em 2vw; }
+.at-next .level, .at-made .level { position: absolute; left: 23vw; right: 7vw; top: 11svh; font-size: max(17px, calc(var(--u) * .7)); line-height: 1.42; }
+.at-next .text { max-width: 33em; }
+.at-next h3, .at-made h3 { font-size: calc(var(--u) * 2.1); }
+.tech { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .62em 3vw; max-width: 50em; }
 .tech dt { font-weight: 800; }
-.tech dd { margin: 0; line-height: 1.3; }
+.tech dd { margin: 0; line-height: 1.32; }
+
+/* A squarish or small screen has no room inside the zigzag: there the words get a block of their own. */
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2), (min-aspect-ratio: 4/5) and (max-width: 1240px) {
+  .to-right .level .text, .to-left .level .text { top: auto; bottom: 4svh; width: min(40vw, 25em); padding: 16px 18px 14px; background: var(--ink); }
+  .to-right .level .text { left: 3vw; }
+  .to-left .level .text { left: auto; right: max(9svh, 9vw); }
+  .at-pick .level { width: min(33em, 41vw); }
+}
+@media (min-aspect-ratio: 4/5) and (max-height: 520px) {
+  .level .proof > p, .well .safety, .well-more { display: none; }
+  .level .text, .choice, .at-intro .level { font-size: 16px; line-height: 1.3; }
+  .choice label { padding: 1px 0; }
+}
+
+/* Without the 3D the words stand on plain blocks over the still picture. */
+html[data-world="off"] .well .level > :is(h3, .text, .choice) { background: var(--ink); box-shadow: 0 0 0 14px var(--ink); }
 
 @media (max-aspect-ratio: 4/5) {
-  .level, .at-intro .level, .at-pick .level, .at-water .level, .at-score .level, .at-next .level { position: absolute; left: 16px; right: 16px; top: auto; bottom: max(58px, 7svh); width: auto; font-size: clamp(17px, 2.3vw, 24px); line-height: 1.36; }
+  .level, .at-intro .level, .at-pick .level, .at-water .level, .at-score .level, .at-next .level, .at-made .level { position: absolute; left: 16px; right: 16px; top: auto; bottom: max(58px, 7svh); width: auto; font-size: clamp(17px, 2.3vw, 24px); line-height: 1.36; }
   .level h3, .to-right .level h3, .to-left .level h3 { position: static; width: auto; font-size: clamp(26px, 7.2vw, 52px); font-stretch: 92%; margin-bottom: .3em; }
   .level .text, .to-right .level .text, .to-left .level .text { position: static; width: auto; font-size: 1em; line-height: 1.36; }
   .well .text > * + *, .well .proof > * + * { margin-top: .5em; }
   .at-intro h2 { font-size: 13vw; }
-  .at-pick .level { bottom: auto; top: 50svh; }
+  .at-pick .level { bottom: auto; top: 50svh; right: auto; width: min(100vw - 32px, 33em); }
   .choice legend { max-width: 11em; }
   .at-intro .well-more { display: none; }
   .choice { font-size: 17px; }
   .choice legend { font-size: 1.35em; }
   .cut { font-size: max(16.5px, calc(var(--unit) * .68px)); line-height: 1.2; }
   .cut > div { width: calc(var(--unit) * 15.4px); }
-  .at-next .level { display: block; }
-  .tech { margin-top: 1em; gap: .35em 14px; font-size: 16px; }
+  .at-next h3, .at-made h3 { font-size: clamp(26px, 7.2vw, 52px); }
+  .tech { gap: .5em 16px; font-size: 17px; }
+  .text:has(.weigh-says:not(:empty)) > p { display: none; }
 }

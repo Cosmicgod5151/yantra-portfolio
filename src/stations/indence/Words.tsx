@@ -3,6 +3,7 @@ import Appraise from "@content/stations/indence/appraise.mdx";
 import Buried from "@content/stations/indence/buried.mdx";
 import GateWords from "@content/stations/indence/gate.mdx";
 import HalfSearch from "@content/stations/indence/half-search.mdx";
+import MadeOf from "@content/stations/indence/made-of.mdx";
 import Intro from "@content/stations/indence/intro.mdx";
 import Next from "@content/stations/indence/next.mdx";
 import Rank from "@content/stations/indence/rank.mdx";
@@ -35,6 +36,7 @@ const parts = {
   Text: ({ children }: { children?: ReactNode }) => <div className="text">{children}</div>,
   Share: ({ id }: { id: string }) => <Fact id={id}>{shareText(id)}</Fact>,
   Count, Safety, SideDoor, Weigh, Switch, LogLine, CloseDoor,
+  Tech: () => <Tech tools={TECH} />,
   Credit: () => <><p className="credit">Designed and built by Ashirwad Pratap Singh.</p><Safety /></>,
   Flip: () => <Flip before={<Count id="topTenBefore" />} after={<Count id="topTenAfter" />} better={<Fact id="indence.ranks.better" />} worse={<Fact id="indence.ranks.worse" />} />,
 };
@@ -67,7 +69,8 @@ export default function Words() {
       <Stars />
       {beat("score", 0.9, "at-score", <Scores components={parts} />)}
       <Labels k={8} />
-      {beat("next", 0.6, "at-next", <><Next components={parts} /><Tech tools={TECH} /></>)}
+      {beat("next", 0.6, "at-next", <Next components={parts} />)}
+      {beat("made", 0.5, "at-made", <MadeOf components={parts} />)}
     </>
   );
 }

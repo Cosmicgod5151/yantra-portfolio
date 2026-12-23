@@ -55,7 +55,7 @@ function make({ left, right, drop, last, window }) {
 /** @typedef {ReturnType<typeof make>} Plan */
 
 export const PLAN = {
-  wide: make({ left: [2.5, 25], right: [51, 74], drop: 15.4, last: 11, window: [54, 33.75] }),
+  wide: make({ left: [2.5, 25], right: [51, 74], drop: 15.4, last: 14, window: [54, 33.75] }),
   tall: make({ left: [2.5, 23.5], right: [39.5, 60.5], drop: 14, last: 22, window: [21, 45.5] }),
 };
 
@@ -74,5 +74,5 @@ export const POOL = { left: 2.5, right: 62, back: 0, front: 34 };
 /** @type {{ wide: [number, number][], tall: [number, number][] }} */
 export const SEVEN = {
   wide: [[-0.52, -0.3], [-0.3, 0.12], [-0.06, -0.38], [0.12, 0.2], [0.34, -0.12], [0.55, 0.3], [0.7, -0.34]],
-  tall: [[-0.76, -0.42], [-0.64, 0.1], [-0.42, -0.5], [-0.36, 0.26], [-0.12, -0.2], [0.02, 0.42], [0.1, -0.52]],
+  tall: [[-0.66, -0.44], [-0.6, 0.12], [-0.36, -0.52], [-0.34, 0.26], [-0.08, -0.2], [0, 0.44], [0.16, -0.5]],
 };

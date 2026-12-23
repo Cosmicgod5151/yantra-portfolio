@@ -45,8 +45,9 @@ const rows = claims.rows;
 /** How the scales answer a press: the tilt of the beam (in radians, claim side down is positive) and where the claim is. */
 function answer(verdict: string, t: number) {
   if (verdict === "supported") return { tilt: 0.16 * Math.exp(-3.2 * t) * Math.cos(9 * t) * smooth(0.18, 0.3, t), gone: 0 };
-  if (verdict === "contradicted") { const down = smooth(0.25, 0.75, t) * (1 - smooth(1.3, 1.9, t)); return { tilt: 0.3 * down, gone: Math.max(0, t - 0.8) }; }
-  return { tilt: -0.24 * smooth(0.25, 0.9, t) * (1 + 0.12 * Math.exp(-3 * t) * Math.sin(9 * t)), gone: 0 };
+  // The false weight pulls its pan down and slides off. Then the pan swings up, empty, over the open door.
+  if (verdict === "contradicted") return { tilt: 0.3 * smooth(0.25, 0.75, t) - 0.54 * smooth(0.95, 1.6, t) * (1 + 0.1 * Math.exp(-3 * Math.max(0, t - 1.6)) * Math.sin(9 * t)), gone: Math.max(0, t - 0.8) };
+  return { tilt: -0.2 * smooth(0.25, 0.9, t) * (1 + 0.12 * Math.exp(-3 * t) * Math.sin(9 * t)), gone: 0 };
 }
 
 export function Scales({ layout }: { layout: Layout }) {
@@ -65,11 +66,12 @@ export function Scales({ layout }: { layout: Layout }) {
     arm.current!.rotation.z = a;
     for (const [g, side] of [[left, -1], [right, 1]] as const) g.current!.position.set(PIVOT[0] + Math.cos(a) * ARM * side, PIVOT[1] + Math.sin(a) * ARM * side, PIVOT[2] + 0.1);
     // The door in the floor opens for a claim that falls.
-    const open = row?.verdict === "contradicted" ? smooth(0.5, 0.8, dropped.since) * (1 - smooth(1.7, 2.3, dropped.since)) : 0;
+    const open = row?.verdict === "contradicted" ? smooth(0.45, 0.75, dropped.since) : 0;
     leaves.current.forEach((g, i) => { if (g) g.rotation.z = (i ? 1 : -1) * open * 1.45; });
     const [x, y, z] = p.stand(7), l = left.current!.position, r = right.current!.position, top = -HANG + 0.36 + LOAD.h / 2;
     onPans.study.splice(0, 3, x + l.x, y + l.y + top, z + l.z + 0.9);
-    onPans.claim.splice(0, 3, x + r.x, y + r.y + top, z + r.z + 0.9);
+    // The words go with the claim: once it has slid off, there is nothing left to read.
+    onPans.claim.splice(0, 3, x + r.x, now.gone > 0 ? -9999 : y + r.y + top, z + r.z + 0.9);
   });
   return (
     <>

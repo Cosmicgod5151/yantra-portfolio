@@ -12,7 +12,7 @@ const m = MARKS.wide;
 export const BEATS = {
   intro: [0.018, 0.036], pick: [0.054, m.out0 - 0.004],
   ...Object.fromEntries(LEVELS.map((k) => ["level" + k, [m["in" + k], m["out" + k] - 0.003]])),
-  water: [m.in8, m.quay + 0.012], score: [m.quay + 0.048, m.quay + 0.072], next: [0.958, 0.971], made: [0.985, 1],
+  water: [m.in8, m.quay + 0.012], score: [m.quay + 0.026, m.quay + 0.045], next: [0.94, 0.949], made: [0.961, 0.97],
 } as Record<string, [number, number]>;
 
 function cameras(p: Plan, tall: boolean): CameraKey[] {
@@ -28,8 +28,8 @@ function cameras(p: Plan, tall: boolean): CameraKey[] {
     keys.push(...(tall ? both(early, mid, 0, 0.6, w, h) : p.isRight(k) ? both(early, t, 3.7, -2, w, h) : both(early, t, -6, -2.6, w, h)));
   }
   const quay: V3 = [p.left[1], p.floor(8), p.lane(8)];
-  if (tall) keys.push(...both(B.water, quay, 2, 6, 34, 73.7), ...both(B.score, [117.5, p.plain, 40], 0, 4, 40, 86.7, 0.3), ...both(B.next, [p.out[0] - 8, p.plain, 56], 0, 21, 34, 73.7, 0.18));
-  else keys.push(...both(B.water, quay, -12, 1.5, 72, 45), ...both(B.score, [117.5, p.plain, 40], -11.8, -9.5, 66, 41.25, 0.55), ...both(B.next, [p.out[0], p.plain, 56], -4, -15, 70, 43.75, 0.6));
+  if (tall) keys.push(...both(B.water, quay, 2, 6, 34, 73.7), ...both(B.score, [117.5, p.plain, 40], 0, 4, 40, 86.7, 0.3), ...both([B.next[0], B.made[1]], [p.out[0] - 8, p.plain, 56], 9.5, 23, 34, 73.7, 0.16));
+  else keys.push(...both(B.water, quay, -12, 1.5, 72, 45), ...both(B.score, [117.5, p.plain, 40], -11.8, -9.5, 66, 41.25, 0.55), ...both([B.next[0], B.made[1]], [p.out[0], p.plain, 56], -2, -15.5, 70, 43.75, 0.6));
   return keys;
 }
 

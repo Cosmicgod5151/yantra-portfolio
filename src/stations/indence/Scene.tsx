@@ -48,7 +48,9 @@ export default function Scene({ layout }: StationProps) {
       <Score layout={layout} />
       <Carried layout={layout} />
       <Cues layout={layout} />
-      <Terrace from={p.left[0]} to={p.out[0] + 2.5} y={p.plain} front={112} back={24} drop={60} />
+      <Terrace from={p.left[0]} to={p.out[0] + 2.5} y={p.plain} front={112} back={46} drop={60} />
+      {/* The ground under the towers catches their shadows. Only a top: a side would stand like a wall behind the next station. */}
+      <Building layers={SEEN} userData={{ floor: true }} deps={[p]} make={(m) => m.add(new THREE.PlaneGeometry(p.out[0] - 24, 24).rotateX(-Math.PI / 2).translate((p.out[0] - 24) / 2, p.plain, 34.02), "floor")} />
     </>
   );
 }

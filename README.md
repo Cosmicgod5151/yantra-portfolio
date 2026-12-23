@@ -2,13 +2,15 @@
 
 The portfolio of [Ashirwad Pratap Singh](https://www.linkedin.com/in/ashirwadpratap): one night at an observatory that is also a marble machine.
 
+**See it: [ashirwadpratap.vercel.app](https://ashirwadpratap.vercel.app)**
+
 ![The name ASHIRWAD as eight buildings at dusk](public/og.jpg)
 
 A star falls, becomes a marble, and rolls from dusk to sunrise. Every station is a project, and every instrument shows something true about it: a well whose gate stops questions with patient details, an arc the marble can only climb as far as the model really scored, a dial that always says "drowsy" because the network did.
 
-- **The night:** `/`
-- **The plain page**, for people in a hurry: `/read`
-- **How it was made**, with Claude Code: `/making-of`
+- **The night:** [the start](https://ashirwadpratap.vercel.app/)
+- **The plain page**, for people in a hurry: [/read](https://ashirwadpratap.vercel.app/read)
+- **How it was made**, with Claude Code: [/making-of](https://ashirwadpratap.vercel.app/making-of)
 
 ## What is worth a look in the code
 

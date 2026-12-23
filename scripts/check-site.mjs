@@ -75,7 +75,7 @@ const keyboard = [["/?test", "keyboard only, home"], ["/read", "keyboard only, /
       if (groups.has(el.name)) return false;
       groups.add(el.name);
       return true;
-    }).map((el, i) => { el.dataset.tab = i; return `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") || el.textContent || el.name || "").trim().slice(0, 40)}"`; });
+    }).map((el, i) => { el.dataset.tab = i; return `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") || [...(el.labels ?? [])].map((l) => l.textContent).join(" ") || el.textContent || "").trim().slice(0, 40)}"`; });
   });
   const got = new Set(), faint = new Set(), nameless = want.filter((w) => w.endsWith('""'));
   for (let i = 0; i < want.length + 40 && got.size < want.length; i++) {

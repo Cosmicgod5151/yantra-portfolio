@@ -16,7 +16,7 @@ export function Pulse() {
       <div className="pulse-row">
         <span aria-hidden="true">slow</span>
         <div className="pulse-way" style={{ "--v": v } as CSSProperties}>
-          <input id={id} type="range" min={0} max={STEPS} step={1} value={Math.round(v * STEPS)} aria-valuetext={word(v).toLowerCase()} onChange={(e) => give(Number(e.target.value) / STEPS)} />
+          <input id={id} name="pulse" type="range" min={0} max={STEPS} step={1} value={Math.round(v * STEPS)} aria-valuetext={word(v).toLowerCase()} onChange={(e) => give(Number(e.target.value) / STEPS)} />
         </div>
         <span aria-hidden="true">fast</span>
       </div>

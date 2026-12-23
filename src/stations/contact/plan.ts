@@ -92,7 +92,7 @@ function journey(fork: Fork, sun: Flight) {
   carry(TIME.rise, (s) => fly(fork, from, [0, 1], sun, s / TIME.rise));
   const up = track.seconds;
   // The last chord, on D: one note for each heap as it comes to rest, and one for the sun.
-  ([["bowl", "D3", 0.62], ["bowl", "A3", 0.5], ["brass", "D4", 0.5], ["brass", "F#4", 0.42], ["brass", "A4", 0.4], ["glass", "D5", 0.34]] as const)
+  ([["bowl", "D3", 0.78], ["bowl", "A3", 0.64], ["brass", "D4", 0.62], ["brass", "F#4", 0.54], ["brass", "A4", 0.5], ["glass", "D5", 0.42]] as const)
     .forEach(([voice, note, force], i) => ring(up - 0.9 + i * 0.24, { voice, note, force }));
   track.wait(TIME.stay);
   const all = track.seconds;

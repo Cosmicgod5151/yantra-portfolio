@@ -1,0 +1,16 @@
+/* A ready-made station keeps its words on the ground in front, at the left, where nothing else is. */
+.beat.project .beat-stay { justify-content: flex-end; padding-bottom: 7svh; color: var(--text); }
+.project-words { max-width: min(41vw, 32em); font-size: clamp(17px, min(1.35vw, 2.3svh), 30px); line-height: 1.42; }
+.project-words h2 { margin-bottom: .32em; font-size: min(3.7vw, 7svh); font-weight: 800; line-height: 1.02; letter-spacing: -.012em; text-wrap: balance; }
+.project-words :is(p, ul, ol) + :is(p, ul, ol) { margin-top: .6em; }
+.project-words ul { padding-left: 1.1em; }
+.project-words a { font-weight: 700; text-underline-offset: 4px; }
+@media (max-aspect-ratio: 4/5) {
+  .beat.project .beat-stay { padding-bottom: 92px; }
+  .project-words { max-width: none; font-size: 18px; line-height: 1.4; }
+  .project-words h2 { font-size: min(9.6vw, 44px); }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 4/5) {
+  .project-words { max-width: 46vw; font-size: 17px; line-height: 1.25; }
+  .project-words h2 { font-size: 8svh; }
+}

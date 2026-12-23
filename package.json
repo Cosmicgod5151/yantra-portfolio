@@ -25,7 +25,8 @@
     "sound": "node scripts/sound.mjs",
     "resume": "node scripts/resume.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
-    "trace": "node scripts/trace.mjs"
+    "trace": "node scripts/trace.mjs",
+    "add-project": "node scripts/add-project.mjs"
   },
   "dependencies": {
     "@mdx-js/loader": "3.1.1",

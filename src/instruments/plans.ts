@@ -79,7 +79,10 @@ function well(stages: number): Plan {
   return { ...leave(t).done(), room: "well", ...see([X + 2, FLOOR + 8, 0], [50, 30], [42, 34]) };
 }
 
+/** With a shape in the sky the camera steps back and looks higher, so both fit. */
+const higher = (keys: CameraKey[], fit: [number, number], up: number) => keys.map((k) => ({ ...k, look: [k.look[0], k.look[1] + up, k.look[2]] as V3, fit }));
 /** The track, notes and camera of an instrument, to spread into a station. */
-export function plan(kind: Instrument, { stages = 4 } = {}): Plan {
-  return kind === "well" ? well(stages) : { arc, dial, towers, bowl }[kind]();
+export function plan(kind: Instrument, { stages = 4, shape = false } = {}): Plan {
+  const p = kind === "well" ? well(stages) : { arc, dial, towers, bowl }[kind]();
+  return shape ? { ...p, camera: higher(p.camera, [50, 42], 7), tall: { ...p.tall, camera: higher(p.tall!.camera!, [38, 44], 8) } } : p;
 }

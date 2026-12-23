@@ -41,6 +41,7 @@ for (const file of walk("content", /\.mdx$/)) {
   texts++;
   const src = read(file);
   for (const [, id] of src.matchAll(/<Fact\b[^>]*\bid=["{]+([^"}]+)/g)) useFact(id, file);
+  if (src.includes("WRITE THIS")) wrong.push(`${file}: the words aren't written yet`);
   src.split("\n").forEach((line, i) => {
     if (/^\s*(?:import|export)\b/.test(line)) return;
     const words = line.replace(/<Fact\b[^>]*\/>/g, " ").replace(/<[^>]*>/g, " ").replace(/\]\([^)]*\)/g, "]").replace(/\{[^}]*\}/g, " ");

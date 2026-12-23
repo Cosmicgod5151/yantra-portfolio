@@ -9,6 +9,7 @@ import type { Mason } from "@/engine/mason";
 import type { Paint } from "@/engine/palette";
 import { RADIUS, sink } from "@/engine/track";
 import { world } from "@/engine/world";
+import { handOf } from "./hand";
 import { ARC, BOWL, DIAL, FLOOR, OUT, TOWERS, WAY_IN, X, landings, outFrom, type Instrument } from "./plans";
 
 /** The way in, the ground and the way out: the same for every instrument. */
@@ -94,13 +95,16 @@ function landing(m: Mason, stages: number, i: number) {
 }
 
 /** One of the five, in one colour. Parts that the marble lands on give way under it. */
-export function InstrumentScene({ kind, paint = "cobalt", stages = 4 }: Partial<StationProps> & { kind: Instrument; paint?: Paint; stages?: number }) {
-  const parts = kind === "well" ? stages : kind === "towers" ? 2 : 0, groups = useRef<(THREE.Group | null)[]>([]);
+export function InstrumentScene({ station, kind, paint = "cobalt", stages = 4 }: Partial<StationProps> & { kind: Instrument; paint?: Paint; stages?: number }) {
+  const parts = kind === "well" ? stages : kind === "towers" ? 2 : 0, groups = useRef<(THREE.Group | null)[]>([]), whole = useRef<THREE.Group>(null);
   useFrame(() => {
     const place = world.place;
-    if (!parts || !place) return;
+    if (!place) return;
+    const hand = station && handOf(station.slug);
+    if (whole.current) whole.current.position.y = hand?.depth(0, 0.35) ?? 0;
+    if (!parts || place.segment.station.slug !== station?.slug) { groups.current.forEach((g, i) => { if (g && hand) g.position.y = hand.depth(i, 0.55); }); return; }
     const s = place.segment, lands = s.notes.filter((n) => n.voice === "stone");
-    groups.current.forEach((g, i) => { if (g?.parent && lands[i]) g.position.y = sink((place.u - lands[i].at) * s.seconds); });
+    groups.current.forEach((g, i) => { if (g?.parent && lands[i]) g.position.y = sink((place.u - lands[i].at) * s.seconds) + (hand?.depth(i, 0.55) ?? 0); });
   }, 5);
   return (
     <>
@@ -109,7 +113,7 @@ export function InstrumentScene({ kind, paint = "cobalt", stages = 4 }: Partial<
         <group key={`${kind}${i}`} ref={(g) => { groups.current[i] = g; }}>
           <Building deps={[kind, paint, stages, i]} make={(m) => (kind === "well" ? landing(m, stages, i) : towers(m, paint, i as 0 | 1))} />
         </group>
-      )) : <Building deps={[kind, paint]} make={(m) => ({ arc, dial, bowl } as Record<string, (m: Mason, p: Paint) => void>)[kind](m, paint)} />}
+      )) : <group ref={whole}><Building deps={[kind, paint]} make={(m) => ({ arc, dial, bowl } as Record<string, (m: Mason, p: Paint) => void>)[kind](m, paint)} /></group>}
       {kind === "towers" && <Building make={(m) => { m.box({ at: [X + 20, FLOOR, 0], size: [5, 6, 5], paint: "brick" }); openings(m, X + 17.5, 2.5, FLOOR, 5, 6, "brick"); }} />}
     </>
   );

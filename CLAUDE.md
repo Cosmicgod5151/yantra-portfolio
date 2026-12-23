@@ -42,6 +42,7 @@ The site always uses port **3200** (his Indence app uses 3000 and 8000). Pass `-
 | `npm run listen` | Records any stretch of the night without speakers and measures it with earshot |
 | `npm run sound` | Makes the sound bank again with earshot |
 | `npm run lighthouse` | Lighthouse scores for the home page and `/read` |
+| `/add-project <folder>` | Turns a finished project into a station (skill in `.claude/skills/add-project`). It uses `npm run add-project`, which builds one from a ready-made instrument in `src/instruments` |
 | `npm run typecheck`, `npm test` | Types, and tests for the engine's maths |
 
 Stations and grain formations are found and baked by themselves before `dev` and `build` (`npm run stations`, `npm run bake`).

@@ -22,7 +22,7 @@ let inShape = false;
 export const grainsInShape = () => inShape;
 export const grainsAt: { now: (p: number) => { mix: number; height: number; pan: number } } = { now: (p) => ({ mix: p, height: 0.5, pan: 0 }) };
 
-interface Stop { start: number; end: number; file: string | null; at: V3 }
+interface Stop { start: number; end: number; file: string | null; at: V3; spouts: V3[] }
 
 /** Every formation of the night in order, with the progress at which grains leave and arrive. */
 function stops(night: Night): Stop[] {
@@ -31,7 +31,7 @@ function stops(night: Night): Stop[] {
     const own = (night.layout === "tall" && s.station.tall?.formations) || s.station.formations
       || [{ name: s.station.formation, from: 0, to: 0.35 }];
     for (const f of own) list.push({
-      start: lerp(s.start, s.end, f.from), end: lerp(s.start, s.end, f.to), at: s.at,
+      start: lerp(s.start, s.end, f.from), end: lerp(s.start, s.end, f.to), at: s.at, spouts: f.spouts ?? [[0, 26, -6]],
       file: f.name === "sky" ? null : `${s.station.slug}.${f.name}.${night.layout}.bin`,
     });
   }
@@ -76,7 +76,8 @@ export const grainUniforms = {
   uPale: { value: 0 },
   /** The parts of the screen that belong to words: left, top, right, bottom, -1 to 1. Stars step back there. */
   uQuiet: { value: Array.from({ length: 4 }, () => new THREE.Vector4(9, 9, 9, 9)) },
-  uSpout: { value: new THREE.Vector3() },
+  /** Where the grains pour through on their way into a shape: one point for each colour family. */
+  uSpouts: { value: Array.from({ length: 5 }, () => new THREE.Vector3()) },
   uColors: { value: new Float32Array(15) },
   /** Pixels per world unit at distance 1, and pixels per CSS pixel. */
   uScale: { value: 1000 },
@@ -122,7 +123,7 @@ uniform float uMix, uTurn, uFaint, uPale, uScale, uPixel, uGrain, uStar, uAspect
 uniform vec4 uChart, uQuiet[4];
 uniform float uMark, uDim, uMarkSize;
 uniform vec3 uMarkColors[3];
-uniform vec3 uSpout, uPointer;
+uniform vec3 uSpouts[5], uPointer;
 uniform vec3 uColors[5];
 uniform float uEdges[5], uBandStars[5];
 out vec4 vColor;
@@ -139,7 +140,7 @@ void main() {
   float e = t * t * (3. - 2. * t);
   // Pour through a spout above the shape. Each grain keeps its own lane, so streams stay loose.
   vec3 lane = (look.yzw - .5) * vec3(7., 9., 5.);
-  vec3 spout = uSpout + lane;
+  vec3 spout = uSpouts[int(look.x * 255. + .5)] + lane;
   vec3 p = mix(mix(mix(from, spout, e), mix(spout, to, e), e), mix(from, to, e), step(.5, a.w * b.w));
   float resting = mix(a.w, b.w, e);
   vec4 clip = projectionMatrix * viewMatrix * vec4(p, 1.);
@@ -236,7 +237,7 @@ function Points({ all, night }: { all: Papers; night: Night }) {
     u.uFrom.value.makeTranslation(...from.at);
     u.uTo.value.makeTranslation(...to.at);
     u.uMix.value = k === 0 ? 1 : clamp((p - to.start) / (to.end - to.start || 1e-6));
-    u.uSpout.value.set(to.at[0], to.at[1] + 26, to.at[2] - 6);
+    u.uSpouts.value.forEach((v, i) => { const [x, y, z] = to.spouts[i] ?? to.spouts[0]; v.set(to.at[0] + x, to.at[1] + y, to.at[2] + z); });
     u.uTurn.value = turnAt(world.place?.time ?? 0);
     for (let i = 0; i < 5; i++) blend(m, GRAINS.night[i], GRAINS.night[i], GRAINS.dawn[i]).forEach((v, c) => { u.uColors.value[i * 3 + c] = v; });
     BAND_STARS.dusk.forEach((v, i) => { u.uBandStars.value[i] = v * m.dusk + BAND_STARS.night[i] * m.night + BAND_STARS.dawn[i] * m.dawn; });

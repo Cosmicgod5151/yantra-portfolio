@@ -20,23 +20,23 @@ export function Turn({ rings, projects }: { rings: Ring[]; projects: Project[] }
   const now = useSignal(hand, 0), at = [useSignal(picks[0], 0), useSignal(picks[1], 0), useSignal(picks[2], 0)], id = useId();
   const { name, skills } = rings[now], n = skills.length, i = at[now], skill = skills[i];
   return (
-    <div className="turn">
-      <fieldset className="turn-rings">
+    <div className="sk-turn">
+      <fieldset className="sk-turn-rings">
         <legend>Ring</legend>
         {rings.map((r, k) => (
-          <label key={r.name}><input type="radio" name="ring" value={r.name} checked={k === now} onChange={() => take(k)} /><Rings which={k} /><span>{r.name}</span></label>
+          <label key={r.name}><input type="radio" name="sk-ring" value={r.name} checked={k === now} onChange={() => take(k)} /><Rings which={k} /><span>{r.name}</span></label>
         ))}
       </fieldset>
-      <div className="turn-row">
+      <div className="sk-turn-row">
         <button type="button" aria-label="Turn back" onClick={() => turnTo(now, i - 1, n)}><Arrow back /></button>
-        <div className="turn-way">
-          <div className="turn-marks" aria-hidden="true">{skills.map((s, k) => <i key={s.name} className={`${s.used.length ? "used" : ""} ${k === i ? "at" : ""}`} style={{ left: `${n > 1 ? (k / (n - 1)) * 100 : 50}%` }} />)}</div>
+        <div className="sk-turn-way">
+          <div className="sk-turn-marks" aria-hidden="true">{skills.map((s, k) => <i key={s.name} className={`${s.used.length ? "sk-used" : ""} ${k === i ? "sk-at" : ""}`} style={{ left: `${n > 1 ? (k / (n - 1)) * 100 : 50}%` }} />)}</div>
           <input id={id} name="skill" type="range" min={0} max={n - 1} step={1} value={i} aria-label={`Turn the ring: ${name}`} aria-valuetext={skill.name} onChange={(e) => turnTo(now, Number(e.target.value), n)} />
         </div>
         <button type="button" aria-label="Turn on" onClick={() => turnTo(now, i + 1, n)}><Arrow /></button>
       </div>
-      <div className="turn-says" aria-live="polite">
-        <p className="turn-skill">{skill.name}</p>
+      <div className="sk-turn-says" aria-live="polite">
+        <p className="sk-turn-skill">{skill.name}</p>
         {skill.used.length
           ? <p>Used in {skill.used.map((p, k, all) => <Fragment key={p}>{k > 0 && k === all.length - 1 && "and "}<span><GoTo slug={projects[p].slug}>{projects[p].title}</GoTo>{k === all.length - 1 ? "." : k < all.length - 2 && ","}</span>{k < all.length - 1 && " "}</Fragment>)}</p>
           : <p>No project here uses it.</p>}
@@ -45,19 +45,20 @@ export function Turn({ rings, projects }: { rings: Ring[]; projects: Project[] }
   );
 }
 
-/** The skill at the pointer, written beside its head. */
-export function Picked({ rings }: { rings: Ring[] }) {
+/** The skill at the pointer: a flag on the sight, which stands over the ring in hand. */
+export function Picked({ rings, ring }: { rings: Ring[]; ring: number }) {
   const now = useSignal(hand, 0), at = [useSignal(picks[0], 0), useSignal(picks[1], 0), useSignal(picks[2], 0)];
-  return <span className="arm-tag picked">{rings[now].skills[at[now]].name}</span>;
+  return <span className="sk-tag sk-picked" data-out={now === ring || undefined}>{rings[ring].skills[at[ring]].name}</span>;
 }
 
-/** A name at the tip of every arm that is out. The links are in the panel, so these are only for the eye. */
-export function Tag({ rings, project, children }: { rings: Ring[]; project: number; children: string }) {
+/** The project an arm points at. The links are in the panel, so these are only for the eye. */
+export function Tag({ rings, projects, arm }: { rings: Ring[]; projects: Project[]; arm: number }) {
   const now = useSignal(hand, 0), at = [useSignal(picks[0], 0), useSignal(picks[1], 0), useSignal(picks[2], 0)];
-  return <span className="arm-tag" data-out={rings[now].skills[at[now]].used.includes(project) || undefined}>{children}</span>;
+  const project = rings[now].skills[at[now]].used[arm];
+  return <span className="sk-tag" data-out={project !== undefined || undefined}>{projects[project]?.title}</span>;
 }
 
-/** The rings under the visitor's hand: a clear disc over the astrolabe that turns the ring it is dragged on. */
+/** The rings under the visitor's hand: a clear disc, no bigger than the rings, so a finger beside them still scrolls the page. */
 export function Handle({ counts, edges, outer, at, during }: { counts: number[]; /** Outer edge of each ring. */ edges: number[]; outer: number; at: [number, number, number]; during: [number, number] }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -66,7 +67,7 @@ export function Handle({ counts, edges, outer, at, during }: { counts: number[];
     hotspots.add(spot);
     let ring = -1, from = 0, was = 0;
     const where = (e: PointerEvent) => { const r = el.getBoundingClientRect(), k = outer / (r.width / 2), x = (e.clientX - r.left - r.width / 2) * k, y = -((e.clientY - r.top - r.height / 2) * k) / 0.956; return { far: Math.hypot(x, y), a: Math.atan2(y, x) }; };
-    const over = (far: number) => (far > 2.4 && far < edges[2] + 0.2 ? edges.findIndex((x) => far < x + 0.2) : -1);
+    const over = (far: number) => (far < edges[2] + 0.4 ? edges.findIndex((x) => far < x + 0.4) : -1);
     const down = (e: PointerEvent) => {
       const { far, a } = where(e);
       ring = over(far);
@@ -94,5 +95,5 @@ export function Handle({ counts, edges, outer, at, during }: { counts: number[];
     el.addEventListener("pointercancel", up);
     return () => { hotspots.delete(spot); };
   }, [counts, edges, outer, at, during]);
-  return <div ref={ref} className="hotspot ring-handle" aria-hidden="true" hidden />;
+  return <div ref={ref} className="hotspot sk-handle" style={{ clipPath: `circle(${((edges[2] + 0.2) / outer) * 50}%)` }} aria-hidden="true" hidden />;
 }

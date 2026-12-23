@@ -11,7 +11,7 @@ import { YAW } from "./view.mjs";
 
 const { marks } = JOURNEY, yaw = (YAW * Math.PI) / 180, half = (SCALE.half * Math.PI) / 180;
 /** So high that the pointer's shadow ends on the tablets. */
-const HEIGHT = Math.atan2(TIP - 2, TABLET.r + 1.9);
+const HEIGHT = Math.atan2(TIP - 2, TABLET.r + 2.6);
 
 /** Where the course between two whole numbers stands. */
 const between = (i: number) => { const a = Math.max(0, Math.min(COURSES.length - 1, i)), k = Math.floor(a); return lerp(COURSES[k].at, COURSES[Math.min(COURSES.length - 1, k + 1)].at, a - k); };

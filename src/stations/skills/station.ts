@@ -9,7 +9,7 @@ const { marks, path, pace, notes, rolls, seconds } = JOURNEY, FOOT: V3 = [0, 0, 
     middle of the picture towards us, for a phone that shows much ground: what is far in front of the middle is cut off. */
 const view = (at: number, [a, b, w, h, horizon, near]: Shot): CameraKey => ({ at, look: lookAt(FOOT, a, b, near), yaw: YAW, pitch: PITCH, fit: [w * 0.94, h * 0.9], words: "none", horizon });
 /** Close to the rings, then back until the whole year scale is in the picture. */
-const WIDE = { rings: [-17.4, -14.7, 76, 47.5, 0.57, 0], year: [-16.5, -8.6, 94, 58.75, 0.57, 0] } as const, TALL = { rings: [0, 0.4, 38, 82.2, 0.36, 0], year: [0, 15.8, 53, 114.7, 0.33, 48] } as const;
+const WIDE = { rings: [-17.4, -14.7, 76, 47.5, 0.57, 0], year: [-16.5, -8.6, 94, 58.75, 0.57, 0] } as const, TALL = { rings: [-8, 6.2, 46, 99.6, 0.33, 0], year: [0, 15.8, 53, 114.7, 0.33, 48] } as const;
 const keys = (v: Record<"rings" | "year", Shot>) => [view(0.1, v.rings), view(marks.gate, v.rings), view(marks.first - 0.03, v.year), view(0.915, v.year)];
 
 const skills: Station = {
@@ -20,7 +20,7 @@ const skills: Station = {
   formation: "trails", formations: [{ name: "trails", from: 0, to: marks.lands }, { name: "sky", from: marks.asked, to: marks.first }],
   camera: keys(WIDE),
   // This list says what the site itself is made with. The rings show it as "This site".
-  room: "open", skills: ["Next.js", "Three.js", "Web Audio", "Claude Code"], claims: [],
+  room: "open", skills: ["Next.js", "Three.js", "Lenis", "Web Audio", "Claude Code"], claims: [],
   poster: "/posters/skills", posterAt: passes(COURSES[Math.floor(COURSES.length / 2)].at),
   tall: { camera: keys(TALL) },
 };

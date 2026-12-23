@@ -19,8 +19,8 @@ export const COURSES: Course[] = (() => {
   const xs = list.map((c, i) => (i ? (x += 1 + (c.finished === list[i - 1].finished ? 0 : GAP)) : 0));
   return list.map((c, i) => ({ name: c.name, issuer: c.issuer, verify: c.verify, featured: c.featured, month: `${MONTHS[Number(c.finished.slice(5)) - 1]} ${c.finished.slice(0, 4)}`, year: c.finished.slice(0, 4), at: (xs[i] / x) * 2 * REACH - REACH }));
 })();
-/** Every year on the scale: the middle of its courses, and where it begins. */
+/** Every year on the scale: its first course, and where it begins (the first year begins with the scale). */
 export const YEARS = [...new Set(COURSES.map((c) => c.year))].map((year) => {
   const own = COURSES.filter((c) => c.year === year), i = COURSES.indexOf(own[0]);
-  return { year, at: (own[0].at + own[own.length - 1].at) / 2, from: i ? (COURSES[i - 1].at + own[0].at) / 2 : null };
+  return { year, first: own[0].at, from: i ? (COURSES[i - 1].at + own[0].at) / 2 : null };
 });

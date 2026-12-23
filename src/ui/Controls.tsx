@@ -16,7 +16,7 @@ export function Controls() {
         </svg>
         <span>{on ? "Turn sound off" : "Turn sound on"}</span>
       </button>
-      <button type="button" className="corner-link needs-3d" onClick={() => (going ? pause() : run())}>{going ? "Pause" : "Let it run"}</button>
+      <button type="button" className="corner-link needs-3d runs" onClick={() => (going ? pause() : run())}>{going ? "Pause" : "Let it run"}</button>
       <a className="corner-link" href="/read">Read instead</a>
     </div>
   );

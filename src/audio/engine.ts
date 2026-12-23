@@ -6,15 +6,18 @@ import { ROOMS, makeRoom } from "./rooms.ts";
 import { SCALES, midi, stepNote, type ScaleName } from "./scales.ts";
 
 type Clip = { buffer: AudioBuffer; from: number; length: number };
-export interface Bank { notes: Record<string, Clip>; crickets: AudioBuffer; birds: AudioBuffer }
+export type Bank = Record<string, Clip>;
+
+/** The whole mix. The loudest note of the run stays a little under a Windows notification. */
+const LEVEL = 0.75;
 
 /** Level of each voice, and a second quiet layer that gives the note its material. */
 const VOICES: Record<Voice, { tuned?: string; gain: number; touch?: string; touchGain?: number; touchRate?: number }> = {
-  stone: { tuned: "stone", gain: 0.5, touch: "step", touchGain: 0.09, touchRate: 0.7 },
-  brass: { tuned: "brass", gain: 0.42, touch: "latch", touchGain: 0.03, touchRate: 0.8 },
+  stone: { tuned: "stone", gain: 0.85, touch: "step", touchGain: 0.053, touchRate: 0.7 },
+  brass: { tuned: "brass", gain: 0.55, touch: "latch", touchGain: 0.023, touchRate: 0.8 },
   wood: { tuned: "wood", gain: 0.42, touch: "knock", touchGain: 0.09, touchRate: 1 },
-  glass: { tuned: "glass", gain: 0.24 },
-  bowl: { tuned: "bowl", gain: 0.3 },
+  glass: { tuned: "glass", gain: 0.5 },
+  bowl: { tuned: "bowl", gain: 0.54 },
   water: { gain: 0.32, touch: "drop", touchGain: 1 },
   gate: { gain: 0.5, touch: "gate", touchGain: 1 },
   tick: { gain: 0.2, touch: "tick", touchGain: 1 },
@@ -24,15 +27,15 @@ for (const name of Object.keys(bank.notes)) { const [voice, pitch] = name.split(
 
 const canOpus = () => typeof document === "undefined" || new Audio().canPlayType('audio/webm; codecs="opus"') !== "";
 
+async function get(ctx: BaseAudioContext, name: string) {
+  for (const kind of canOpus() ? ["webm", "m4a"] : ["m4a", "webm"]) {
+    try { const r = await fetch(`/sound/${name}.${kind}?v=${bank.version}`); if (r.ok) return await ctx.decodeAudioData(await r.arrayBuffer()); } catch { /* try the other kind */ }
+  }
+  throw new Error(`Could not load the sound ${name}`);
+}
+/** The notes and mechanisms. Crickets and birds come later, in Sound.make. */
 export async function loadBank(ctx: BaseAudioContext): Promise<Bank> {
-  const get = async (name: string) => {
-    for (const kind of canOpus() ? ["webm", "m4a"] : ["m4a", "webm"]) {
-      try { const r = await fetch(`/sound/${name}.${kind}`); if (r.ok) return await ctx.decodeAudioData(await r.arrayBuffer()); } catch { /* try the other kind */ }
-    }
-    throw new Error(`Could not load the sound ${name}`);
-  };
-  const [notes, crickets, birds] = await Promise.all([get("notes"), get("crickets"), get("birds")]);
-  const d = notes.getChannelData(0), rate = notes.sampleRate, clips: Record<string, Clip> = {};
+  const notes = await get(ctx, "notes"), d = notes.getChannelData(0), rate = notes.sampleRate, clips: Bank = {};
   for (const [name, [at, length]] of Object.entries(bank.notes as unknown as Record<string, [number, number]>)) {
     // Codecs shift sound by a few milliseconds. Find where this one really starts.
     let i = Math.max(0, Math.floor((at - 0.03) * rate)), top = 0;
@@ -41,7 +44,7 @@ export async function loadBank(ctx: BaseAudioContext): Promise<Bank> {
     while (i < end && Math.abs(d[i]) < top * 0.02) i++;
     clips[name] = { buffer: notes, from: Math.max(0, i / rate - 0.002), length: length - 0.02 };
   }
-  return { notes: clips, crickets, birds };
+  return clips;
 }
 
 export class Sound {
@@ -53,15 +56,18 @@ export class Sound {
   private dry: GainNode;
   private send: GainNode;
   private rooms = new Map<Room, { input: GainNode; output: GainNode }>();
-  private beds: Record<"crickets" | "birds" | "drone", GainNode>;
+  private beds: Record<"crickets" | "birds", GainNode>;
   private music: GainNode;
   private airGain: GainNode;
   private live = new Set<{ stop: number; gain: GainNode; source: AudioBufferSourceNode }>();
   private room: Room | null = null;
 
   static async make(ctx: BaseAudioContext, bank?: Bank) {
-    await ctx.audioWorklet.addModule("/sound/worklet.js");
-    return new Sound(ctx, bank ?? (await loadBank(ctx)));
+    const [notes] = await Promise.all([bank ?? loadBank(ctx), ctx.audioWorklet.addModule("/sound/worklet.js")]), sound = new Sound(ctx, notes);
+    // Crickets and birds aren't heard before nightfall, so the first notes don't wait for them.
+    const air = Promise.all((["crickets", "birds"] as const).map(async (name) => sound.loop(await get(ctx, name), sound.beds[name]))).catch((e) => console.warn(e));
+    if (ctx instanceof OfflineAudioContext) await air; // a recording needs them from the start
+    return sound;
   }
   private constructor(ctx: BaseAudioContext, bank: Bank) {
     this.ctx = ctx;
@@ -84,16 +90,7 @@ export class Sound {
     const airSend = gain(0.25, this.send);
     this.air.connect(airSend);
 
-    this.beds = { crickets: gain(0, this.master), birds: gain(0, this.master), drone: gain(0, this.music) };
-    this.loop(bank.crickets, this.beds.crickets);
-    this.loop(bank.birds, this.beds.birds);
-    // The building itself: D and A, barely there, only while something moves.
-    for (const [f, g] of [[73.42, 0.5], [110, 0.26], [146.83, 0.12]] as const) {
-      const o = ctx.createOscillator(), low = ctx.createBiquadFilter();
-      o.type = "triangle"; o.frequency.value = f; low.type = "lowpass"; low.frequency.value = 260;
-      o.connect(low).connect(gain(g, this.beds.drone));
-      o.start();
-    }
+    this.beds = { crickets: gain(0, this.master), birds: gain(0, this.master) };
   }
 
   private loop(buffer: AudioBuffer, to: AudioNode) {
@@ -138,7 +135,7 @@ export class Sound {
   }
   /** A sound from the bank by name, such as "gate" or "splash". */
   clip(name: string, when: number, gain: number, rate = 1, pan = 0, bright = 12000) {
-    const c = this.bank.notes[name], { ctx } = this;
+    const c = this.bank[name], { ctx } = this;
     if (!c || gain <= 0.0005) return;
     // Never more than 20 notes at once: the oldest one bows out softly.
     for (const l of this.live) if (l.stop < when) this.live.delete(l);
@@ -175,7 +172,7 @@ export class Sound {
     this.aim(this.air.parameters.get("roll")!, amount, when, 0.05);
     this.aim(this.air.parameters.get("rollPan")!, pan, when, 0.08);
   }
-  setBed(name: "crickets" | "birds" | "drone", level: number, when: number, seconds = 1.5) { this.aim(this.beds[name].gain, level, when, seconds); }
+  setBed(name: "crickets" | "birds", level: number, when: number, seconds = 1.5) { this.aim(this.beds[name].gain, level, when, seconds); }
 
   /** The music stops for a moment: a refusal. Echoes and crickets stay. */
   hush(seconds: number, when = this.ctx.currentTime) {
@@ -187,6 +184,6 @@ export class Sound {
   fade(to: number, seconds: number, when = this.ctx.currentTime) {
     const g = this.master.gain;
     g.cancelScheduledValues(when);
-    g.setTargetAtTime(to, when, seconds / 3);
+    g.setTargetAtTime(to * LEVEL, when, seconds / 3);
   }
 }

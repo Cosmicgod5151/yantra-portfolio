@@ -15,7 +15,8 @@ const config = {
     const year = "public, max-age=31536000, immutable";
     return [
       { source: "/data/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
-      { source: "/sound/:path*", headers: [{ key: "Cache-Control", value: year }] },
+      // The bank carries its version in the address (src/audio/bank.json). The worklet doesn't, so it is checked every time.
+      { source: "/sound/:file(.*\\.(?:webm|m4a))", headers: [{ key: "Cache-Control", value: year }] },
     ];
   },
 };

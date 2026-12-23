@@ -5,13 +5,15 @@ import { ARC, CATCH, GIVE_WAY, PLOTS, SETTLE, landing, type Plot } from "./plan"
 /** The theme: his name in German note names, A Es H, then home to D. */
 export const TUNE = ["A4", "Eb5", "B4", "D5", "D4", "E4", "A4", "D5"];
 
+/** How hard the marble lands on each letter. Uneven on purpose: this way they sound even. */
+const FORCE = [1, 0.78, 0.95, 0.78, 0.8, 0.78, 0.78, 0.78];
 /** One second from note to note, and half as much again before the second half of the name. */
 const BEAT = 1;
 const on = (p: Plot): V3 => { const [x, y, z] = landing(p); return [x, y + RADIUS, z]; };
 /** The star falls on the first letter and hops down the rest. Each letter gives way and sends it on. */
 function descend(plots: Plot[], from: V3) {
-  const track = new Track(from).fall(on(plots[0]), 0.6).land({ voice: "stone", note: TUNE[0], force: 1 }, GIVE_WAY);
-  for (let i = 1; i < 8; i++) track.leap(on(plots[i]), BEAT * (i === 4 ? 1.5 : 1) - GIVE).land({ voice: "stone", note: TUNE[i], force: i === 4 ? 0.9 : 0.78 }, GIVE_WAY);
+  const track = new Track(from).fall(on(plots[0]), 0.6).land({ voice: "stone", note: TUNE[0], force: FORCE[0] }, GIVE_WAY);
+  for (let i = 1; i < 8; i++) track.leap(on(plots[i]), BEAT * (i === 4 ? 1.5 : 1) - GIVE).land({ voice: "stone", note: TUNE[i], force: FORCE[i] }, GIVE_WAY);
   return track;
 }
 /**

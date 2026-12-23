@@ -50,6 +50,7 @@ main:not(:has(.way [value="hiring"]:checked)) .for-hiring, main:not(:has(.way [v
 .contact-end { position: absolute; left: 5.4vw; right: 72px; bottom: 3.6svh; display: flex; justify-content: space-between; align-items: end; gap: 40px; font-size: clamp(17px, min(1.15vw, 2svh), 28px); line-height: 1.4; }
 .contact-end .small { max-width: 40em; }
 .contact-end p { text-wrap: balance; }
+.contact-end .whole { display: inline-block; }
 .contact-end .contact-press { margin: 0; gap: 14px; }
 
 .to-start { display: none; }

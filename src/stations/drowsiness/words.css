@@ -3,7 +3,7 @@
    --sky is the horizon in station.ts; the bands end at 0.3, 0.65 and 0.81 of it (src/engine/Sky.tsx). */
 .drowsy { --sky: 57svh; --first: calc(var(--sky) * .3); --second: calc(var(--sky) * .65); --left: 53.5vw; }
 .beat.drowsy .beat-stay { display: block; padding: 0; color: var(--text); }
-.drowsy-words { position: absolute; left: var(--left); right: max(72px, 7.4vw); top: 0; height: var(--sky); font-size: clamp(17px, min(1.4vw, 2.35svh), 34px); line-height: 1.38; font-weight: 500; }
+.drowsy-words { position: absolute; left: var(--left); right: max(96px, 7.4vw); top: 0; height: var(--sky); font-size: clamp(17px, min(1.4vw, 2.35svh), 34px); line-height: 1.38; font-weight: 500; }
 .drowsy h2 { margin: 0; font-weight: 800; letter-spacing: -.012em; text-wrap: balance; }
 .drowsy p { text-wrap: pretty; }
 :is(.ask, .claim) h2 { position: absolute; left: 0; bottom: calc(100% - var(--first) + 1px); font-size: min(4.9vw, 9.2svh); line-height: 1; white-space: nowrap; text-box: trim-both cap alphabetic; }
@@ -45,6 +45,23 @@
 .sign { color: var(--bone); font-size: max(17px, calc(var(--unit) * 1.7px)); font-weight: 800; line-height: 1; white-space: nowrap; }
 .sign > div { max-width: none; transform: matrix(.906, .124, 0, .956, 0, 0); }
 
+html[data-world="off"] .pulse output { position: absolute; left: 0; top: calc(var(--sky) + 6.4svh); width: auto; height: auto; overflow: visible; clip-path: none; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .pulse output { left: 0; top: calc(var(--sky) + 6.4svh); width: auto; height: auto; overflow: visible; clip-path: none; font-weight: 700; } }
+
+/* A phone on its side has room for the control and the short version. The rest is on the plain page. */
+@media (max-height: 520px) and (min-aspect-ratio: 4/5) {
+  .drowsy-words { font-size: 16px; line-height: 1.25; }
+  :is(.ask, .claim) h2 { bottom: calc(100% - var(--first) - 10px); font-size: 28px; }
+  .ask .drowsy-words > p, .now .why { display: none; }
+  .claim .drowsy-words > p { top: calc(var(--first) + 24px); }
+  .pulse label { top: calc(var(--first) + 18px); }
+  .pulse-row { font-size: 17px; }
+  :is(.count, .now) .drowsy-words { top: 56px; }
+  :is(.count, .now) .drowsy-words > * + * { margin-top: .5em; }
+  .count h2 { font-size: 19px; }
+  .drawn { font-size: 16px; }
+}
+
 /* Phone: the dial on top, under it the heartbeat, then the words and the control in one column on the calm ground. */
 @media (max-aspect-ratio: 4/5) {
   .drowsy-words, :is(.count, .now) .drowsy-words { left: max(16px, 5vw); right: max(16px, 5vw); top: auto; bottom: max(60px, 7.4svh); height: auto; font-size: clamp(17px, 2.3vw, 24px); line-height: 1.36; }
@@ -61,4 +78,15 @@
   :is(.count, .now) .drowsy-words > * + * { margin-top: .6em; }
   .claim .drowsy-words { bottom: 24svh; }
   .drawn { left: max(16px, 5vw); right: 16px; top: 57.5svh; font-size: 17px; }
+}
+@media (max-aspect-ratio: 4/5) {
+  html[data-world="off"] .pulse output { position: static; display: block; margin-top: 6px; }
+  .drawn { font-stretch: 92%; white-space: nowrap; }
+}
+@media (max-aspect-ratio: 4/5) and (prefers-reduced-motion: reduce) { .pulse output { position: static; display: block; margin-top: 6px; } }
+@media (max-aspect-ratio: 4/5) and (max-height: 740px) {
+  .drowsy-words, :is(.count, .now) .drowsy-words { bottom: 50px; line-height: 1.26; font-stretch: 88%; }
+  .count h2, .now h2 { font-size: 23px; }
+  .now li + li { margin-top: .25em; }
+  :is(.count, .now) .drowsy-words > * + * { margin-top: .4em; }
 }

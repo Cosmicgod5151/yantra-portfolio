@@ -4,13 +4,25 @@ import type { Layout } from "@/engine/contract";
 import { clamp, lerp, smooth } from "@/engine/math";
 import { signal } from "@/engine/signal";
 import { world } from "@/engine/world";
+import { pause } from "@/ui/run";
 import type { Guided } from "@/engine/Marble";
 import { FORK, JOURNEY, SWING, TIP, fly, grown, lean, seat, settle } from "./plan";
 import { RADIUS } from "@/engine/track";
 
 export type Side = "hiring" | "website";
 export const side = signal<Side | null>(null);
-const goal = () => (side.value === "hiring" ? -TIP : side.value === "website" ? TIP : 0);
+/** The side somebody is pointing at: the crescent leans a little towards it, to show what a press would do. */
+const near = signal<Side | null>(null);
+export const hint = (to: Side | null) => { near.set(to); world.stir(0.2); };
+/** Tips the crescent. It is the visitor's marble now, so a night that runs by itself stops here. */
+export function choose(to: Side) {
+  if (side.value === to) return;
+  pause();
+  side.set(to);
+  world.stir(0.2);
+}
+const way = (s: Side | null) => (s === "hiring" ? -1 : s === "website" ? 1 : 0);
+const goal = () => TIP * (way(side.value) + 0.16 * (way(near.value) - way(side.value)) * (near.value ? 1 : 0));
 
 /** How far the crescent is tipped by hand, and where the marble has rolled to because of it. */
 export const rock = { tip: 0, tipping: 0, roll: 0, rolling: 0 };

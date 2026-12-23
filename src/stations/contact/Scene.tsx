@@ -33,9 +33,9 @@ export default function Scene({ layout }: StationProps) {
   useFrame(() => {
     const place = world.place, g = stone.current;
     if (!g || place?.segment.station.slug !== "contact") return;
-    const { tip, sunk } = forkAt(layout, place.u);
-    g.position.set(out * tip, out + sunk, 0);
-    g.rotation.z = -tip;
+    const { shown, sunk } = forkAt(layout, place.u);
+    g.position.set(out * shown, out + sunk, 0);
+    g.rotation.z = -shown;
   }, 5);
   const turn = (YAW * Math.PI) / 180;
   return (

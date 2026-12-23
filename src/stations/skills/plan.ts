@@ -5,7 +5,7 @@
 //          a brass astrolabe: a fixed rim, a gap where the marble runs, three rings that turn
 //    way in  (the marble drops in at the top left, swings, and rests on the gate at the bottom)
 //          the year scale: a curved bank with one tablet for every course, and a gutter along its foot
-import type { V3 } from "@/engine/contract";
+import type { Layout, V3 } from "@/engine/contract";
 import { lerp, smooth } from "@/engine/math";
 import { RADIUS, Track } from "@/engine/track";
 import { COURSES } from "./courses";
@@ -18,8 +18,9 @@ export const RIM = { y: HIGH, inner: 12.4, outer: 14, depth: 2.4, open: [112, 14
 export const RINGS = [{ inner: 2.9, outer: 5.1 }, { inner: 5.4, outer: 7.65 }, { inner: 7.95, outer: 10.2 }];
 /** The pointer's tip, above the ground. Its shadow reads the year scale. */
 export const TIP = 38.6;
-/** Where the arms that point at projects are hinged: degrees on the rim. */
-export const ARMS = [66, 45, 24, 3, -18, -38, 105, 170];
+/** Where the arms that point at projects are hinged: degrees on the rim. The first arm that is needed is the first here.
+    On a phone they keep to the side with room for their names. */
+export const ARMS = { wide: [62, 36, 12, -12, -36, 105, 170, 194], tall: [58, 27, -1, -27, -48, 105, 170, 194] };
 export const ARM = { at: 13.2, long: 4.5 };
 
 /** The year scale: a bank from inner to outer, and the gutter the marble rolls in. half is the angle from the middle to each end. */
@@ -27,6 +28,10 @@ export const SCALE = { inner: 29.6, outer: 35.8, high: 2.1, low: 1.05, gutter: 3
 export const slope = Math.atan2(SCALE.high - SCALE.low, SCALE.outer - SCALE.inner);
 /** Where a tablet leans on the bank. */
 export const TABLET = { r: 33, lean: 30 * rad };
+/** Outer radius of the sight, the bright ring on the pointer that holds the chosen mark. */
+export const SIGHT = 1.75;
+/** The sign that names a year, standing on the upper edge of the bank behind the year's first course: width and height. */
+export const SIGN = { wide: [4.1, 3.7], tall: [6.4, 5] } as const;
 /** A point on the scale at an angle from straight towards us; right is positive. */
 export const onScale = (a: number, r: number, y = 0): V3 => turned(sin(a) * r, y, cos(a) * r);
 
@@ -91,3 +96,5 @@ export const JOURNEY = (() => {
 
 /** Where along the station the marble passes an angle of the scale. */
 export const passes = (a: number) => { const { first, last } = JOURNEY.marks, h = SCALE.half * rad; return lerp(first, last, (a + h) / (2 * h)); };
+/** The foot of a year's sign. */
+export const signAt = (a: number, layout: Layout): V3 => { const [x, , z] = onScale(a, SCALE.inner + 0.5); return [x, SCALE.high - 0.1, z + (layout === "tall" ? -0.6 : 0)]; };

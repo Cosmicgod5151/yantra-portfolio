@@ -28,13 +28,13 @@ export function gate(m: Mason) {
   m.arc({ at: [0, 0, 0], inner: RIM.inner, outer: RIM.outer, from: RIM.gate[0] + 0.4, to: RIM.gate[1] - 0.4, depth: RIM.depth, paint: "sandstone", segments: 12 });
 }
 
-/** One ring: a mark for every skill. A filled one was used in a project here, an open one wasn't. */
+/** One ring: a mark for every skill. A filled one was used in a project here, an open one wasn't. Only the ring in hand is in full colour. */
 export function ring(m: Mason, which: number, { skills }: Ring, inHand: boolean) {
-  const { inner, outer } = RINGS[which], mid = (inner + outer) / 2, n = skills.length, z = 0.83, size = which === 0 ? 0.62 : 0.56;
+  const { inner, outer } = RINGS[which], mid = (inner + outer) / 2, n = skills.length, z = 0.83, size = inHand ? 0.46 : 0.3;
   m.arc({ at: [0, 0, 0], inner, outer, from: 0, to: 360, depth: 1.6, paint: inHand ? "marigold" : "sandstone", segments: 160 });
   skills.forEach((s, i) => {
     const d = 90 - (i * 360) / n, a = d * rad, x = cos(a) * mid, y = sin(a) * mid;
-    m.add((s.used.length ? new THREE.CircleGeometry(size, 32) : new THREE.RingGeometry(size - 0.16, size, 32)).translate(x, y, z), s.used.length ? "cobalt" : "line");
+    m.add((s.used.length ? new THREE.CircleGeometry(size, 32) : new THREE.RingGeometry(size - (inHand ? 0.16 : 0.11), size, 32)).translate(x, y, z), s.used.length && inHand ? "cobalt" : "line");
     cut(m, d - 180 / n, inner + 0.25, outer - 0.25, 0.13, z);
   });
 }
@@ -47,10 +47,10 @@ export function pointer(m: Mason) {
   m.add(new THREE.CylinderGeometry(1.75, 1.75, 1.1, 48).rotateX(Math.PI / 2).translate(0, 0, z - 0.1), "cobalt");
   m.add(new THREE.CircleGeometry(0.7, 32).translate(0, 0, z + 0.47), "marigold");
 }
-/** The sight on the pointer: it stands over the ring in hand. */
-export function sight(m: Mason) {
-  m.arc({ at: [0, 0, 2.7], inner: 0.98, outer: 1.5, from: 0, to: 360, depth: 0.5, paint: "bone", segments: 48 });
-}
+/** What the pointer throws: a narrow needle, so its shadow is a line that can be read and hides nothing. */
+export const needle = (m: Mason) => m.slab({ at: [0, 0, 2.6], depth: 0.5, paint: "cobalt", shape: [[-0.2, 0], [0.2, 0], [0.2, TIP - RIM.y - 1], [0, TIP - RIM.y], [-0.2, TIP - RIM.y - 1]] });
+/** A stone with a year on it. It faces us; the words are laid on it by the page. */
+export const sign = (m: Mason, [w, h]: readonly [number, number]) => m.box({ at: [0, 0, 0], size: [w, h, 0.5], paint: "plum" });
 /** A star pointer, as on an old astrolabe. Folded away it lies behind the rim, and it swings out to point at a project. Zero is its hinge. */
 export function arm(m: Mason) {
   const s = new THREE.Shape(), l = ARM.long;

@@ -1,132 +1,137 @@
 /* The rings: a block of stone to the right of the astrolabe, because the sky is between night and day.
    The year scale: words on the morning sky, as at the neighbours. --sky is the horizon in station.ts. */
-.beat.skills .beat-stay { display: block; padding: 0; }
-.skills { --sky: 57svh; }
-.skills-words { position: absolute; left: 63.5vw; right: max(110px, 8.6vw); font-size: clamp(17px, min(1.28vw, 2.2svh), 30px); line-height: 1.38; font-weight: 500; }
-.skills h2 { margin: 0; font-weight: 800; letter-spacing: -.012em; text-wrap: balance; }
-.skills p { text-wrap: pretty; }
-.rings .skills-words { top: 15svh; padding: 1.3em 1.4em 1.4em; }
-.rings h2 { font-size: min(3.3vw, 6.2svh); line-height: 1; }
-.rings h2 + p { margin-top: .6em; }
+.beat.sk-beat .beat-stay { display: block; padding: 0; }
+.sk-beat { --sky: 57svh; }
+.sk-words { position: absolute; left: 63.5vw; right: max(110px, 8.6vw); font-size: clamp(17px, min(1.28vw, 2.2svh), 30px); line-height: 1.38; font-weight: 500; }
+.sk-beat h2 { margin: 0; font-weight: 800; letter-spacing: -.012em; text-wrap: balance; }
+.sk-beat p { text-wrap: pretty; }
+.sk-rings .sk-words { top: 15svh; padding: 1.3em 1.4em 1.4em; }
+.sk-rings h2 { font-size: min(3.3vw, 6.2svh); line-height: 1; }
+.sk-rings h2 + p { margin-top: .6em; }
 
-.turn { margin-top: 1.1em; }
-.turn-rings { display: flex; gap: 4px; margin: 0; padding: 0; border: 0; }
-.turn-rings legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.turn-rings label { flex: 1 1 auto; display: grid; justify-items: center; gap: 2px; padding: 8px 4px 5px; font-weight: 700; line-height: 1.2; cursor: pointer; border-bottom: 4px solid transparent; }
-.turn-rings label:hover { border-color: #5A5F94; }
-.turn-rings label:has(:checked) { border-color: var(--vermilion); }
-.turn-rings label:not(:has(:checked)) svg { opacity: .7; }
-.turn-rings label:has(:checked) svg { color: var(--marigold); }
-.turn-rings input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.turn-rings label:has(:focus-visible) { outline: 3px solid var(--bone); outline-offset: 2px; }
+.sk-turn { margin-top: 1.1em; }
+.sk-turn-rings { display: flex; gap: 4px; margin: 0; padding: 0; border: 0; }
+.sk-turn-rings legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sk-turn-rings label { flex: 1 1 auto; display: grid; justify-items: center; gap: 2px; padding: 8px 4px 5px; font-weight: 700; line-height: 1.2; cursor: pointer; border-bottom: 4px solid transparent; }
+.sk-turn-rings label:hover { border-color: #5A5F94; }
+.sk-turn-rings label:has(:checked) { border-color: var(--vermilion); }
+.sk-turn-rings label:not(:has(:checked)) svg { opacity: .7; }
+.sk-turn-rings label:has(:checked) svg { color: var(--marigold); }
+.sk-turn-rings input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sk-turn-rings label:has(:focus-visible) { outline: 3px solid var(--bone); outline-offset: 2px; }
 
-.turn-row { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
-.turn-row button { flex: none; display: grid; place-items: center; width: 46px; height: 48px; padding: 0; border: 0; background: var(--vermilion); color: var(--bone); cursor: pointer; }
-.turn-row button:hover { background: #F2694F; }
-.turn-row button:active { background: #A41E17; }
-.turn-way { --thumb: 30px; position: relative; flex: 1; height: 48px; background: var(--marigold); }
-.turn-marks { position: absolute; inset: 0 calc(var(--thumb) / 2 + 3px); }
-.turn-marks i { position: absolute; top: 69%; width: 10px; height: 10px; border: 2px solid #7A2A36; border-radius: 50%; translate: -50% -50%; }
-.turn-marks i.used { border-color: var(--cobalt); background: var(--cobalt); }
-.turn-marks i.at { scale: 1.4; }
-.turn input[type="range"] { appearance: none; position: absolute; inset: 0 3px; width: calc(100% - 6px); height: 100%; margin: 0; background: none; cursor: grab; }
-.turn input[type="range"]:active { cursor: grabbing; }
-.turn input[type="range"]::-webkit-slider-runnable-track { height: 48px; background: none; }
-.turn input[type="range"]::-moz-range-track { height: 48px; background: none; }
-.turn input[type="range"]::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: var(--thumb); height: 24px; border: 0; border-radius: 0; background: var(--vermilion); clip-path: polygon(0 0, 100% 0, 100% 36%, 50% 100%, 0 36%); }
-.turn input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: 24px; border: 0; border-radius: 0; background: var(--vermilion); clip-path: polygon(0 0, 100% 0, 100% 36%, 50% 100%, 0 36%); translate: 0 -12px; }
-.turn input[type="range"]:focus-visible { outline: 3px solid var(--bone); outline-offset: 6px; box-shadow: none; }
-.turn-says { margin-top: 16px; min-height: 5.8em; }
-.turn-skill { font-size: 1.55em; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
-.turn-says a, .skills-plain a { font-weight: 700; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.turn-says a:hover, .skills-plain a:hover { text-decoration-thickness: 4px; }
-.turn-says span { white-space: nowrap; }
+.sk-turn-row { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
+.sk-turn-row button { flex: none; display: grid; place-items: center; width: 46px; height: 48px; padding: 0; border: 0; background: var(--vermilion); color: var(--bone); cursor: pointer; }
+.sk-turn-row button:hover { background: #F2694F; }
+.sk-turn-row button:active { background: #A41E17; }
+.sk-turn-way { --thumb: 30px; position: relative; flex: 1; height: 48px; background: var(--marigold); }
+.sk-turn-marks { position: absolute; inset: 0 calc(var(--thumb) / 2 + 3px); }
+.sk-turn-marks i { position: absolute; top: 69%; width: 10px; height: 10px; border: 2px solid #7A2A36; border-radius: 50%; translate: -50% -50%; }
+.sk-turn-marks i.sk-used { border-color: var(--cobalt); background: var(--cobalt); }
+.sk-turn-marks i.sk-at { scale: 1.4; }
+.sk-turn input[type="range"] { appearance: none; position: absolute; inset: 0 3px; width: calc(100% - 6px); height: 100%; margin: 0; background: none; cursor: grab; }
+.sk-turn input[type="range"]:active { cursor: grabbing; }
+.sk-turn input[type="range"]::-webkit-slider-runnable-track { height: 48px; background: none; }
+.sk-turn input[type="range"]::-moz-range-track { height: 48px; background: none; }
+.sk-turn input[type="range"]::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: var(--thumb); height: 24px; border: 0; border-radius: 0; background: var(--vermilion); clip-path: polygon(0 0, 100% 0, 100% 36%, 50% 100%, 0 36%); }
+.sk-turn input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: 24px; border: 0; border-radius: 0; background: var(--vermilion); clip-path: polygon(0 0, 100% 0, 100% 36%, 50% 100%, 0 36%); translate: 0 -12px; }
+.sk-turn input[type="range"]:focus-visible { outline: 3px solid var(--bone); outline-offset: 6px; box-shadow: none; }
+.sk-turn-says { margin-top: 16px; min-height: 5.8em; }
+.sk-turn-skill { font-size: 1.55em; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
+.sk-turn-says a, .sk-plain a { font-weight: 700; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.sk-turn-says a:hover, .sk-plain a:hover { text-decoration-thickness: 4px; }
+.sk-turn-says span { white-space: nowrap; }
 
-.ring-handle { z-index: 0; touch-action: pan-y; cursor: auto; }
-.arm-tag { display: block; padding: 5px 11px 3px; background: var(--ink); color: var(--bone); font-size: max(17px, 1.15vw); font-weight: 700; line-height: 1.3; white-space: nowrap; visibility: hidden; }
-.arm-tag:is([data-out], .picked) { visibility: visible; }
-.arm-tag.picked { background: var(--bone); color: var(--ink); font-size: max(20px, 1.4vw); font-weight: 800; }
-.year { color: var(--ink); font-size: max(17px, 1.3vw); font-weight: 800; line-height: 1; }
+.sk-handle { z-index: 0; touch-action: none; cursor: auto; }
+.sk-tag { display: block; padding: 5px 11px 3px; background: var(--ink); color: var(--bone); font-size: max(17px, 1.15vw); font-weight: 700; line-height: 1.3; white-space: nowrap; visibility: hidden; }
+.sk-tag[data-out] { visibility: visible; }
+.sk-tag.sk-picked { background: var(--bone); color: var(--ink); font-size: max(20px, 1.4vw); font-weight: 800; }
+.sk-flag { z-index: 1; }
+.sk-year { color: var(--bone); font-size: max(17px, 1.3vw); font-weight: 800; line-height: 1; }
 
-.year-scale .skills-words { left: 53.5vw; right: max(96px, 7.4vw); top: 10.4svh; color: var(--text); font-size: clamp(17px, min(1.4vw, 2.35svh), 34px); }
-.year-scale h2 { font-size: min(3.7vw, 6.8svh); line-height: 1.02; }
-.year-scale .skills-words > * + * { margin-top: .75em; }
+.sk-years .sk-words { left: 53.5vw; right: max(96px, 7.4vw); top: 10.4svh; color: var(--text); font-size: clamp(17px, min(1.4vw, 2.35svh), 34px); }
+.sk-years h2 { font-size: min(3.7vw, 6.8svh); line-height: 1.02; }
+.sk-years .sk-words > * + * { margin-top: .75em; }
 /* The course under the shadow, written out: for screens too small to have it beside its tablet. */
-.reader { display: none; }
-.reader > a { display: block; min-height: 7.6em; padding: 14px 16px 12px; background: var(--ink); color: var(--bone); text-decoration: none; }
-.reader b { display: block; font-size: 1.12em; line-height: 1.25; text-decoration: underline; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.reader > a > span { display: block; margin-top: 6px; }
-.reader-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-weight: 700; }
-.reader-row span { margin-left: auto; }
-.reader button { background: none; cursor: pointer; }
+.sk-reader { display: none; }
+.sk-reader > a { display: block; min-height: 7.6em; padding: 14px 16px 12px; background: var(--ink); color: var(--bone); text-decoration: none; }
+.sk-reader b { display: block; font-size: 1.12em; line-height: 1.25; text-decoration: underline; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.sk-reader > a > span { display: block; margin-top: 6px; }
+.sk-reader-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-weight: 700; }
+.sk-reader-row span { margin-left: auto; }
+.sk-reader button { background: none; cursor: pointer; }
 
 /* The courses: each link lies on its tablet, and what it says stands below the scale. */
-.courses { margin: 0; padding: 0; list-style: none; }
-.course { position: fixed; z-index: 1; left: 0; top: 0; pointer-events: auto; color: var(--bone); text-decoration: none; }
-.course[data-now] { z-index: 2; }
-.course-says { position: absolute; top: calc(100% + 5.7svh); display: none; width: max-content; max-width: min(29em, 40vw); padding: 12px 16px 11px; background: var(--ink); font-size: clamp(17px, min(1.25vw, 2.1svh), 28px); line-height: 1.3; pointer-events: none; }
-.when { white-space: nowrap; }
-.course-says b { display: block; font-weight: 700; text-wrap: balance; }
-.from-left .course-says { left: 0; }
-.from-middle .course-says { left: 50%; translate: -50% 0; }
-.course[data-now] .course-says { display: block; }
+.sk-courses { margin: 0; padding: 0; list-style: none; }
+.sk-course { position: fixed; z-index: 1; left: 0; top: 0; pointer-events: auto; color: var(--bone); text-decoration: none; }
+.sk-course[data-now] { z-index: 2; }
+.sk-course-says { position: absolute; left: 0; top: calc(100% + 5.7svh); display: none; width: max-content; max-width: min(29em, 40vw); padding: 12px 16px 11px; background: var(--ink); font-size: clamp(17px, min(1.25vw, 2.1svh), 28px); line-height: 1.3; pointer-events: none; }
+.sk-when { white-space: nowrap; }
+.sk-course-says b { display: block; font-weight: 700; text-wrap: balance; }
+.sk-course[data-now] .sk-course-says { display: block; }
+/* A pole from the flag up to its tablet. */
+.sk-course[data-now]::after { content: ""; position: absolute; left: 0; top: 58%; bottom: -5.7svh; width: 3px; background: var(--ink); pointer-events: none; }
 
-.skills-plain { display: none; }
+.sk-plain { display: none; }
 
 /* A phone on its side: the control and the short version. */
 @media (max-height: 520px) and (min-aspect-ratio: 4/5) {
-  .skills-words { font-size: 16px; line-height: 1.25; }
-  .rings .skills-words { top: 48px; left: 57vw; padding: 12px 16px; }
-  .rings h2 { font-size: 24px; }
-  .rings h2 + p, .year-scale .hint { display: none; }
-  .turn { margin-top: 4px; }
-  .turn-rings label { padding: 2px 4px; }
-  .turn-rings svg { display: none; }
-  .turn-row { margin-top: 8px; }
-  .turn-says { margin-top: 8px; min-height: 5em; }
-  .turn-skill { font-size: 20px; }
-  .arm:has(.arm-tag:not(.picked)) { display: none; }
-  .year-scale .skills-words { top: 56px; font-size: 16px; }
-  .year-scale h2 { font-size: 20px; }
-  .year-scale .skills-words > :is(p, .hint) { display: none; }
-  .course[data-now] .course-says { display: none; }
-  .year-scale .reader { display: block; margin-top: 8px; }
-  .reader > a { min-height: 66px; padding: 8px 12px 6px; line-height: 1.2; }
-  .reader-row { margin-top: 8px; }
-  .reader-row .line-button { padding: 6px 12px 4px; }
+  .sk-words { font-size: 16px; line-height: 1.25; }
+  .sk-rings .sk-words { top: 48px; left: 57vw; padding: 12px 16px; }
+  .sk-rings h2 { font-size: 24px; }
+  .sk-rings h2 + p, .sk-years .sk-hint { display: none; }
+  .sk-turn { margin-top: 4px; }
+  .sk-turn-rings label { padding: 2px 4px; }
+  .sk-turn-rings svg { display: none; }
+  .sk-turn-row { margin-top: 8px; }
+  .sk-turn-says { margin-top: 8px; min-height: 5em; }
+  .sk-turn-skill { font-size: 20px; }
+  .sk-tag, .sk-tag.sk-picked { padding: 3px 7px 1px; font-size: 16px; line-height: 1.15; }
+  .sk-arm .sk-tag { font-stretch: 84%; }
+  .sk-year { font-size: 16px; }
+  .sk-year > div { padding: 2px 3px 0; background: var(--plum); }
+  .sk-years .sk-words { top: 56px; font-size: 16px; }
+  .sk-years h2 { font-size: 20px; }
+  .sk-years .sk-words > :is(p, .sk-hint) { display: none; }
+  .sk-course { display: none; }
+  .sk-years .sk-reader { display: block; margin-top: 8px; }
+  .sk-reader > a { min-height: 66px; padding: 8px 12px 6px; line-height: 1.2; }
+  .sk-reader-row { margin-top: 8px; }
+  .sk-reader-row .line-button { padding: 6px 12px 4px; }
 }
 
 /* Phone: the picture on top, the words and the control on the ground below it. */
 @media (max-aspect-ratio: 4/5) {
-  .skills-words, .year-scale .skills-words { left: 14px; right: 14px; top: auto; bottom: max(92px, 11svh); font-size: clamp(17px, 2.3vw, 24px); line-height: 1.34; }
-  .rings .skills-words { top: auto; left: 14px; right: 26px; padding: 16px 16px 14px; }
-  .rings h2 { font-size: min(8.6vw, 4.4svh); }
-  .rings h2 + p { margin-top: 4px; }
-  .turn { margin-top: 8px; }
-  .turn-rings label { padding: 4px 2px 3px; }
-  .turn-rings svg { width: 26px; height: 26px; }
-  .turn-row { margin-top: 10px; gap: 8px; }
-  .turn-way { --thumb: 26px; }
-  .turn-marks i { width: 8px; height: 8px; }
-  .turn-says { margin-top: 10px; min-height: 5.6em; }
-  .turn-skill { font-size: 1.35em; }
-  .arm { display: none; }
-  .year-scale h2 { font-size: min(8.4vw, 4.3svh); font-stretch: 92%; }
-  .year-scale .hint { display: none; }
-  .year { font-size: 17px; }
-  .course-says, .course[data-now] .course-says { display: none; }
-  .reader { display: block; }
+  .sk-words, .sk-years .sk-words { left: 14px; right: 14px; top: auto; bottom: max(92px, 11svh); font-size: clamp(17px, 2.3vw, 24px); line-height: 1.34; }
+  .sk-rings .sk-words { top: auto; left: 14px; right: 26px; padding: 16px 16px 14px; }
+  .sk-rings h2 { font-size: min(8.6vw, 4.4svh); }
+  .sk-rings h2 + p { margin-top: 4px; }
+  .sk-turn { margin-top: 8px; }
+  .sk-turn-rings label { padding: 4px 2px 3px; }
+  .sk-turn-rings svg { width: 26px; height: 26px; }
+  .sk-turn-row { margin-top: 10px; gap: 8px; }
+  .sk-turn-way { --thumb: 26px; }
+  .sk-turn-marks i { width: 8px; height: 8px; }
+  .sk-turn-says { margin-top: 10px; min-height: 5.6em; }
+  .sk-turn-skill { font-size: 1.35em; }
+  .sk-tag, .sk-tag.sk-picked { width: min-content; padding: 4px 7px 2px; font-size: 17px; font-stretch: 84%; line-height: 1.1; white-space: normal; }
+  .sk-tag.sk-picked { max-width: 112px; text-align: right; }
+  .sk-years h2 { font-size: min(8.4vw, 4.3svh); font-stretch: 92%; }
+  .sk-years .sk-hint { display: none; }
+  .sk-year { font-size: 17px; }
+  .sk-course { display: none; }
+  .sk-reader { display: block; }
 }
 
 /* Without the 3D the controls work as they are, the course is always written out, and the plain lists follow. */
-html[data-world="off"] .year-scale .hint { display: none; }
-html[data-world="off"] .reader { display: block; }
-html[data-world="off"] .skills-plain { display: block; position: relative; padding: 72px max(110px, 8.6vw) 72px var(--edge); background: var(--bone); color: var(--ink); }
-.skills-plain h3 { font-size: 1.6em; line-height: 1.15; font-weight: 800; }
-.skills-plain dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr)); gap: 28px 36px; margin: 20px 0 52px; }
-.skills-plain dt { font-size: 1.2em; font-weight: 800; }
-.skills-plain dd { margin: 4px 0 0; }
-.skills-plain :is(ul, ol) { padding: 0; list-style: none; }
-.skills-plain ol { margin-top: 16px; }
-.skills-plain ol li { margin-top: 10px; }
-@media (max-aspect-ratio: 4/5) { html[data-world="off"] .skills-plain { padding: 56px 16px 96px; } }
+html[data-world="off"] .sk-years .sk-hint { display: none; }
+html[data-world="off"] .sk-reader { display: block; }
+html[data-world="off"] .sk-plain { display: block; position: relative; padding: 72px max(110px, 8.6vw) 72px var(--edge); background: var(--bone); color: var(--ink); }
+.sk-plain h3 { font-size: 1.6em; line-height: 1.15; font-weight: 800; }
+.sk-plain dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr)); gap: 28px 36px; margin: 20px 0 52px; }
+.sk-plain dt { font-size: 1.2em; font-weight: 800; }
+.sk-plain dd { margin: 4px 0 0; }
+.sk-plain :is(ul, ol) { padding: 0; list-style: none; }
+.sk-plain ol { margin-top: 16px; }
+.sk-plain ol li { margin-top: 10px; }
+@media (max-aspect-ratio: 4/5) { html[data-world="off"] .sk-plain { padding: 56px 16px 96px; } }

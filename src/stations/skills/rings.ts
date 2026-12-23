@@ -32,3 +32,5 @@ export const SKILLS: Ring[] = (() => {
     return { name, skills: [...skills].sort((a, b) => b.used.length - a.used.length) };
   });
 })();
+/** The most projects any one skill was used in: that many arms are needed. */
+export const MOST = Math.max(...SKILLS.flatMap((r) => r.skills.map((s) => s.used.length)));

@@ -16,7 +16,7 @@ export default function Words() {
       <Signs />
       <Beat from={m.asks} to={m.asked} hold={1.4} className="twins twins-ask">
         <div className="twins-words" data-quiet><Ask /><Choice /></div>
-        <p className="twins-note">Illustration: you set these findings. They come from no real study.</p>
+        <p className="twins-note">Illustration: you set these findings. <span>They come from no real study.</span></p>
       </Beat>
       <Beat from={m.parts} to={m.parted} hold={1.1} className="twins twins-parts">
         <div className="twins-words" data-quiet><Parts /></div>

@@ -8,7 +8,7 @@ import { Building, Terrace } from "@/engine/Building";
 import { guide } from "@/engine/Marble";
 import { sink } from "@/engine/track";
 import { world } from "@/engine/world";
-import { CUPS, DISH, JOURNEY, OUT, VERDICTS, restIn } from "./plan";
+import { CUPS, DISH, JOURNEY, OUT, VERDICTS } from "./plan";
 import { SLUG, along, cupAt, dishAt, guideMarble, litAt, live, pointerAt } from "./sort";
 import { BAYS, base, bay, cup, dish, pointer, posts, tower, wayIn, wayOut } from "./stones";
 import { PIVOTS } from "./view.mjs";
@@ -34,9 +34,9 @@ export default function Scene({ layout }: StationProps) {
     }
     rooms.current.forEach((g, i) => { if (!g) return; const on = litAt(i % BAYS, u); g.children[0].visible = on; g.children[1].visible = !on; });
     if (plate.current) {
-      const { to, lean, sunk } = dishAt(u), [x, , z] = restIn(to), dx = x - DISH.at[0], dz = z - DISH.at[2], far = Math.hypot(dx, dz);
+      const { x, z, sunk } = dishAt(u), lean = Math.hypot(x, z);
       plate.current.position.y = DISH.at[1] + sunk;
-      plate.current.quaternion.setFromAxisAngle(axis.set(dz / far, 0, -dx / far), LEAN * lean);
+      plate.current.quaternion.setFromAxisAngle(lean ? axis.set(z / lean, 0, -x / lean) : axis.set(1, 0, 0), LEAN * lean);
     }
     VERDICTS.forEach((v, i) => {
       const g = cups.current[i], { sunk, turn } = cupAt(v, u);

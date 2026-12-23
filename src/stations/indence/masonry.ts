@@ -53,7 +53,7 @@ export function well(m: Mason, p: Plan, tall: boolean) {
 
     // Steps for people, in the corner of every giant one.
     const from = p.tip(j), w = (p.tip(j + 1) - from) / (p.steps - 1), h = (p.floor(j) - p.floor(j + 1)) / p.steps, run = Math.min(2.6, Math.abs(w) * 0.55), k = 5;
-    for (let i = 1; i <= p.steps; i++) stairs(m, from + w * (i - 1), p.floor(j) - h * i, front - 0.1, dir * run, (h * k) / (k + 1), 1.7, k, "bone");
+    for (let i = 1; i <= p.steps; i++) stairs(m, from + w * (i - 1), p.floor(j) - h * i, front, dir * run, (h * k) / (k + 1), 1.7, k, "bone");
   }
   // Somebody lives behind these walls: doors that open onto the steps, and windows under the landings.
   for (let j = 0; j < 8; j++) {
@@ -67,6 +67,7 @@ export function well(m: Mason, p: Plan, tall: boolean) {
 export function rock(m: Mason, p: Plan) {
   const x0 = p.right[1], x1 = x0 + 26;
   m.box({ at: [(x0 + x1) / 2, p.plain - 1, -7], size: [x1 - x0, p.rim - p.plain + 1, 22], paint: "floor" });
-  // The rim goes on behind the well.
-  m.box({ at: [(p.left[0] + x0) / 2, p.rim - 1, -11], size: [x0 - p.left[0], 1, 14], paint: "floor" });
+  // The rim goes on behind the well: close behind the arcade, and further back behind the first wall.
+  m.box({ at: [(p.left[0] + p.left[1]) / 2, p.rim - 1, -11], size: [p.left[1] - p.left[0], 1, 14.8], paint: "floor" });
+  m.box({ at: [(p.left[1] + x0) / 2, p.rim - 1.02, -14.5], size: [x0 - p.left[1], 1, 7], paint: "floor" });
 }

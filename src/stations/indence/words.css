@@ -13,12 +13,14 @@
 .level h3 { position: absolute; font-size: calc(var(--u) * 1.72); line-height: 1.04; }
 .level .text { position: absolute; font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; }
 .to-right .level h3 { left: calc(50vw - 5 * var(--u)); top: calc(52svh - 14.7 * var(--u)); width: calc(13.2 * var(--u)); }
-.to-right .level .text { left: calc(50vw - 20.5 * var(--u)); top: calc(52svh - 4.7 * var(--u)); width: calc(14 * var(--u)); }
-.to-left .level h3 { left: calc(50vw - 7.6 * var(--u)); top: calc(52svh - 15.4 * var(--u)); width: calc(19 * var(--u)); }
+.to-right .level .text { left: calc(50vw - 20.5 * var(--u)); top: calc(52svh - 4.7 * var(--u)); width: calc(13.6 * var(--u)); }
+.to-left .level h3 { left: calc(50vw - 5.9 * var(--u)); top: calc(52svh - 15.4 * var(--u)); width: calc(19 * var(--u)); }
 .to-left .level .text { left: calc(50vw + 7.4 * var(--u)); top: calc(52svh - 1.4 * var(--u)); width: calc(16.4 * var(--u)); }
 
 /* In the well the corner's controls can have white steps behind them. They get the frame's own dark ground. */
 html[data-at="indence"] .corner::before { content: ""; position: absolute; z-index: -1; inset: -40px -60vw -5px -18px; background: var(--rim); }
+
+html[data-at="indence"] .end span { padding: 2px 6px 0; background: var(--rim); }
 
 /* The rim: the title over the dark cliff, then the questions on the blue wall. */
 .at-intro .level { position: absolute; left: 5.4vw; bottom: 9svh; width: min(27em, 41vw); font-size: max(18px, 1.5vw); line-height: 1.4; }
@@ -51,7 +53,7 @@ html[data-at="indence"] .corner::before { content: ""; position: absolute; z-ind
 .flip, .weigh-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
 .weigh { display: flex; flex-direction: column; gap: .5em; }
 .weigh-says:empty { display: none; }
-.weigh-says:not(:empty) + *, .weigh:has(.weigh-says:not(:empty)) + .weigh-rest { display: none; }
+.proof:has(.weigh-says:not(:empty)) .weigh-rest { display: none; }
 .refusal .block-button { margin-top: .9em; font-size: max(18px, 1em); }
 
 /* Words on stone. They lie in the plane of the walls, which lean 7.8 degrees on screen. */
@@ -66,7 +68,7 @@ html[data-at="indence"] .corner::before { content: ""; position: absolute; z-ind
 .tick { color: var(--ink); font-size: calc(var(--unit) * .78px); }
 .load { color: var(--ink); font-size: calc(var(--unit) * .95px); font-weight: 800; }
 .tower-name { font-size: max(15px, calc(var(--unit) * 1px)); font-weight: 800; }
-.cut { color: var(--ink); font-size: calc(var(--unit) * .65px); font-weight: 600; line-height: 1.24; white-space: normal; }
+.cut { color: var(--ink); font-size: calc(var(--unit) * .7px); font-weight: 600; line-height: 1.24; white-space: normal; }
 .cut > div { width: calc(var(--unit) * 14.8px); }
 .cut ol { margin: 0; padding: 0; list-style: none; }
 .cut li + li { margin-top: .62em; }
@@ -78,8 +80,8 @@ html[data-at="indence"] .corner::before { content: ""; position: absolute; z-ind
 .at-water h3, .at-score h3, .at-next h3 { position: static !important; width: auto !important; margin-bottom: .4em; }
 .at-water .text, .at-score .text, .at-next .text { position: static !important; width: auto !important; }
 .star { border-radius: 50%; }
-.star::after { content: ""; position: absolute; inset: 22%; border: 2px solid var(--vermilion); border-radius: 50%; }
-.star:is(:hover, .open)::after { inset: 8%; border-width: 3px; }
+.star::after { content: ""; position: absolute; inset: 8%; border: 2px solid var(--vermilion); border-radius: 50%; }
+.star:is(:hover, .open)::after { inset: 0; border-width: 4px; }
 .star-paper { position: fixed; z-index: 3; left: 50%; bottom: 5svh; translate: -50% 0; width: min(38em, calc(100vw - 32px)); padding: 14px 18px 12px; background: var(--bone); color: var(--ink); font-size: 17px; line-height: 1.38; }
 .star-paper a { color: var(--deep-vermilion); font-weight: 700; }
 .at-score .level { position: absolute; left: 65.5vw; top: 11svh; width: min(25em, 28.5vw); font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; }

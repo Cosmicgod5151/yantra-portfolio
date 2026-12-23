@@ -30,6 +30,7 @@ function cabinet(m: Mason) {
   m.slab({ at: [0, 0, 0.1 + d], shape: s, depth: 1.5, paint: "sandstone" });
   m.box({ at: [0, 0, 0.1 + (d - 1.5) / 2], size: [w, h, d - 1.5], paint: "brickDeep" });
   m.box({ at: [0, h, 0.1 + d / 2], size: [w + 0.8, 0.8, d + 0.8], paint: "sandstone" }).box({ at: [0, 0, 0.1 + d / 2 + 0.2], size: [w + 0.8, 0.6, d + 1], paint: "sandstone" });
+  for (const side of [-1, 1]) m.box({ at: [side * (w / 2 - 0.2), 0, 0.1 + d / 2], size: [0.44, h, d], paint: "sandstone" });
   // Someone keeps this archive: a ladder of tiny windows on its side.
   for (let i = 0; i < 3; i++) slit(m, -8.1, 2 + i * 2.6, 0.1 + d, i === 1, "brick", [0.3, 1]);
 }

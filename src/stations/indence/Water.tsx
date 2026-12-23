@@ -10,7 +10,7 @@ import { smooth } from "@/engine/math";
 import { Pieces } from "@/engine/Pieces";
 import { flat } from "./flat";
 import { doorway, wall } from "./masonry";
-import { PLAN, POOL, type Plan } from "./plan.mjs";
+import { PLAN, POOL, RIGHT, UP, type Plan } from "./plan.mjs";
 import { sevenAt } from "./seven";
 import { passes } from "./state";
 import { MARKS } from "./track";
@@ -28,6 +28,15 @@ export function quay(m: Mason, p: Plan) {
   m.box({ at: [(POOL.left + POOL.right) / 2, p.plain, b + 0.6], size: [POOL.right - POOL.left + 2.4, h, 1.2], paint: "bone" });
   m.box({ at: [POOL.right + 0.6, p.plain, (a + b) / 2 + 2], size: [1.2, h, b - a - 3], paint: "bone" });
 }
+
+/** A star with eight points that lies flat on the water, drawn so that it looks upright from where we stand. */
+const STAR = (() => {
+  const a = RIGHT[0], b = RIGHT[2], c = UP[0], d = UP[2], det = a * d - b * c, at = (x: number, y: number) => [(x * d - b * y) / det, 0, (a * y - x * c) / det], v: number[] = [];
+  const point = (i: number) => { const t = (i * Math.PI) / 8, r = i % 2 ? 0.3 : i % 4 ? 0.58 : 1.02; return at(Math.sin(t) * r, Math.cos(t) * r); };
+  for (let i = 0; i < 16; i++) v.push(0, 0, 0, ...point(i + 1), ...point(i));
+  const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+  return g.setAttribute("normal", new THREE.Float32BufferAttribute(v.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+})();
 
 export function Water({ layout }: { layout: Layout }) {
   const p = PLAN[layout];
@@ -49,11 +58,11 @@ export function Water({ layout }: { layout: Layout }) {
     <>
       <Building make={(m) => m.box({ at: [(POOL.left + POOL.right) / 2, p.pool - 0.3, p.face(8) + (POOL.front + POOL.back) / 2], size: [POOL.right - POOL.left, 0.3, POOL.front - POOL.back], paint: "water" })} deps={[p]} />
       <primitive object={line} />
-      <Pieces count={7} shape="ball" place={(i, b) => {
+      <Pieces count={7} shape={STAR} place={(i, b) => {
         const u = along(), m = MARKS[layout], s = second(layout), k = passes(7) ? smooth(m.in8 - 0.2 * s + i * 0.12 * s, m.in8 + 0.5 * s + i * 0.12 * s, u) : 0;
         if (k <= 0) return false;
         b.position.set(...sevenAt(layout)[i]);
-        b.scale.set(1.15 * k, 0.2, 1.15 * k * 2.2);
+        b.scale.setScalar(k);
         b.paint = "door";
       }} />
     </>

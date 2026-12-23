@@ -13,13 +13,15 @@ import { QUESTIONS, STOP, picked, question } from "./state";
 import { MARKS, WAY } from "./track";
 import { along, second } from "./use";
 
-const ARCH = { x: (i: number) => 5.6 + i * 4.1, z: -4.6 };
+/** The arches stand on a podium, high enough to look over the channel. */
+const ARCH = { x: (i: number) => 5.6 + i * 4.1, z: -4.5, up: 2.5 };
 function arcade(m: Mason) {
-  const y = PLAN.wide.rim, x0 = 3.4, x1 = 20.1, high = 5.3, z = -3.6;
+  const y = PLAN.wide.rim + ARCH.up, x0 = 3.4, x1 = 20.1, high = 5.3, z = -3.6;
   const s: [number, number][] = [[x0, 0]];
   for (let i = 0; i < 4; i++) { const c = ARCH.x(i), r = 1.25; s.push([c - r, 0], [c - r, 2.4]); for (let k = 0; k <= 14; k++) { const a = Math.PI - (Math.PI * k) / 14; s.push([c + Math.cos(a) * r, 2.4 + Math.sin(a) * r]); } s.push([c + r, 0]); }
   s.push([x1, 0], [x1, high], [x0, high]);
   m.slab({ at: [0, y, z], shape: s, depth: 1.1, paint: "brick" });
+  m.box({ at: [(x0 + x1) / 2, y - ARCH.up, z - 1.2], size: [x1 - x0 + 1.2, ARCH.up, 4], paint: "brick" });
   m.box({ at: [(x0 + x1) / 2, y, z - 2], size: [x1 - x0, high, 1.8], paint: "brickDeep" }).box({ at: [(x0 + x1) / 2, y + high, z - 1.3], size: [x1 - x0 + 0.9, 0.6, 3.6], paint: "brick" });
 }
 
@@ -28,7 +30,7 @@ export function Arcade() {
     <>
       <Building make={arcade} />
       {/* The arch of the chosen question is lit. */}
-      <Pieces count={4} place={(i, b) => { b.position.set(ARCH.x(i), PLAN.wide.rim + 1.85, -4.68); b.scale.set(2.5, 3.7, 0.04); b.paint = QUESTIONS[i] === question.value ? "door" : "brickDeep"; }} />
+      <Pieces count={4} place={(i, b) => { b.position.set(ARCH.x(i), PLAN.wide.rim + ARCH.up + 1.85, -4.68); b.scale.set(2.5, 3.7, 0.04); b.paint = QUESTIONS[i] === question.value ? "door" : "brickDeep"; }} />
     </>
   );
 }
@@ -41,7 +43,7 @@ export function Carried({ layout }: { layout: Layout }) {
   return (
     <Pieces count={8} place={(i, b) => {
       const u = along(), m = MARKS[layout], s = second(layout), q = i >> 1, mine = QUESTIONS[q] === question.value;
-      const home: V3 = [ARCH.x(q), rim + 0.75, ARCH.z + 0.35];
+      const home: V3 = [ARCH.x(q), rim + ARCH.up + 0.72, ARCH.z + 0.45];
       let at = home, k = 0;
       if (mine) {
         const v = Math.min(u - 0.42 * s, limit(layout)), [x, y, z] = onPath(way.path, way.pace, Math.max(0, v)), hop = smooth(m.pick, m.pick + 0.6 * s, u);

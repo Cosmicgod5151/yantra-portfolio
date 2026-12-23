@@ -7,7 +7,7 @@ import { PLAN, type Plan } from "./plan.mjs";
 /** Down flight j, one hop for every giant step, onto the next landing. */
 function descend(t: Track, p: Plan, j: number) {
   const from = p.tip(j), to = p.tip(j + 1), n = p.steps, w = (to - from) / (n - 1), h = (p.floor(j) - p.floor(j + 1)) / n, z = p.lane(j);
-  for (let i = 1; i <= n; i++) t.hop([i < n ? from + w * (i - 0.5) : to + p.dir(j + 1) * 1.8, p.floor(j) - h * i + RADIUS, z], 0.14, { voice: "stone", step: (j % 2 ? 0 : 1) + 6 - i, force: i === n ? 0.62 : 0.34 });
+  for (let i = 1; i <= n; i++) t.hop([i < n ? from + w * (i - 0.5) : to + p.dir(j + 1) * 1.8, p.floor(j) - h * i + RADIUS, z], 0.1, { voice: "stone", step: (j % 2 ? 0 : 1) + 6 - i, force: i === n ? 0.62 : 0.34 });
   return t;
 }
 /** A stretch of floor: [distance from the tip, z from the lane it arrives in], both in units. */
@@ -15,13 +15,13 @@ type Floor = [d: number, z: number];
 const WAYS: { way: Floor[]; seconds: number }[] = [
   { way: [], seconds: 0 },
   // 1. Along the front of the gate, in through the door, and back behind it.
-  { way: [[3.4, 3.2], [7, 7.2], [10.6, 7.6], [12.5, 5.2], [12.4, 1.6], [10.4, -1.5], [6.4, -1.9], [3.2, -0.4], [2.6, 3.6], [1.2, 7]], seconds: 4.2 },
+  { way: [[3.4, 3.2], [7, 7.2], [10.6, 7.6], [12.5, 5.2], [12.4, 1.6], [10.4, -1.5], [6.4, -1.9], [3.2, -0.4], [2.6, 3.6], [1.2, 7]], seconds: 4 },
   // 2. Past the slots and back.
   { way: [[4, 0.6], [10, 1], [16.4, 1], [19.2, 4], [16.4, 7], [8, 7], [1.2, 7]], seconds: 3.6 },
   // 3. Past one lamp, under the globe, past the other.
   { way: [[3.4, 1.4], [6.4, 3.6], [12.4, 4.4], [18, 4], [20.2, 6], [17.6, 8.2], [9, 7.8], [1.2, 7]], seconds: 3.7 },
   // 4. Into the shelf's end, then along it.
-  { way: [[3.6, 1.2], [6, 2.4], [16.6, 2.6], [19.4, 4.9], [16.6, 7.2], [8, 7.2], [1.2, 7]], seconds: 3.8 },
+  { way: [[3.6, 1.6], [6, 3.4], [16.6, 3.5], [19.4, 5.4], [16.6, 7.4], [8, 7.2], [1.2, 7]], seconds: 3.7 },
   // 5. Along the ruler under the drawing.
   { way: [[4, 0.6], [16.8, 0.6], [19.8, 3.8], [16.6, 7], [8, 7], [1.2, 7]], seconds: 3.6 },
   // 6. Along the foot of the tablet.
@@ -35,7 +35,7 @@ export interface Way { path: V3[]; pace: number[]; marks: Record<string, number>
 function lay(p: Plan) {
   const t = new Track([0, 0, 0]), at: Record<string, number> = {}, end = p.left[1] - 3.4;
   // Along the rim, where the question is picked.
-  t.touch({ voice: "wood", step: 0, force: 0.3 }).roll([[8, -0.15, 0], [15, -0.3, 0], [end, -0.5, 0]], { seconds: 5.4, enter: 4.4, leave: 4.6 });
+  t.touch({ voice: "wood", step: 0, force: 0.3 }).roll([[8, -0.15, 0], [15, -0.3, 0], [end, -0.5, 0]], { seconds: 4.8, enter: 4.8, leave: 5 });
   t.hop([p.left[1] - 0.9, p.rim + RADIUS, 0], 0.1, { voice: "stone", step: 6, force: 0.5 });
   at.out0 = t.seconds;
   for (let k = 1; k <= 7; k++) {
@@ -51,9 +51,9 @@ function lay(p: Plan) {
   const y = p.floor(8) + RADIUS, x = p.left[1], z = p.lane(7), [ox, oy, oz] = p.out;
   t.roll([[x - 6, y, z + 0.4], [x - 9, y, z + 3.5], [x - 6, y, z + 7], [x + 8, y, z + 7]], { seconds: 2.8, enter: 7, leave: 9 });
   at.quay = t.seconds;
-  t.roll([[x + 30, y - 0.05, z + 7], [x + 60, y - 0.2, z + 7]], { seconds: 3.6, enter: 11, leave: 12 });
+  t.roll([[x + 30, y - 0.05, z + 7], [x + 60, y - 0.2, z + 7]], { seconds: 3.2, enter: 11, leave: 13 });
   at.plain = t.seconds;
-  t.roll([[ox - 40, oy + 0.3, oz], [ox - 14, oy + 0.1, oz], [ox, oy, oz]], { seconds: 6.4, enter: 12, leave: 8 });
+  t.roll([[ox - 40, oy + 0.3, oz], [ox - 14, oy + 0.1, oz], [ox, oy, oz]], { seconds: 5.6, enter: 13, leave: 9 });
   at.end = t.seconds;
   return { t, at };
 }

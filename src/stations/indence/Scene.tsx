@@ -8,6 +8,7 @@ import { CASTS } from "@/engine/toon";
 import { RADIUS } from "@/engine/track";
 import { Benchmark } from "./Benchmark";
 import { Arcade, Carried } from "./Carry";
+import { Cues } from "./Cues";
 import { Drawing } from "./Drawing";
 import { Gate } from "./Gate";
 import { rock, well } from "./masonry";
@@ -41,12 +42,12 @@ export default function Scene({ layout }: StationProps) {
     <>
       <Building layers={SEEN} userData={{ floor: true }} deps={[p]} make={(m) => rock(m, p)} />
       <Building layers={SEEN} deps={[p]} make={(m) => { well(m, p, layout === "tall"); quay(m, p); }} />
-      <Channels p={p} />
-      <Arcade />
+      <Rim layout={layout}><Channels p={p} /><Arcade /></Rim>
       <Levels p={p} layout={layout} />
       <Water layout={layout} />
       <Score layout={layout} />
       <Carried layout={layout} />
+      <Cues layout={layout} />
       <Terrace from={p.left[0]} to={p.out[0] + 2.5} y={p.plain} front={112} back={24} drop={60} />
     </>
   );
@@ -64,6 +65,16 @@ function Levels({ p, layout }: { p: Plan; layout: Layout }) {
       <At k={7} p={p} layout={layout}><Scales layout={layout} /></At>
     </>
   );
+}
+
+/** What stands on the rim throws its shadow only while we are up there. */
+function Rim({ layout, children }: { layout: Layout; children: ReactNode }) {
+  const group = useRef<THREE.Group>(null), throws = useRef(true);
+  useWell(layout, (u, m) => {
+    const cast = u < m.in1 || u > m.quay + 0.03;
+    if (cast !== throws.current) { throws.current = cast; group.current!.traverse((o) => { if (cast) o.layers.enable(CASTS); else o.layers.disable(CASTS); }); }
+  });
+  return <group ref={group}>{children}</group>;
 }
 
 /** The channel that brings the marble in along the rim, and the one that leads it out over the plain. */

@@ -19,10 +19,10 @@ export default function bake({ count, papers, layout, random, normal, root }) {
   const rows = data("indence-claims.json").passages.slice().sort((a, b) => b.est - a.est), n = rows.length, [px, py, pz] = p.stand(5);
   const pale = [], gold = [], rest = [];
   for (let i = 0; i < count; i++) (papers.family[i] === 0 ? pale : papers.family[i] === 3 ? gold : rest).push(i);
-  const share = (list, per) => { for (let k = 0; k < n; k++) for (let j = 0; j < per; j++) list.length && draw(list.shift(), k, per === 100); };
-  const draw = (i, k, square) => {
+  const share = (list, per) => { for (let k = 0; k < n; k++) for (let j = 0; j < per; j++) list.length && draw(list.shift(), k, per === 100, (j + random()) / per); };
+  const draw = (i, k, square, along) => {
     const r = rows[k], y = rowAt(k, n), a = onRuler(r.lo), b = onRuler(r.hi), u = () => random() * 2 - 1;
-    const [x, h] = square ? [onRuler(r.est) + u() * 0.24, u() * 0.24] : [a + (b - a) * random(), u() * 0.045];
+    const [x, h] = square ? [onRuler(r.est) + u() * 0.24, u() * 0.24] : [a + (b - a) * along, u() * 0.04];
     put(plot, i, px + x, py + y + h, pz + PLOT.z + random() * 0.1);
   };
   share(gold, 100); share(pale, 170);

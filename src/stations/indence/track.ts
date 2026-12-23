@@ -51,9 +51,9 @@ function lay(p: Plan) {
   const y = p.floor(8) + RADIUS, x = p.left[1], z = p.lane(7), [ox, oy, oz] = p.out;
   t.roll([[x - 6, y, z + 0.4], [x - 9, y, z + 3.5], [x - 6, y, z + 7], [x + 8, y, z + 7]], { seconds: 2.8, enter: 7, leave: 9 });
   at.quay = t.seconds;
-  t.roll([[x + 30, y - 0.05, z + 7], [x + 60, y - 0.2, z + 7]], { seconds: 4.6, enter: 9, leave: 9 });
+  t.roll([[x + 30, y - 0.05, z + 7], [x + 60, y - 0.2, z + 7]], { seconds: 3.6, enter: 11, leave: 12 });
   at.plain = t.seconds;
-  t.roll([[ox - 40, oy + 0.3, oz], [ox - 14, oy + 0.1, oz], [ox, oy, oz]], { seconds: 6.6, enter: 9, leave: 7 });
+  t.roll([[ox - 40, oy + 0.3, oz], [ox - 14, oy + 0.1, oz], [ox, oy, oz]], { seconds: 6.4, enter: 12, leave: 8 });
   at.end = t.seconds;
   return { t, at };
 }

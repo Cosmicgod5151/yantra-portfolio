@@ -12,7 +12,7 @@ import { DARK } from "./masonry";
 import { PLAN } from "./plan.mjs";
 
 export const SYSTEMS = [{ key: "llm_only", paint: "brick" }, { key: "naive_rag", paint: "mint" }, { key: "indence", paint: "cobalt" }] as const satisfies { key: string; paint: Paint }[];
-export const TOWER = { w: 10, d: 6, z: 36, x: (i: number) => 88 + i * 13.5, h: 19.4 };
+export const TOWER = { w: 10, d: 6, z: 36, x: (i: number) => 104 + i * 13.5, h: 19.4 };
 const rows = safety.rows, WIN = { dx: 1.72, dy: 1.95 };
 /** Window i of 40: the upper twenty should be answered, the lower twenty refused. */
 export const windowAt = (i: number): [number, number] => [(i % 5 - 2) * WIN.dx, (i < 20 ? 10.7 : 1.9) + (3 - (Math.floor(i / 5) % 4)) * WIN.dy];

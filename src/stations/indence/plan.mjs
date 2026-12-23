@@ -50,7 +50,7 @@ function make({ left, right, drop, last, window }) {
   const stand = (k) => [tip(k) + dir(k) * SPOT, floor(k), face(k - 2)];
   // The plain the well opens onto. The way out runs 2.9 above it, like every channel in the world.
   const plain = floor(8) - 2.6, pool = plain + 0.35;
-  return { left, right, drop, last, window, rim, deep, steps: 6, floor, lane, face, isRight, zone, tip, dir, stand, plain, pool, out: /** @type {V3} */ ([left[1] + 128, plain + 2.9, deep * 8]) };
+  return { left, right, drop, last, window, rim, deep, steps: 6, floor, lane, face, isRight, zone, tip, dir, stand, plain, pool, out: /** @type {V3} */ ([left[1] + 146, plain + 2.9, deep * 8]) };
 }
 /** @typedef {ReturnType<typeof make>} Plan */
 
@@ -63,7 +63,7 @@ export const PLAN = {
 export const MAP = { at: /** @type {V3} */ ([0, 8, 4]), size: 6.9, flat: 0.45, spin: 62 * rad, ring: 7.6, horn: 24 };
 
 /** Level 5: the drawing on the wall. Left edge, right edge, lowest and highest row, from the foot of the instrument. */
-export const PLOT = { left: -8.4, right: 8.2, low: 2.5, high: 13.2, z: 0.35, from: 0.2, to: 1.2 };
+export const PLOT = { left: -8.4, right: 7, low: 2.5, high: 13.2, z: 0.35, from: 0.2, to: 1.2 };
 /** Where a hazard ratio stands on the ruler. Its scale is logarithmic, as in every forest plot: half and double are equally far from 1. @param {number} v */
 export const onRuler = (v) => PLOT.left + ((PLOT.right - PLOT.left) * Math.log(v / PLOT.from)) / Math.log(PLOT.to / PLOT.from);
 /** Height of row i of n. @param {number} i @param {number} n */

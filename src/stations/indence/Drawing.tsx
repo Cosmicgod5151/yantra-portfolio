@@ -9,7 +9,7 @@ import { PLOT, onRuler } from "./plan.mjs";
 export const TICKS = [0.25, 0.5, 1];
 function ruler(m: Mason) {
   const w = PLOT.right - PLOT.left, x = (PLOT.left + PLOT.right) / 2;
-  m.box({ at: [x, 0, 1.2], size: [w + 1.2, 1.75, 2], paint: "sandstone" }).box({ at: [x, 0, 1.5], size: [w + 2, 0.4, 3], paint: "sandstone" });
+  m.box({ at: [x, 0, 1.2], size: [w + 0.8, 1.75, 2], paint: "sandstone" }).box({ at: [x, 0, 1.5], size: [w + 1.4, 0.4, 3], paint: "sandstone" });
   for (let v = 0.2; v <= 1.201; v += 0.05) {
     const big = TICKS.some((t) => Math.abs(t - v) < 0.01), long = big ? 0.8 : 0.4;
     m.add(new THREE.PlaneGeometry(big ? 0.13 : 0.08, long).translate(onRuler(v), 1.75 - long / 2, 2.22), "line");

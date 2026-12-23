@@ -3,23 +3,18 @@
 // are the papers behind the answer. After a refusal it stays dark.
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import type { Layout, V3 } from "@/engine/contract";
+import type { Layout } from "@/engine/contract";
 import { Building } from "@/engine/Building";
 import type { Mason } from "@/engine/mason";
 import { smooth } from "@/engine/math";
 import { Pieces } from "@/engine/Pieces";
 import { flat } from "./flat";
 import { doorway, wall } from "./masonry";
-import { PLAN, POOL, SEVEN, type Plan } from "./plan.mjs";
+import { PLAN, POOL, type Plan } from "./plan.mjs";
+import { sevenAt } from "./seven";
 import { passes } from "./state";
 import { MARKS } from "./track";
 import { along, second, useWell } from "./use";
-
-/** The seven stars, in the well's own units. */
-export const sevenAt = (p: Plan): V3[] => {
-  const w = (POOL.right - POOL.left) / 2, d = (POOL.front - POOL.back) / 2;
-  return SEVEN.map(([x, z]): V3 => [POOL.left + w + x * w, p.pool + 0.1, p.face(8) + POOL.back + d + z * d]);
-};
 
 export function quay(m: Mason, p: Plan) {
   const x0 = p.left[0], x1 = p.right[1] + 8, y = p.floor(8), z0 = p.face(7), z1 = p.face(8), mid = (x0 + x1) / 2;

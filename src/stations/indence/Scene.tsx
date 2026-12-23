@@ -47,7 +47,7 @@ function Levels({ p, layout }: { p: Plan; layout: Layout }) {
       <At k={3} p={p}><Search layout={layout} /></At>
       <At k={4} p={p}><Shelf layout={layout} /></At>
       <At k={5} p={p}><Drawing /></At>
-      <At k={6} p={p}><Tablet /></At>
+      <At k={6} p={p}><Tablet layout={layout} /></At>
       <At k={7} p={p}><Scales layout={layout} /></At>
     </>
   );

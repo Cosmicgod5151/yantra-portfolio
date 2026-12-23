@@ -12,7 +12,7 @@ const m = MARKS.wide;
 export const BEATS = {
   intro: [0.018, 0.036], pick: [0.054, m.out0 - 0.004],
   ...Object.fromEntries(LEVELS.map((k) => ["level" + k, [m["in" + k], m["out" + k] - 0.003]])),
-  water: [m.in8, m.quay + 0.012], score: [m.quay + 0.05, m.quay + 0.075], next: [0.955, 1],
+  water: [m.in8, m.quay + 0.012], score: [m.quay + 0.048, m.quay + 0.072], next: [0.966, 1],
 } as Record<string, [number, number]>;
 
 function cameras(p: Plan, tall: boolean): CameraKey[] {
@@ -20,14 +20,14 @@ function cameras(p: Plan, tall: boolean): CameraKey[] {
   const both = ([a, b]: [number, number], ...v: [V3, number, number, number, number, number?]) => [view(a, ...v), view(b, ...v)];
   const keys = tall
     ? [...both(B.intro, rim, -4, 54, 78, 169, 0.13), ...both(B.pick, [13, p.rim, 0], 0, 4, 23, 50, 0.3)]
-    : [...both(B.intro, rim, 6, 27, 200, 125, 0.2), ...both(B.pick, rim, -4, 7, 62, 38.75, 0.22)];
+    : [...both(B.intro, rim, 34, 25, 204, 127.5, 0.2), ...both(B.pick, rim, -4, 8.6, 62, 38.75, 0.16)];
   for (const k of LEVELS) {
     const t: V3 = [p.tip(k), p.floor(k), p.face(k - 1)], mid: V3 = [p.stand(k)[0], p.floor(k), p.face(k - 1)];
-    keys.push(...(tall ? both(B["level" + k], mid, 0, 0.6, w, h) : p.isRight(k) ? both(B["level" + k], t, 4.6, -4.4, w, h) : both(B["level" + k], t, -5.6, -2.4, w, h)));
+    keys.push(...(tall ? both(B["level" + k], mid, 0, 0.6, w, h) : p.isRight(k) ? both(B["level" + k], t, 3.7, -2, w, h) : both(B["level" + k], t, -6, -2.6, w, h)));
   }
   const quay: V3 = [p.left[1], p.floor(8), p.lane(8)];
-  if (tall) keys.push(...both(B.water, quay, 2, 6, 34, 73.7), ...both(B.score, [p.left[1] + 88, p.plain, 40], 0, -4, 34, 73.7, 0.34), view(0.97, [p.left[1] + 116, p.plain, 50], 0, -4, 34, 73.7, 0.3));
-  else keys.push(...both(B.water, quay, -12, 3, 72, 45), ...both(B.score, [p.left[1] + 88, p.plain, 40], 8, -9, 72, 45, 0.42), view(0.97, [p.left[1] + 112, p.plain, 50], 0, -9, 64, 40, 0.45));
+  if (tall) keys.push(...both(B.water, quay, 2, 6, 34, 73.7), ...both(B.score, [117.5, p.plain, 40], 0, 4, 40, 86.7, 0.3), view(B.next[0], [p.out[0] - 8, p.plain, 56], 0, 14, 34, 73.7, 0.24));
+  else keys.push(...both(B.water, quay, -12, 1.5, 72, 45), ...both(B.score, [117.5, p.plain, 40], 8.5, -11, 76, 47.5, 0.4), view(B.next[0], [p.out[0], p.plain, 56], 14, -13, 70, 43.75, 0.56));
   return keys;
 }
 
@@ -36,7 +36,7 @@ const indence: Station = {
   oneLine: "Indence answers cancer-treatment questions, and checks every sentence against the study it came from.",
   path: WAY.wide.path, pace: WAY.wide.pace, seconds: WAY.wide.seconds, notes: WAY.wide.notes, rolls: WAY.wide.rolls,
   // The grains pour down from the sky to be the map, the drawing and the stars in the water.
-  formation: "map", formations: [{ name: "map", from: m.in2 + 0.012, to: m.in3 - 0.004 }, { name: "plot", from: m.out3 + 0.03, to: m.drawB }, { name: "water", from: m.out6, to: m.in8 + 0.004 }],
+  formation: "map", formations: [{ name: "map", from: m.in2 + 0.012, to: m.in3 - 0.004 }, { name: "plot", from: m.out3 + 0.03, to: m.drawB }, { name: "water", from: m.out7 - 0.004, to: m.in8 + 0.006 }],
   camera: cameras(PLAN.wide, false),
   room: "well", skills: ["Python"], claims: [], poster: "/posters/indence", posterAt: 0.3,
   tall: { path: WAY.tall.path, pace: WAY.tall.pace, seconds: WAY.tall.seconds, notes: WAY.tall.notes, rolls: WAY.tall.rolls, camera: cameras(PLAN.tall, true) },

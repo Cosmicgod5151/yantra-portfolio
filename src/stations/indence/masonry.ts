@@ -59,7 +59,7 @@ export function well(m: Mason, p: Plan, tall: boolean) {
   for (let j = 0; j < 8; j++) {
     const from = p.tip(j + 1), w = (p.tip(j + 2) - from) / (p.steps - 1), h = p.drop / p.steps, z = p.face(j), paint = wall(j + 2);
     if (j < 7) doorway(m, from + w * 1.42, p.floor(j + 1) - h * 2, z, "bone");
-    if (j < 6 && !tall) for (let i = 0; i < 7; i++) slit(m, p.tip(j) + p.dir(j) * (5 + i * 2.5), p.floor(j) - 5.2, z, (i * 3 + j) % 5 === 1, paint);
+    if (j > 0 && j < 6 && !tall) for (let i = 0; i < 7; i++) slit(m, p.tip(j) + p.dir(j) * (5 + i * 2.5), p.floor(j) - 5.2, z, (i * 3 + j) % 5 === 1, paint);
   }
 }
 

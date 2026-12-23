@@ -51,7 +51,8 @@ export function Shelf({ layout }: { layout: Layout }) {
         b.scale.set(BOOK.w, BOOK.h * found, BOOK.d);
         b.position.set(x, y + (BOOK.h * found) / 2, 1.75);
         if (!q.rightPatients) {
-          const from = m.bump + (0.05 + r0 * 0.55) * s, t = Math.max(0, (u - from) / s), k = fallen.indexOf(i);
+          // The very first result falls first, alone.
+          const from = m.bump + (i ? 0.42 + r0 * 0.5 : 0) * s, t = Math.max(0, (u - from) / s), k = fallen.indexOf(i);
           if (t <= 0) return;
           // Tips forward, falls, and lies on the floor in front of the shelf.
           const out = smooth(0, 0.3, t), drop = 0.5 * 34 * Math.max(0, t - 0.16) ** 2, lie = 0.62 + (k % 3 === 2 ? 1.1 : 0), y1 = Math.max(lie, y + BOOK.h / 2 - drop), down = clamp((y + BOOK.h / 2 - y1) / Math.max(0.01, y + BOOK.h / 2 - lie));

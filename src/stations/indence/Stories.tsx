@@ -19,7 +19,11 @@ export function SideDoor({ to, children }: { to: Door; children: ReactNode }) {
 export function Room({ door, tale, children }: { door: Door; tale: ReactNode; children: ReactNode }) {
   const here = useSignal(story, 0) === door, box = useRef<HTMLDivElement>(null), was = useRef(false);
   useEffect(() => {
-    if (here) { was.current = true; box.current?.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true }); }
+    if (here) {
+      was.current = true;
+      const title = box.current?.querySelector<HTMLElement>("h3");
+      if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
+    }
     else if (was.current) { was.current = false; document.querySelector<HTMLElement>(`[data-door="${door}"]`)?.focus({ preventScroll: true }); }
     if (!here) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };

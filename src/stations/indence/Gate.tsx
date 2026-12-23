@@ -17,10 +17,10 @@ const LIFT = 5.1;
 function towers(m: Mason) {
   const paint = "mint", back = 3.4, d = 4;
   for (const s of [-1, 1]) {
-    const x = s * 5.25;
-    m.box({ at: [x, 0, back + d / 2], size: [4.6, 11, d], paint }).box({ at: [x, 11, back + d / 2], size: [5.3, 0.9, d + 0.7], paint });
+    const x = s * 4.95;
+    m.box({ at: [x, 0, back + d / 2], size: [4, 11, d], paint }).box({ at: [x, 11, back + d / 2], size: [4.7, 0.9, d + 0.7], paint });
     // Battlements, three on each tower.
-    for (let i = -1; i <= 1; i++) m.box({ at: [x + i * 1.95, 11.9, back + d + 0.35 - 0.5], size: [1.15, 1.1, 1], paint }).box({ at: [x + i * 1.95, 11.9, back - 0.35 + 0.5], size: [1.15, 1.1, 1], paint });
+    for (let i = -1; i <= 1; i++) m.box({ at: [x + i * 1.75, 11.9, back + d + 0.35 - 0.5], size: [1.05, 1.1, 1], paint }).box({ at: [x + i * 1.75, 11.9, back - 0.35 + 0.5], size: [1.05, 1.1, 1], paint });
     doorway(m, x, 0, back + d, paint);
     slit(m, x - 0.9, 4.4, back + d, s > 0, paint); slit(m, x + 0.9, 4.4, back + d, false, paint);
     slit(m, x - 0.9, 7.6, back + d, false, paint); slit(m, x + 0.9, 7.6, back + d, s < 0, paint);

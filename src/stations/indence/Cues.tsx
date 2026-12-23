@@ -31,7 +31,7 @@ function cues(layout: Layout): Cue[] {
   add(m.lampB + 0.9 * s, () => { touch({ voice: "wood", step: -5, force: 0.4 }); hush(BAR); }, asked("zorvatinib"));
   // 4. The shelf is bumped, the wrong ones fall, the chosen ones ring.
   add(m.bump, () => clip("thud", 0.3), () => passes(3) && story.value !== 4);
-  for (let i = 0; i < 5; i++) add(m.bump + (0.45 + i * 0.13) * s, () => clip("knock", 0.12, 0.75 + (i % 3) * 0.14), () => passes(3) && story.value !== 4);
+  for (let i = 0; i < 5; i++) add(m.bump + (0.42 + i * 0.2) * s, () => clip("knock", 0.12, 0.75 + (i % 3) * 0.14), () => passes(3) && story.value !== 4);
   const chosen = runs.answered.candidates.map((c, i) => ({ c, col: i % 10 })).filter(({ c }) => c.chosen).map(({ col }) => col).sort((a, b) => b - a);
   chosen.forEach((col, k) => add(m.readA + (m.readB - m.readA) * (1 - col / 10) + k * 0.05 * s, () => touch({ voice: "glass", step: k, force: 0.28 }), () => passes(3) && story.value !== 4));
   // 6. The chisel. 7. A claim that is supported comes home to D.

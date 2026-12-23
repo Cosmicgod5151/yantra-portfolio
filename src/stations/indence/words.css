@@ -12,9 +12,9 @@
 
 .level h3 { position: absolute; font-size: calc(var(--u) * 1.72); line-height: 1.04; }
 .level .text { position: absolute; font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; }
-.to-right .level h3 { left: calc(50vw - 5 * var(--u)); top: calc(52svh - 14.7 * var(--u)); width: calc(13.2 * var(--u)); }
+.to-right .level h3 { left: calc(50vw - 5 * var(--u)); top: max(58px, calc(52svh - 14.7 * var(--u))); width: calc(13.2 * var(--u)); }
 .to-right .level .text { left: calc(50vw - 20.5 * var(--u)); top: calc(52svh - 5.9 * var(--u)); width: calc(13.6 * var(--u)); }
-.to-left .level h3 { left: calc(50vw - 5.9 * var(--u)); top: calc(52svh - 15.4 * var(--u)); width: calc(19 * var(--u)); }
+.to-left .level h3 { left: calc(50vw - 5.9 * var(--u)); top: max(58px, calc(52svh - 15.4 * var(--u))); width: calc(19 * var(--u)); }
 .to-left .level .text { left: calc(50vw + 7.4 * var(--u)); top: calc(52svh - 1.4 * var(--u)); width: calc(16.4 * var(--u)); }
 
 /* In the well the corner's controls can have white steps behind them. They get the frame's own dark ground. */
@@ -100,13 +100,16 @@ html[data-at="indence"] .end span { padding: 2px 6px 0; background: var(--rim); 
   .at-pick .level { width: min(33em, 41vw); }
 }
 @media (min-aspect-ratio: 4/5) and (max-height: 520px) {
-  .level .proof > p, .well .safety, .well-more { display: none; }
+  .level .proof > p, .well .safety, .well-more, .at-score .text > p + p, html[data-at="indence"] .end { display: none; }
+  .at-water .level, .at-score .level, .at-next .level, .at-made .level { top: 58px; }
   .level .text, .choice, .at-intro .level { font-size: 16px; line-height: 1.3; }
   .choice label { padding: 1px 0; }
 }
 
 /* Without the 3D the words stand on plain blocks over the still picture. */
-html[data-world="off"] .well .level > :is(h3, .text, .choice) { background: var(--ink); box-shadow: 0 0 0 14px var(--ink); }
+html[data-world="off"] .well .level { position: absolute; left: 5.4vw; right: auto; top: auto; bottom: 9svh; width: min(36em, 100vw - 32px); padding: 20px 24px; background: var(--ink); font-size: max(17px, calc(var(--u) * .655)); }
+html[data-world="off"] .well .level :is(h3, .text) { position: static; width: auto; padding: 0; }
+html[data-world="off"] .well .level h3 { margin-bottom: .4em; }
 
 @media (max-aspect-ratio: 4/5) {
   .level, .at-intro .level, .at-pick .level, .at-water .level, .at-score .level, .at-next .level, .at-made .level { position: absolute; left: 16px; right: 16px; top: auto; bottom: max(58px, 7svh); width: auto; font-size: clamp(17px, 2.3vw, 24px); line-height: 1.36; }

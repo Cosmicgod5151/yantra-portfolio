@@ -12,10 +12,11 @@ function descend(t: Track, p: Plan, j: number) {
 }
 /** A stretch of floor: [distance from the tip, z from the lane it arrives in], both in units. */
 type Floor = [d: number, z: number];
-const WAYS: { way: Floor[]; seconds: number }[] = [
+/** then: a second stretch at its own speed, so the marble is never out of sight behind stone for long. */
+const WAYS: { way: Floor[]; seconds: number; then?: { way: Floor[]; seconds: number } }[] = [
   { way: [], seconds: 0 },
   // 1. Along the front of the gate, in through the door, and back behind it.
-  { way: [[3.4, 3.2], [7, 7.2], [10.6, 7.6], [12.5, 5.2], [12.4, 1.6], [10.4, -1.5], [6.4, -1.9], [3.2, -0.4], [2.6, 3.6], [1.2, 7]], seconds: 4 },
+  { way: [[3.4, 3.2], [7, 7.2], [10.6, 7.6], [12.5, 5.2], [12.4, 1.8]], seconds: 2.15, then: { way: [[10.6, -1.3], [7, -1.9], [3.8, -0.6], [2.8, 3.4], [1.2, 7]], seconds: 1.55 } },
   // 2. Past the slots and back.
   { way: [[4, 0.6], [10, 1], [16.4, 1], [19.2, 4], [16.4, 7], [8, 7], [1.2, 7]], seconds: 3.6 },
   // 3. Past one lamp, under the globe, past the other.
@@ -41,8 +42,10 @@ function lay(p: Plan) {
   for (let k = 1; k <= 7; k++) {
     descend(t, p, k - 1);
     at["in" + k] = t.seconds;
-    const y = p.floor(k) + RADIUS, a = p.tip(k), z = p.lane(k - 1), { way, seconds } = WAYS[k];
-    t.roll(way.map(([d, dz]): V3 => [a + p.dir(k) * d, y, z + dz]), { seconds, enter: 7, leave: 5 });
+    const y = p.floor(k) + RADIUS, a = p.tip(k), z = p.lane(k - 1), { way, seconds, then } = WAYS[k];
+    const on = ([d, dz]: Floor): V3 => [a + p.dir(k) * d, y, z + dz];
+    t.roll(way.map(on), { seconds, enter: 7, leave: then ? 9 : 5 });
+    if (then) t.roll(then.way.map(on), { seconds: then.seconds, enter: 9, leave: 6 });
     at["out" + k] = t.seconds;
   }
   descend(t, p, 7);

@@ -68,7 +68,7 @@ export function Flip({ before, after, better, worse }: { before: ReactNode; afte
         <button type="button" className="chip" aria-pressed={done} onClick={() => set(true)}>After the fix</button>
       </div>
       <p role="status">{done
-        ? <>Now {after} land in the top ten. The right paper moved up for {better} questions. For {worse} it moved down: they are the blue blocks.</>
+        ? <>Now {after} land in the top ten. The right paper moved up for {better} questions and down for {worse}, the blue blocks.</>
         : <>Only {before} of them land in the top ten, between the first block and the post.</>}</p>
     </>
   );

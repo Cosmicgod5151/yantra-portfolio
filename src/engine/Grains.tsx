@@ -22,7 +22,7 @@ let inShape = false;
 export const grainsInShape = () => inShape;
 export const grainsAt: { now: (p: number) => { mix: number; height: number; pan: number } } = { now: (p) => ({ mix: p, height: 0.5, pan: 0 }) };
 
-interface Stop { start: number; end: number; file: string | null; at: V3; spouts: V3[] }
+interface Stop { start: number; end: number; file: string | null; at: V3; spouts: V3[]; grain: number }
 
 /** Every formation of the night in order, with the progress at which grains leave and arrive. */
 function stops(night: Night): Stop[] {
@@ -31,7 +31,7 @@ function stops(night: Night): Stop[] {
     const own = (night.layout === "tall" && s.station.tall?.formations) || s.station.formations
       || [{ name: s.station.formation, from: 0, to: 0.35 }];
     for (const f of own) list.push({
-      start: lerp(s.start, s.end, f.from), end: lerp(s.start, s.end, f.to), at: s.at, spouts: f.spouts ?? [[0, 26, -6]],
+      start: lerp(s.start, s.end, f.from), end: lerp(s.start, s.end, f.to), at: s.at, spouts: f.spouts ?? [[0, 26, -6]], grain: f.grain ?? 0.16,
       file: f.name === "sky" ? null : `${s.station.slug}.${f.name}.${night.layout}.bin`,
     });
   }
@@ -237,6 +237,7 @@ function Points({ all, night }: { all: Papers; night: Night }) {
     u.uFrom.value.makeTranslation(...from.at);
     u.uTo.value.makeTranslation(...to.at);
     u.uMix.value = k === 0 ? 1 : clamp((p - to.start) / (to.end - to.start || 1e-6));
+    u.uGrain.value = lerp(from.grain, to.grain, u.uMix.value);
     u.uSpouts.value.forEach((v, i) => { const [x, y, z] = to.spouts[i] ?? to.spouts[0]; v.set(to.at[0] + x, to.at[1] + y, to.at[2] + z); });
     u.uTurn.value = turnAt(world.place?.time ?? 0);
     for (let i = 0; i < 5; i++) blend(m, GRAINS.night[i], GRAINS.night[i], GRAINS.dawn[i]).forEach((v, c) => { u.uColors.value[i * 3 + c] = v; });

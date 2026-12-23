@@ -56,6 +56,8 @@ export interface FormationKey {
   to: number;
   /** Where they pour through on the way, in station units: one point, or one for each of the five colour families. */
   spouts?: V3[];
+  /** Size of a grain at rest in this shape, in units. 0.16 if left out; larger for a shape that should look solid. */
+  grain?: number;
 }
 
 export interface Station {

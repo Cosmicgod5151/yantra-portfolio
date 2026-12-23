@@ -11,7 +11,7 @@ const LADDER: Quality[] = [
   { name: "medium", dpr: 1.25, shadow: 2048, grains: 17530 },
   { name: "medium", dpr: 1, shadow: 2048, grains: 17530 },
   { name: "low", dpr: 1, shadow: 1024, grains: 12000 },
-  { name: "low", dpr: 0.75, shadow: 1024, grains: 7000 },
+  { name: "low", dpr: 0.75, shadow: 1024, grains: 12000 },
 ];
 let rung = 1;
 export const quality = signal<Quality>(LADDER[1]);

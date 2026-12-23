@@ -80,7 +80,7 @@ export function fly(fork: Fork, from: V3, way: number, sun: Flight, k: number): 
 /** Its real radius on the way: it must look bigger although it goes further away. */
 export const grown = (sun: Flight, k: number) => RADIUS * (sun.r / RADIUS) ** (smooth(0, 1, k) ** 0.65) * (1 + sun.back * away(k));
 
-export const LAST: Record<Layout, Last> = { wide: { look: [30.5, 10, 7], distance: 314 }, tall: { look: [2.6, 6.6, 6], distance: 581 } };
+export const LAST: Record<Layout, Last> = { wide: { look: [30.5, 10, 7], distance: 314 }, tall: { look: [2.6, 4.6, 6], distance: 602 } };
 
 export const WAY: V3[] = [[-68, 24, 7], [-60, 23.3, 7], [-48, 20.4, 7], [-34, 16, 7], [-25, 13.6, 7], [-20, 13.5, 7]];
 

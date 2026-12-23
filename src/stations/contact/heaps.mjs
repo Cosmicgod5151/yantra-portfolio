@@ -6,7 +6,7 @@
 const STEEP = 0.86;
 /** Radius of a heap of one paper. Then where the heaps stand, seen by the one viewpoint: to the right of the fork's foot, and towards us. */
 const PLAN = {
-  wide: { one: 0.42, places: [[-9.5, 38.6], [7.3, 38.6], [23.8, 38.6], [39.8, 38.6], [54.8, 38.6]] },
+  wide: { one: 0.42, places: [[-9.5, 36.4], [7.3, 36.4], [23.8, 36.4], [39.8, 36.4], [54.8, 36.4]] },
   tall: { one: 0.262, places: [[-17, 33], [-8.3, 33], [0.3, 33], [8.7, 33], [16.7, 33]] },
 };
 const YAW = (25 * Math.PI) / 180, c = Math.cos(YAW), s = Math.sin(YAW);

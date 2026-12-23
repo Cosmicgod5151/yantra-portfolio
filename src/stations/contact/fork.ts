@@ -56,12 +56,14 @@ export function forkAt(layout: Layout, u: number) {
   // Off on the chosen side; the less it is tipped, the more it stays in the middle and is thrown straight up.
   const roll = k ? rest + (half * side * runUp((rest * side) / half, k) - rest) * much : rest;
   const tip = (s > 0 && s < SWING ? lean(s) : 0) + rock.tip + 0.16 * (roll - rest) * Math.sin(Math.PI * k);
+  // Once the marble has left, the crescent rocks back to level and cradles the sun. A new choice still makes it nod.
+  const free = smooth(marks.free, marks.free + 0.075, u), shown = tip * (1 - free) + 0.05 * rock.tipping * free;
   // extra is how much further the hand has sent it than the track alone would.
-  return { tip, roll, way, extra: roll - own, sunk: u < marks.free ? dip(k) * (1 - much) : 0 };
+  return { tip, shown, roll, way, extra: roll - own, sunk: u < marks.free ? dip(k) * (1 - much) : 0 };
 }
 
 /** Where the sun shines from in the last picture: degrees round from straight behind, and above the ground. */
-const SUNRISE = { around: -32, up: 20 };
+const SUNRISE = { around: -32, up: 23 };
 /** As the marble turns into the sun it takes over the light, and every shadow turns to follow it. */
 export function holdLight(layout: Layout) {
   const { marks } = JOURNEY[layout];

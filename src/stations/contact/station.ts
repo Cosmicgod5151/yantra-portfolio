@@ -26,10 +26,10 @@ const contact: Station = {
   tall: {
     path: tall.path, pace: tall.pace, notes: tall.notes, rolls: tall.rolls, seconds: tall.seconds,
     camera: [
-      { at: AT.come, look: rider, yaw: 25, pitch: 17, fit: [42, 44], horizon: 0.34, follow: 0.9 },
-      { at: AT.fork, look: [fx, fy + 2.6, fz], yaw: 25, pitch: 17, fit: [42, 44], horizon: 0.34 },
-      { at: AT.still, look: [fx, fy + 2.6, fz], yaw: 25, pitch: 17, fit: [42, 44], horizon: 0.34 },
-      { at: AT.last, look: LAST.tall.look, yaw: 25, pitch: 17, fit: [46, 56], horizon: 0.33 },
+      { at: AT.come, look: rider, yaw: 25, pitch: 17, fit: [42, 46], horizon: 0.32, follow: 0.9 },
+      { at: AT.fork, look: [fx, fy + 1, fz], yaw: 25, pitch: 17, fit: [42, 46], horizon: 0.32 },
+      { at: AT.still, look: [fx, fy + 1, fz], yaw: 25, pitch: 17, fit: [42, 46], horizon: 0.32 },
+      { at: AT.last, look: LAST.tall.look, yaw: 25, pitch: 17, fit: [46, 58], horizon: 0.31 },
     ],
   },
 };

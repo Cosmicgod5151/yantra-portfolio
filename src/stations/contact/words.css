@@ -40,15 +40,17 @@ main:not(:has(.way [value="hiring"]:checked)) .for-hiring, main:not(:has(.way [v
 .contact-links a:hover { text-decoration-thickness: 4px; }
 .address { font-weight: 700; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
+.side .or { margin-top: .9em; }
+
 /* The last picture. */
 .morning .way { font-size: clamp(18px, min(1.4vw, 2.3svh), 32px); padding: .52em .8em .46em; }
 .morning .way:not(:has(:checked)) { padding: calc(.52em - 2px) calc(.8em - 2px) calc(.46em - 2px); }
 .morning .way:has(:focus-visible) { outline-offset: 3px; box-shadow: 0 0 0 7px var(--ink); }
 .morning .ways-row { gap: 14px; }
-.morning .contact-words > .contact-press { position: absolute; left: 0; bottom: calc(100svh - var(--third)); margin: 0; }
+.letter .contact-press { position: absolute; left: 0; bottom: calc(100svh - var(--third)); margin: 0; }
 .by-hand { position: absolute; left: 0; top: calc(var(--third) + 1.7svh); }
-.contact-end { position: absolute; left: 5.4vw; right: 72px; bottom: 3.6svh; display: flex; justify-content: space-between; align-items: end; gap: 40px; font-size: clamp(17px, min(1.15vw, 2svh), 28px); line-height: 1.4; }
-.contact-end .small { max-width: 40em; }
+.contact-end { position: absolute; left: 5.4vw; right: 72px; bottom: 2.8svh; display: flex; justify-content: space-between; align-items: end; gap: 40px; font-size: clamp(17px, min(1.15vw, 2svh), 28px); line-height: 1.4; }
+.contact-end .short, .key { display: none; }
 .contact-end p { text-wrap: balance; }
 .contact-end .whole { display: inline-block; }
 .contact-end .contact-press { margin: 0; gap: 14px; }
@@ -64,56 +66,87 @@ html[data-world="off"] .to-start { display: inline-block; }
 .heap:focus-visible { outline-color: var(--ink); box-shadow: none; }
 @media (max-aspect-ratio: 4/5) { .heap-0 .heap-name { left: 0; transform: none; } .heap-4 .heap-name { left: auto; right: 0; transform: none; } }
 
+/* Under each heap: how many papers, and what they are about. */
+.heap-tag { position: absolute; left: 50%; top: calc(100% + 2.5svh); display: grid; width: max-content; font-size: clamp(17px, min(1.15vw, 2svh), 28px); line-height: 1.25; text-align: center; color: var(--ink); pointer-events: none; transform: translateX(-50%); }
+@media (max-aspect-ratio: 4/5), (max-height: 520px) { .heap-tag { display: none; } }
+
 /* Small laptops and tablets on their side. */
 @media (max-width: 1180px) and (min-aspect-ratio: 4/5) {
   .contact.fork { --left: 53vw; }
-  .contact-words { right: 48px; }
-  .way { font-size: 20px; padding-inline: .8em; }
+  .contact-words { right: 84px; }
+  .contact-end { right: 92px; }
+  .contact-press { flex-wrap: wrap; row-gap: 4px; }
+  .letter { position: absolute; left: 0; top: calc(var(--second) + 3.4svh); }
+  .letter .contact-press, .by-hand { position: static; }
+  .by-hand { margin-top: .4em; }
+  .way { font-size: 19px; gap: .4em; padding-inline: .55em; }
+  .ways:has(:checked) .way:not(:has(:checked)) { padding-inline: calc(.55em - 2px); }
   .ways-row, .morning .ways-row { gap: 12px; }
-  .contact-press { gap: 16px; }
-  .contact-links { gap: 0; }
+  .contact-links { flex-basis: 100%; gap: 4px; margin-left: -.4em; }
+  .contact-end .contact-press { flex-wrap: nowrap; }
 }
 /* A phone on its side has room for the choice and the buttons. The rest is one press away, on the plain page. */
 @media (max-height: 520px) and (min-aspect-ratio: 4/5) {
   .contact h2 { bottom: calc(100svh - var(--first) - 8px); }
-  .contact fieldset > p, .morning-say, .by-hand, .side > p:first-of-type:not(:last-of-type), .contact-end .small { display: none; }
+  .contact fieldset > p, .morning-say, .by-hand .more, .side > p:first-of-type:not(:last-of-type), .contact-end .small { display: none; }
   .way, .morning .way { padding-block: .4em; font-size: 18px; }
   .sides { top: calc(var(--second) + 8px); line-height: 1.25; }
   .contact-press { margin-top: 12px; }
   .fork .contact-links, .morning .contact-links li:last-child { display: none; }
-  .morning .contact-words > .contact-press { bottom: calc(100svh - var(--sky) - 12px); }
+  .letter { top: calc(var(--second) + 14px); }
+  .side .or { margin-top: .5em; }
 }
 
 /* Phone: the picture on top, the words in one column on the calm ground below it. */
 @media (max-aspect-ratio: 4/5) {
-  .beat.contact .beat-stay { display: flex; gap: 16px; padding: 0 max(16px, 5vw) max(54px, 6.6svh); }
+  .beat.contact .beat-stay { display: flex; gap: 2px; padding: 0 max(16px, 5vw) max(54px, 6.6svh); }
   .contact-words, .contact-end { position: static; width: 100%; height: auto; font-size: clamp(17px, 2.3vw, 24px); }
-  .contact h2, .contact fieldset > p, .morning-say, .ways-row, .sides, .by-hand, .morning .contact-words > .contact-press { position: static; max-width: none; }
+  .contact h2, .ways-row, .sides, .by-hand, .letter, .letter .contact-press { position: static; max-width: none; }
   .contact h2 { font-size: min(11.9vw, 6svh); font-stretch: 88%; }
-  .contact fieldset > p, .morning-say { margin-top: 14px; }
-  .ways-row, .morning .ways-row { gap: 18px; margin: 18px 9px 0 0; }
+  .ways-row, .morning .ways-row { gap: 18px; margin: 16px 9px 0 0; }
   .way, .morning .way { justify-content: center; gap: .4em; padding: .7em .2em .6em; font-size: clamp(19px, 2.5vw, 26px); font-stretch: 88%; }
   .ways:has(:checked) .way:not(:has(:checked)), .morning .way:not(:has(:checked)) { padding: calc(.7em - 2px) calc(.2em - 2px) calc(.6em - 2px); }
   .way:has(:focus-visible) { outline-offset: 3px; box-shadow: 0 0 0 7px var(--ink); }
-  .sides { min-height: 14.1em; margin-top: 14px; }
-  .contact-press { flex-wrap: wrap; gap: 6px 14px; margin-top: 18px; }
-  .morning .contact-words > .contact-press { margin-top: 24px; }
+  .sides { min-height: 16em; margin-top: 14px; }
+  .contact-press { flex-wrap: wrap; gap: 4px 14px; margin-top: 18px; }
+  .letter .contact-press { margin-top: 20px; }
+  .side .or, .by-hand { margin-top: 2px; }
   .contact-links { gap: 10px; margin-left: -.4em; }
-  .morning-say, .by-hand { display: none; }
-  .contact-end { flex-direction: column-reverse; align-items: start; gap: 12px; line-height: 1.32; }
+  .contact fieldset > p, .morning-say, .by-hand .more, .contact-end .long { display: none; }
+  .contact-end { flex-direction: column-reverse; align-items: start; gap: 2px; line-height: 1.3; }
+  .contact-end .contact-press { gap: 14px; margin-left: -.4em; }
+  .contact-end .line-button { padding: .45em .4em; border: 0; font-size: 19px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .contact-end .line-button:hover { background: none; color: var(--text); text-decoration-thickness: 4px; }
+  .contact-end .short { display: block; }
+  .short { font-stretch: 92%; }
+  .key { margin: 3px 0 7px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; column-gap: 14px; }
+  .key li { white-space: nowrap; font-stretch: 94%; }
+  .key i { display: inline-block; width: .72em; height: .72em; margin-right: .35em; border-radius: 50%; background: #2B22C9; }
+  .key li:nth-child(2) i { background: #1D3FBF; } .key li:nth-child(3) i { background: #E24B7C; } .key li:nth-child(4) i { background: #EE9A12; } .key li:nth-child(5) i { background: #157A60; }
+  /* Less scrolling without words: the sunrise takes less than a screen. */
+  .sunrise { display: none; }
+  .beat.contact.morning { margin-top: -30svh; }
 }
 @media (max-aspect-ratio: 4/5) and (max-height: 760px) {
-  .contact fieldset > p { display: none; }
   .ways-row, .morning .ways-row { margin-top: 13px; }
-  .sides { min-height: 13.2em; margin-top: 10px; }
-  .contact-press { margin-top: 12px; }
-  .morning .contact-words > .contact-press { margin-top: 18px; }
-  .beat.contact .beat-stay { gap: 8px; padding-bottom: 48px; }
-  .contact-end { gap: 8px; }
+  .sides { min-height: 14.6em; margin-top: 10px; }
+  .contact-press { margin-top: 14px; }
+  .letter .contact-press { margin-top: 18px; }
+  .beat.contact .beat-stay { gap: 0; padding-bottom: 45px; }
+  .key { display: none; }
 }
 @media (max-aspect-ratio: 4/5) and (max-height: 700px) {
   .contact h2 { font-size: 36px; }
   .way, .morning .way { padding-block: .56em .48em; }
   .ways:has(:checked) .way:not(:has(:checked)), .morning .way:not(:has(:checked)) { padding-block: calc(.56em - 2px) calc(.48em - 2px); }
-  .contact-end .small p:first-child { display: none; }
+  /* The email already asks these questions. */
+  .side > p:not(:first-child, .or) { display: none; }
+  .morning .ways-row { margin-top: 10px; }
+  .letter .contact-press { margin-top: 18px; }
+  .contact-end .line-button { padding-block: .35em; }
+  .sides { min-height: 12em; }
+}
+@media (max-aspect-ratio: 4/5) and (max-width: 380px) {
+  .ways-row, .morning .ways-row { gap: 14px; }
+  .way, .morning .way { font-stretch: 76%; }
 }

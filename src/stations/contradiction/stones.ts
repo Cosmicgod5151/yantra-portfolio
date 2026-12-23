@@ -7,8 +7,8 @@ import { BASE, CUP, CUPS, DISH, LEDGE, OUT, ROOF, TOWER, TOWER_X, VERDICTS, WAY 
 import { PIVOTS } from "./view.mjs";
 
 type P = [number, number, number];
-type Pair = { solid: Extract<Paint, "cobalt" | "mint" | "plum" | "brick" | "bone">; lit: Paint; deep: Paint };
-export const PAINT: [Pair, Pair] = [{ solid: "cobalt", lit: "cobaltIn", deep: "cobaltDeep" }, { solid: "mint", lit: "mintIn", deep: "mintDeep" }];
+/** Both are painted the same, so only open and solid change places. */
+const PAINT = { solid: "cobalt", lit: "cobaltIn", deep: "cobaltDeep" } as const;
 const rad = Math.PI / 180;
 
 /** Four-cornered faces, each with the way it looks at every corner, so curved walls change tone in clean steps. */
@@ -27,7 +27,7 @@ class Faces {
 
 /** Measures and faces that both twins share. a is an angle in degrees: 0 faces the front, 90 the right. */
 function kit(which: 0 | 1) {
-  const { r, inner, foot, wall, arches } = TOWER, x = which ? TOWER_X : -TOWER_X, top = foot + wall, step = 360 / arches.count, half = arches.half, round = half * rad * r, n = 20;
+  const { r, foot, wall, arches } = TOWER, inner = TOWER.inner[which], x = which ? TOWER_X : -TOWER_X, top = foot + wall, step = 360 / arches.count, half = arches.half, round = half * rad * r, n = 20;
   const at = (a: number, y: number, far: number): P => [x + Math.sin(a * rad) * far, y, Math.cos(a * rad) * far];
   const out = (a: number): P => [Math.sin(a * rad), 0, Math.cos(a * rad)], along = (a: number, k: number, up: number): P => [Math.cos(a * rad) * k, up, -Math.sin(a * rad) * k];
   /** Runs along the curve of arch k: two angles and the height of the arch at each. */
@@ -55,7 +55,7 @@ function kit(which: 0 | 1) {
  * the same nine arches, standing alone. Push one into the other and they would close.
  */
 export function tower(m: Mason, which: 0 | 1) {
-  const { x, r, foot, top, step, half, at, out, along, arch, thick, room, door } = kit(which), { solid, lit } = PAINT[which], { arches } = TOWER;
+  const { x, r, foot, top, step, half, at, out, along, arch, thick, room, door } = kit(which), { solid, lit } = PAINT, { arches } = TOWER;
   const face = new Faces(), side = new Faces(), inside = new Faces();
   m.drum({ at: [x, BASE.h, 0], radius: r + 0.7, height: foot - BASE.h, paint: solid });
   for (let k = 0; k < arches.count; k++) {
@@ -70,10 +70,10 @@ export function tower(m: Mason, which: 0 | 1) {
   }
   m.add(face.geometry(), solid).add(inside.geometry(), lit);
   if (which) m.add(side.geometry(), solid);
-  // The roof, and teeth that would fit into each other too.
+  // The same roof and the same teeth on both.
   m.drum({ at: [x, top, 0], radius: r + 0.35, height: ROOF - top, paint: solid });
   const teeth = arches.count * 2, turn = 360 / teeth;
-  for (let i = 0; i < teeth; i++) if (i % 2 === which) {
+  for (let i = 0; i < teeth; i++) if (i % 2) {
     const a = arches.first + (i - 0.5) * turn, ring = new Faces(), y = ROOF, h = 0.75, far = r + 0.35, near = far - 0.7, cut = 6, up: P = [0, 1, 0];
     for (let j = 0; j < cut; j++) {
       const p = a + (turn * j) / cut, q = p + turn / cut, inward = (v: number) => out(v).map((c) => -c) as P;
@@ -95,8 +95,8 @@ export const BAYS = 4;
 export function bay(m: Mason, which: 0 | 1, k: number, on: boolean) {
   const { thick, room, door } = kit(which), f = new Faces();
   room(f, k);
-  if (!which) { thick(f, k); door(m, k, TOWER.inner, "ink"); }
-  m.add(f.geometry(), on ? PAINT[which].lit : PAINT[which].deep);
+  if (!which) { thick(f, k); door(m, k, TOWER.inner[0], "ink"); }
+  m.add(f.geometry(), on ? PAINT.lit : PAINT.deep);
 }
 
 /** The pointer: an arrow as long as the tower is wide. It lies along x, pointing right, around its own middle. */

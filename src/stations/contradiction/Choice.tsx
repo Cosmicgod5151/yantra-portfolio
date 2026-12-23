@@ -8,7 +8,7 @@ import { say, says } from "./sort";
 const STUDIES = ["The first study says", "The second study says"], ANSWERS: { id: Say; name: string }[] = [{ id: "helps", name: "it helps" }, { id: "doesnt", name: "it doesn’t help" }, { id: "else", name: "about something else" }];
 const MEANS: Record<Verdict, [string, string]> = {
   agree: ["They agree.", "Both found the same."],
-  disagree: ["They disagree.", "One says it helps, the other says it doesn’t."],
+  disagree: ["They disagree.", "One says yes, the other says no."],
   unrelated: ["They are unrelated.", "They aren’t about the same thing."],
 };
 

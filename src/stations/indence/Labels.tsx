@@ -29,7 +29,7 @@ const on = (k: number, [x, y, z]: V3) => { const at = (l: "wide" | "tall"): V3 =
 const SLOTS = ["Treatment", "Disease", "Biomarker", "Setting"].map((name, i) => ({ name, label: on(2, [-7.5, SLOT.y(i) + SLOT.h / 2, SLOT.z]), word: on(2, [SLOT.x, SLOT.y(i) + SLOT.h / 2, 2.8]), empty: on(2, [SLOT.x, SLOT.y(i) + SLOT.h / 2, 1.2]) }));
 const LAMPS = [on(3, [-6.5, MAP.at[1] + 1.35, MAP.at[2] + 1]), on(3, [6.4, MAP.at[1] + 1.35, MAP.at[2] + 1])];
 const BENCH = [["1st", columnX(0)], ["10th", columnX(9)], ["later", columnX(LATER) + 0.5], ["lost", columnX(13)]].map(([name, x]) => ({ name: String(name), at: on(4, [Number(x), 0.52, 3.02]) }));
-const FIRST = on(4, [firstAt[0], 15.2, 2.6]);
+const FIRST = on(4, [firstAt[0] + 0.6, 16.2, 2.6]);
 const MARKED = TICKS.map((t) => ({ t, at: on(5, [onRuler(t), 1.25, 2.24]) }));
 const SIDE = { better: on(5, [PLOT.left + 0.2, PLOT.high + 1.7, 0.6]), same: on(5, [onRuler(1), PLOT.high + 1.7, 0.6]) };
 const CUT = on(6, [-TABLET.w / 2 + 0.95, TABLET.high.wide - 1.05, TABLET.z + 0.02]), CUT_TALL = on(6, [-TABLET.w / 2 + 0.8, TABLET.high.tall - 1.1, TABLET.z + 0.02]);
@@ -50,7 +50,7 @@ export function Labels({ k }: { k: number }) {
     <>
       {SLOTS.map((s) => <Wall key={s.name} at={s.label} during={SEEN.slots} align="left" className="slot-name">{s.name}</Wall>)}
       {SLOTS.map((s, i) => { const word = WORDS[q][i]; return word
-        ? <Wall key={i} at={s.word} during={SEEN.words[i]} className="slot-word" data-real={RUNS}>{word}</Wall>
+        ? <Wall key={i} at={s.word} during={SEEN.words[i]} className="slot-word" data-real={RUNS}>{word.split(" ").map((w, n) => <span key={n}>{n ? "\u00a0" : ""}{w}</span>)}</Wall>
         : <Wall key={i} at={s.empty} during={SEEN.words[i]} className="slot-empty">{q === "paneer" ? "nothing" : "not said"}</Wall>; })}
     </>
   );

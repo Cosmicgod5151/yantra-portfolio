@@ -1,11 +1,13 @@
 "use client";
 // The stepped well: the rim, seven landings with an instrument on each, the water, and the plain it opens onto.
-import { useRef, type ReactNode } from "react";
+import { useFrame } from "@react-three/fiber";
+import { useEffect, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import type { Layout, StationProps } from "@/engine/contract";
 import { Building, Terrace } from "@/engine/Building";
 import { CASTS } from "@/engine/toon";
 import { RADIUS } from "@/engine/track";
+import { world } from "@/engine/world";
 import { Benchmark } from "./Benchmark";
 import { Arcade, Carried } from "./Carry";
 import { Cues } from "./Cues";
@@ -48,6 +50,7 @@ export default function Scene({ layout }: StationProps) {
       <Score layout={layout} />
       <Carried layout={layout} />
       <Cues layout={layout} />
+      <Near />
       <Terrace from={p.left[0]} to={p.out[0] + 2.5} y={p.plain} front={112} back={46} drop={60} />
       {/* The ground under the towers catches their shadows. Only a top: a side would stand like a wall behind the next station. */}
       <Building layers={SEEN} userData={{ floor: true }} deps={[p]} make={(m) => m.add(new THREE.PlaneGeometry(p.out[0] - 24, 24).rotateX(-Math.PI / 2).translate((p.out[0] - 24) / 2, p.plain, 34.02), "floor")} />
@@ -67,6 +70,16 @@ function Levels({ p, layout }: { p: Plan; layout: Layout }) {
       <At k={7} p={p} layout={layout}><Scales layout={layout} /></At>
     </>
   );
+}
+
+/** Near the end of the opening our white rim slides behind the dial's labels. Then they need the dark ground too. */
+function Near() {
+  useFrame(() => {
+    const at = world.place, root = document.documentElement, near = at?.segment.station.slug === "opening" && at.u > 0.66;
+    if (near !== (root.dataset.well === "near")) { if (near) root.dataset.well = "near"; else delete root.dataset.well; }
+  }, 4);
+  useEffect(() => () => { delete document.documentElement.dataset.well; }, []);
+  return null;
 }
 
 /** What stands on the rim throws its shadow only while we are up there. */

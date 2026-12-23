@@ -12,7 +12,7 @@ import { question, type Question } from "./state";
 import { along, second } from "./use";
 import { MARKS } from "./track";
 
-export const SLOT = { x: 2.55, w: 10.6, h: 1.95, y: (i: number) => 8.55 - i * 2.45, z: 2.9 };
+export const SLOT = { x: 2.55, w: 10.6, h: 2.24, y: (i: number) => 9 - i * 2.62, z: 2.9 };
 /** Only what the question itself says. */
 export const WORDS: Record<Question, (string | null)[]> = {
   answered: ["trastuzumab deruxtecan", "breast cancer", "HER2-positive", null],
@@ -22,7 +22,7 @@ export const WORDS: Record<Question, (string | null)[]> = {
 };
 
 function cabinet(m: Mason) {
-  const w = 17, h = 11.4, d = 2.6, s = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const w = 17, h = 12, d = 2.6, s = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]].map(([x, y]) => new THREE.Vector2(x, y)));
   for (let i = 0; i < 4; i++) {
     const { x, w: sw, h: sh, y } = SLOT, a = x - sw / 2, b = x + sw / 2, lo = y(i), hi = lo + sh;
     s.holes.push(new THREE.Path([[a, lo], [b, lo], [b, hi], [a, hi]].map(([p, q]) => new THREE.Vector2(p, q))));
@@ -49,7 +49,7 @@ export function Slots({ layout }: { layout: Layout }) {
         const x0 = 7.4 - i * 3.6, x1 = SLOT.x, y1 = SLOT.y(i) + SLOT.h / 2;
         t.position.set(lerp(x0, x1, k), lerp(1.4, y1, k) + Math.sin(k * Math.PI) * 2.2, lerp(4.6, 2.35, k));
         const big = lerp(0.12, 1, k);
-        t.scale.set((SLOT.w - 0.35) * big, (SLOT.h - 0.35) * big, 0.6);
+        t.scale.set((SLOT.w - 0.2) * big, (SLOT.h - 0.16) * big, 0.6);
         t.paint = "marigold";
       }} />
     </>

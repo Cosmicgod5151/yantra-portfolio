@@ -22,7 +22,7 @@
 /* In the well the corner's controls can have white steps behind them. They get the frame's own dark ground. */
 html[data-at="indence"] .corner::before { content: ""; position: absolute; z-index: -1; inset: -40px -60vw -5px -18px; background: var(--rim); }
 
-html[data-at="indence"] .end span { padding: 2px 6px 0; background: var(--rim); }
+html:is([data-at="indence"], [data-well="near"]) .end span { padding: 2px 6px 0; background: var(--rim); }
 
 /* The rim: the title over the dark cliff, then the questions on the blue wall. */
 .at-intro .level { position: absolute; left: 5.4vw; bottom: 9svh; width: min(27em, 41vw); font-size: max(18px, 1.5vw); line-height: 1.4; }
@@ -62,20 +62,22 @@ html[data-at="indence"] .end span { padding: 2px 6px 0; background: var(--rim); 
 .on-wall > div { max-width: none; transform: matrix(.906, .124, 0, .956, 0, 0); }
 .on-wall { color: var(--bone); font-weight: 700; line-height: 1.12; white-space: nowrap; }
 .on-wall.top > div { transform-origin: 0 0; translate: 0 0; }
-.slot-name { color: var(--ink); font-size: calc(var(--unit) * .8px); }
-.slot-word { color: var(--ink); font-size: calc(var(--unit) * .84px); }
-.slot-empty { color: var(--bone); font-size: calc(var(--unit) * .72px); font-weight: 500; }
-.lamp, .first, .side { font-size: max(15px, calc(var(--unit) * .72px)); }
-.bench { color: var(--ink); font-size: calc(var(--unit) * .7px); }
-.tick { color: var(--ink); font-size: calc(var(--unit) * .78px); }
+.slot-name { color: var(--ink); font-size: max(16px, calc(var(--unit) * .8px)); }
+.slot-word { color: var(--ink); font-size: max(16px, calc(var(--unit) * .84px)); }
+.slot-word span { display: inline-block; }
+.slot-empty { color: var(--bone); font-size: max(16px, calc(var(--unit) * .72px)); font-weight: 500; }
+.lamp, .first, .side { font-size: max(16px, calc(var(--unit) * .72px)); }
+.bench { color: var(--ink); font-size: max(16px, calc(var(--unit) * .7px)); }
+.tick { color: var(--ink); font-size: max(16px, calc(var(--unit) * .78px)); }
 .load { color: var(--ink); font-size: calc(var(--unit) * .95px); font-weight: 800; }
-.tower-name { color: var(--text); font-size: max(15px, calc(var(--unit) * 1px)); font-weight: 800; }
+.tower-name { color: var(--text); font-size: max(16px, calc(var(--unit) * 1px)); font-weight: 800; }
 .cut { color: var(--ink); font-size: calc(var(--unit) * .7px); font-weight: 600; line-height: 1.24; white-space: normal; }
 .cut > div { width: calc(var(--unit) * 14.8px); }
 .cut ol { margin: 0; padding: 0; list-style: none; }
 .cut li + li { margin-top: .62em; }
 .cut li { clip-path: polygon(0 0, 100% 0, 100% var(--cut), 0 var(--cut)); }
-.cut a { pointer-events: auto; color: #A81F16; font-weight: 700; white-space: nowrap; }
+.cut a { pointer-events: auto; color: inherit; font-weight: 800; white-space: nowrap; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.cut a:hover { text-decoration-thickness: 4px; }
 
 /* The water and the plain. */
 .at-water .level { position: absolute; left: calc(50vw - 17.2 * var(--u)); top: calc(52svh - 15.4 * var(--u)); width: calc(19.5 * var(--u)); font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; }

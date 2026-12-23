@@ -1,27 +1,34 @@
-/* The last words stand where the first ones stood: in the sky to the right, the headline on the edge of the
-   first band and the buttons on the edge of the second (see src/stations/opening/words.css). */
+/* The last words stand where the first ones stood: in the sky to the right. The bands of the sky are shelves:
+   the headline stands on the edge of the first, the buttons on the edges below (see src/stations/opening/words.css).
+   --sky is the horizon in station.ts; the bands end at 0.3, 0.65 and 0.81 of it (src/engine/Sky.tsx). */
 [data-station="contact"] { --text: var(--ink); --text-away: var(--bone); }
-.contact { --first: calc(var(--sky) * .3); --second: calc(var(--sky) * .65); }
+.contact { --first: calc(var(--sky) * .3); --second: calc(var(--sky) * .65); --third: calc(var(--sky) * .81); }
 .contact.fork { --sky: 57svh; --left: 56vw; }
 .contact.morning { --sky: 53svh; --left: 48vw; }
 .beat.contact .beat-stay { display: block; padding: 0; color: var(--text); }
 .contact-words { position: absolute; left: var(--left); right: 72px; top: 0; height: 100svh; font-size: clamp(17px, min(1.4vw, 2.35svh), 34px); line-height: 1.38; font-weight: 500; }
+.contact p { text-wrap: pretty; }
 .contact h2 { position: absolute; left: 0; bottom: calc(100svh - var(--first) + 1px); font-size: min(5.5vw, 10.4svh); font-weight: 800; line-height: 1; letter-spacing: -.012em; white-space: nowrap; text-box: trim-both cap alphabetic; }
 @supports not (text-box: trim-both cap alphabetic) { .contact h2 { margin-bottom: -.2em; } }
 .contact fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .contact legend { padding: 0; }
-.contact fieldset > p, .morning .contact-words > p { position: absolute; top: calc(var(--first) + 2.4svh); }
+.contact fieldset > p, .morning-say { position: absolute; top: calc(var(--first) + 2.4svh); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* The two ways. Equally strong until one is chosen; then that one is pressed into the wall and holds the marble. */
-.ways-row { position: absolute; left: 0; bottom: calc(100svh - var(--second)); display: flex; gap: 26px; }
-.way { display: flex; align-items: center; gap: .55em; padding: .74em 1.1em .68em; font-size: clamp(22px, min(1.75vw, 2.9svh), 42px); white-space: nowrap; }
+/* The two ways. Equally strong until one is chosen; then that one is pressed flat and holds the marble. */
+.ways-row { position: absolute; left: 0; bottom: calc(100svh - var(--second)); display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.way { display: flex; align-items: center; gap: .55em; padding: .74em 1em .68em; font-size: clamp(22px, min(1.7vw, 2.9svh), 42px); white-space: nowrap; }
 .way input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
 .way i { flex: none; width: .82em; height: .82em; border-radius: 50%; background: #A41E17; }
 .way:has(:focus-visible) { outline: 3px solid var(--bone); outline-offset: 12px; box-shadow: 0 0 0 19px var(--ink); }
-.way:has(:checked) { --up: 0px; --out: 0px; background: var(--ink); translate: 7px -5px; }
+.way:has(:checked) { --up: 0px; --out: 0px; background: var(--ink); translate: none; }
 .way:has(:checked) i { background: radial-gradient(circle at 34% 32%, #FFE9DF 0 16%, transparent 19%), var(--vermilion); }
-.ways:has(:checked) .way:not(:has(:checked)) { --up: 0px; --out: 0px; background: none; color: var(--text); box-shadow: inset 0 0 0 2px currentColor; }
-.ways:has(:checked) .way:not(:has(:checked)) i { background: none; box-shadow: inset 0 0 0 2px currentColor; }
+.ways:has(:checked) .way:not(:has(:checked)), .morning .way:not(:has(:checked)) { --up: 0px; --out: 0px; translate: none; background: none; color: var(--text); border: 2px solid currentColor; padding: calc(.74em - 2px) calc(1em - 2px) calc(.68em - 2px); }
+.ways:has(:checked) .way:not(:has(:checked)) i, .morning .way:not(:has(:checked)) i { background: none; box-shadow: inset 0 0 0 2px currentColor; }
+.way:not(:has(:checked)):hover i { background: var(--vermilion); box-shadow: none; }
+.contact .block-button { text-decoration: none; }
+.contact .line-button { background: none; cursor: pointer; }
+.contact .line-button:hover { background: var(--text); }
 
 /* The words of a side, shown by the switch alone. */
 .sides { position: absolute; left: 0; top: calc(var(--second) + 3.4svh); max-width: 31em; }
@@ -33,16 +40,58 @@ main:not(:has(.way [value="hiring"]:checked)) .for-hiring, main:not(:has(.way [v
 .contact-links a:hover { text-decoration-thickness: 4px; }
 .address { font-weight: 700; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
-.morning .contact-words > .contact-press { position: absolute; left: 0; bottom: calc(100svh - var(--second)); margin: 0; }
-.contact-end { position: absolute; left: 5.4vw; right: 72px; bottom: 4svh; display: flex; justify-content: space-between; align-items: end; gap: 40px; font-size: clamp(16px, min(1.15vw, 2svh), 28px); line-height: 1.4; }
-.contact-end .small { max-width: 40em; }
+/* The last picture. */
+.morning .way { font-size: clamp(18px, min(1.4vw, 2.3svh), 32px); padding: .52em .8em .46em; }
+.morning .way:not(:has(:checked)) { padding: calc(.52em - 2px) calc(.8em - 2px) calc(.46em - 2px); }
+.morning .way:has(:focus-visible) { outline-offset: 3px; box-shadow: 0 0 0 7px var(--ink); }
+.morning .ways-row { gap: 14px; }
+.morning .contact-words > .contact-press { position: absolute; left: 0; bottom: calc(100svh - var(--third)); margin: 0; }
+.by-hand { position: absolute; left: 0; top: calc(var(--third) + 1.7svh); }
+.contact-end { position: absolute; left: 5.4vw; right: 72px; bottom: 3.6svh; display: flex; justify-content: space-between; align-items: end; gap: 40px; font-size: clamp(17px, min(1.15vw, 2svh), 28px); line-height: 1.4; }
+.contact-end .small { max-width: 41em; }
 .contact-end .contact-press { margin: 0; gap: 14px; }
 
+/* Small laptops and tablets on their side. */
+@media (max-width: 1180px) and (min-aspect-ratio: 4/5) {
+  .contact.fork { --left: 53vw; }
+  .contact-words { right: 48px; }
+  .way { font-size: 20px; padding-inline: .8em; }
+  .ways-row, .morning .ways-row { gap: 12px; }
+  .contact-press { gap: 16px; }
+  .contact-links { gap: 0; }
+}
+/* A phone on its side has room for the choice and the buttons. The rest is one press away, on the plain page. */
+@media (max-height: 520px) and (min-aspect-ratio: 4/5) {
+  .contact h2 { bottom: calc(100svh - var(--first) - 8px); }
+  .contact fieldset > p, .morning-say, .by-hand, .side > p:first-of-type:not(:last-of-type), .contact-end .small { display: none; }
+  .way, .morning .way { padding-block: .4em; font-size: 18px; }
+  .sides { top: calc(var(--second) + 8px); line-height: 1.25; }
+  .contact-press { margin-top: 10px; }
+}
+
+/* Phone: the picture on top, the words on the calm ground below it. */
 @media (max-aspect-ratio: 4/5) {
-  .contact-words { left: max(16px, 5vw); right: 16px; top: auto; bottom: max(54px, 6.6svh); height: auto; font-size: clamp(17px, 2.3vw, 24px); }
-  .contact h2, .contact fieldset > p, .morning .contact-words > p, .ways-row, .sides, .morning .contact-words > .contact-press, .contact-end { position: static; }
+  .contact-words, .contact-end { left: max(16px, 5vw); right: 16px; font-size: clamp(17px, 2.3vw, 24px); }
+  .contact-words { top: auto; bottom: max(52px, 6.4svh); height: auto; }
+  .contact h2, .contact fieldset > p, .morning-say, .ways-row, .sides, .by-hand, .morning .contact-words > .contact-press { position: static; max-width: none; }
   .contact h2 { font-size: min(11.9vw, 6svh); font-stretch: 88%; }
-  .ways-row { gap: 18px; margin-top: 14px; }
-  .way { flex: 1; justify-content: center; padding-inline: .4em; font-size: 18px; gap: .4em; }
-  .sides { margin-top: 14px; }
+  .contact fieldset > p, .morning-say { margin-top: 14px; }
+  .ways-row, .morning .ways-row { gap: 20px; margin: 18px 9px 0 0; }
+  .way, .morning .way { justify-content: center; gap: .45em; padding: .72em .3em .64em; font-size: clamp(18px, 2.4vw, 26px); font-stretch: 94%; }
+  .ways:has(:checked) .way:not(:has(:checked)), .morning .way:not(:has(:checked)) { padding: calc(.72em - 2px) calc(.3em - 2px) calc(.64em - 2px); }
+  .way:has(:focus-visible) { outline-offset: 3px; box-shadow: 0 0 0 7px var(--ink); }
+  .sides { min-height: 12.6em; margin-top: 14px; }
+  .contact-press { flex-wrap: wrap; gap: 6px 14px; margin-top: 18px; }
+  .contact-links { gap: 10px; margin-left: -.4em; }
+  /* The end: the switch, one button, and small print. */
+  .contact.morning .contact-words { bottom: calc(max(52px, 6.4svh) + 9.4em); }
+  .morning-say, .by-hand { display: none; }
+  .morning .contact-words > .contact-press { margin-top: 20px; }
+  .contact-end { bottom: max(52px, 6.4svh); flex-direction: column-reverse; align-items: start; justify-content: end; gap: 12px; height: 8.4em; font-size: 17px; line-height: 1.32; }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 740px) {
+  .contact fieldset > p { display: none; }
+  .ways-row { margin-top: 14px; }
+  .sides { min-height: 11.6em; margin-top: 10px; }
+  .contact-press { margin-top: 12px; }
 }

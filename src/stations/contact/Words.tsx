@@ -7,7 +7,8 @@ import Made from "@content/stations/contact/made.mdx";
 import Morning from "@content/stations/contact/morning.mdx";
 import Website from "@content/stations/contact/website.mdx";
 import { Beat, Gap } from "@/ui/Beat";
-import { Again } from "./Again";
+import { stations } from "@/stations/generated/data";
+import { Again, GoTo } from "./Again";
 import { Choice } from "./Choice";
 import "./words.css";
 
@@ -31,6 +32,9 @@ const Links = () => (
 const Side = ({ of, children }: { of: keyof typeof LETTERS; children: ReactNode }) => <div className={`side for-${of}`}>{children}</div>;
 const Write = ({ to }: { to: keyof typeof LETTERS }) => <a className="block-button" href={LETTERS[to].href}>{LETTERS[to].name}</a>;
 
+/** The station for clients, once it is built. */
+const hasArteniq = stations.some((s) => s.slug === "arteniq");
+
 export default function Words() {
   return (
     <>
@@ -41,7 +45,7 @@ export default function Words() {
           <div className="sides" aria-live="polite">
             <Side of="else"><p>Something else? Write to <Address /></p></Side>
             <Side of="hiring"><Hiring /><div className="contact-press"><Write to="hiring" /><Links /></div></Side>
-            <Side of="website"><Website /><div className="contact-press"><Write to="website" /></div></Side>
+            <Side of="website"><Website /><div className="contact-press"><Write to="website" />{hasArteniq && <ul className="contact-links"><li><GoTo slug="arteniq">See one I made for a studio</GoTo></li></ul>}</div></Side>
           </div>
         </div>
       </Beat>
@@ -49,11 +53,13 @@ export default function Words() {
       <Beat from={0.9} to={1} hold={0.5} className="contact morning">
         <div className="contact-words" data-quiet>
           <h2>Good morning.</h2>
-          <Morning />
+          <div className="morning-say"><Morning /></div>
+          <Choice question={<span className="unseen">Why are you writing?</span>} />
           <div className="contact-press">
             <Side of="else"><Write to="else" /></Side><Side of="hiring"><Write to="hiring" /></Side><Side of="website"><Write to="website" /></Side>
             <Links />
           </div>
+          <p className="by-hand">No mail app? <Address /></p>
         </div>
         <div className="contact-end">
           <div className="small"><Grains /><Made /></div>

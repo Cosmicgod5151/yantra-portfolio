@@ -16,6 +16,10 @@ import { forkAt, guideMarble, holdLight, swing } from "./fork";
 import { heaps, slope } from "./heaps.mjs";
 import { FLOOR, FORK, type Fork, JOURNEY, WAY, YAW } from "./plan";
 
+/** The crescent throws the shadow of its front alone, as the letters do: a clean curve on the ground. */
+const SEEN = new THREE.Layers(), THROWS = new THREE.Layers();
+THROWS.set(CASTS);
+
 export default function Scene({ layout }: StationProps) {
   const fork = FORK[layout], stone = useRef<THREE.Group>(null), out = fork.inner + fork.thick;
   useEffect(() => {
@@ -38,7 +42,10 @@ export default function Scene({ layout }: StationProps) {
       <Terrace from={-72} to={330} y={FLOOR} front={150} back={-73} />
       <Building make={(m) => m.aqueduct({ points: WAY, radius: RADIUS, ground: FLOOR, paint: "sandstone", span: 8, thick: 2.4 })} />
       <group position={fork.at} rotation-y={turn}>
-        <group ref={stone}><Building make={(m) => crescent(m, fork)} /></group>
+        <group ref={stone}>
+          <Building make={(m) => crescent(m, fork)} layers={SEEN} />
+          <Building make={(m) => crescent(m, fork, true)} layers={THROWS} />
+        </group>
         <Building position={[0, FLOOR - fork.at[1], 0]} make={(m) => dais(m, fork.at[1] - FLOOR)} />
       </group>
       <Heaps layout={layout} />
@@ -47,8 +54,9 @@ export default function Scene({ layout }: StationProps) {
 }
 
 /** The last instrument: a crescent of stone with 24 marks, that can rock. Its zero is the middle of its circle. */
-function crescent(m: Mason, { inner, thick, depth, half }: Fork) {
+function crescent(m: Mason, { inner, thick, depth, half }: Fork, plain = false) {
   const out = inner + thick;
+  if (plain) { m.arc({ at: [0, 0, depth / 2 - 0.02], inner, outer: out, from: 270 - half, to: 270 + half, depth: 0.04, paint: "sandstone" }); return; }
   m.arc({ at: [0, 0, 0], inner, outer: out, from: 270 - half, to: 270 + half, depth, paint: "sandstone" });
   for (let i = 1; i < 24; i++) {
     const a = ((270 - half + (2 * half * i) / 24) * Math.PI) / 180, long = i % 6 ? 0.7 : 1.5, at = out - 0.32 - long / 2;
@@ -57,7 +65,7 @@ function crescent(m: Mason, { inner, thick, depth, half }: Fork) {
 }
 /** What it stands on: a round stepped dais with a ring of tiny doors, and a stair on the side that faces us. */
 function dais(m: Mason, high: number) {
-  const r = 12.5, low = 0.95, step = 2.1;
+  const r = 11, low = 0.95, step = 2.2;
   m.drum({ at: [0, 0, 0], radius: r + step * 2, height: low, paint: "bone", sides: 96 });
   m.drum({ at: [0, low, 0], radius: r + step, height: low, paint: "bone", sides: 96 });
   m.drum({ at: [0, low * 2, 0], radius: r, height: high - low * 2, paint: "bone", sides: 96 });

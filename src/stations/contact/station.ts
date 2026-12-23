@@ -19,9 +19,9 @@ const contact: Station = {
   tall: {
     path: tall.path, pace: tall.pace, notes: tall.notes, rolls: tall.rolls, seconds: tall.seconds,
     camera: [
-      { at: 0.24, look: [fx, fy + 4, fz], yaw: 25, pitch: 17, fit: [42, 34], horizon: 0.36 },
-      { at: 0.56, look: [fx, fy + 4, fz], yaw: 25, pitch: 17, fit: [42, 34], horizon: 0.36 },
-      { at: 0.88, look: LAST.tall.look, yaw: 25, pitch: 17, fit: [44, 42], horizon: 0.34 },
+      { at: 0.24, look: [fx, fy + 2.6, fz], yaw: 25, pitch: 17, fit: [42, 44], horizon: 0.34 },
+      { at: 0.56, look: [fx, fy + 2.6, fz], yaw: 25, pitch: 17, fit: [42, 44], horizon: 0.34 },
+      { at: 0.88, look: LAST.tall.look, yaw: 25, pitch: 17, fit: [46, 56], horizon: 0.33 },
     ],
   },
 };

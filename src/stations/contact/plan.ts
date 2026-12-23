@@ -3,7 +3,7 @@
 //
 // The fork is a crescent of stone that rests on its belly and can rock. It faces us squarely, so level
 // looks level. Whoever presses "I'm hiring" tips it left, "I need a website" tips it right.
-import type { Layout, V3 } from "@/engine/contract";
+import type { Layout, NoteEvent, V3 } from "@/engine/contract";
 import { smooth } from "@/engine/math";
 import { RADIUS, Track } from "@/engine/track";
 
@@ -63,7 +63,7 @@ export function fly(fork: Fork, from: V3, d: [number, number], sun: Flight, k: n
 /** Its real radius on the way: it must look bigger although it goes further away. */
 export const grown = (sun: Flight, k: number) => RADIUS * (sun.r / RADIUS) ** smooth(0.02, 1, ease(k)) * (1 + sun.back * far(ease(k)));
 
-export const LAST: Record<Layout, Last> = { wide: { look: [30.5, 10, 7], distance: 314 }, tall: { look: [0, 8.5, 6], distance: 436 } };
+export const LAST: Record<Layout, Last> = { wide: { look: [30.5, 10, 7], distance: 314 }, tall: { look: [2.6, 6.6, 6], distance: 581 } };
 
 /** Seconds of each part. */
 const TIME = { rest: 4, leave: 1.3, rise: 6.2, stay: 3 };
@@ -76,20 +76,29 @@ function journey(fork: Fork, sun: Flight) {
     for (let i = 1; i <= n; i++) { track.seconds = from + (seconds * i) / n; track.points.push(at((seconds * i) / n)); track.times.push(track.seconds); }
   };
   track.hop(seat(fork, settle(0), 0), 2.6).touch({ voice: "brass", step: 0, force: 0.75 });
-  const landed = track.seconds;
+  const landed = track.seconds, ring = (seconds: number, note: Omit<NoteEvent, "at">) => track.contacts.push({ ...note, seconds });
   carry(SWING, (s) => seat(fork, settle(s), lean(s)));
   const settled = track.seconds;
+  track.rolls.push([landed, settled]);
+  // A soft note each time it turns back: right, left, right, and still undecided.
+  ring(landed + 1.03, { voice: "brass", step: 4, force: 0.36 });
+  ring(landed + 2.24, { voice: "brass", step: 2, force: 0.3 });
+  ring(landed + 3.42, { voice: "brass", step: 4, force: 0.22 });
   track.wait(TIME.rest);
   const leaves = track.seconds;
   track.wait(TIME.leave);
+  track.touch({ voice: "glass", note: "D5", force: 0.4 });
   const free = track.seconds, from = seat(fork, 0, 0);
   carry(TIME.rise, (s) => fly(fork, from, [0, 1], sun, s / TIME.rise));
   const up = track.seconds;
+  // The last chord, on D: one note for each heap as it comes to rest, and one for the sun.
+  ([["bowl", "D3", 0.62], ["bowl", "A3", 0.5], ["brass", "D4", 0.5], ["brass", "F#4", 0.42], ["brass", "A4", 0.4], ["glass", "D5", 0.34]] as const)
+    .forEach(([voice, note, force], i) => ring(up - 0.9 + i * 0.24, { voice, note, force }));
   track.wait(TIME.stay);
   const all = track.seconds;
   return { ...track.done(), sun, marks: { landed: landed / all, settled: settled / all, leaves: leaves / all, free: free / all, up: up / all } };
 }
 export const JOURNEY = {
-  wide: journey(FORK.wide, { x: 0, y: 13.4, r: 12.6, back: 0.35, ...LAST.wide }),
-  tall: journey(FORK.tall, { x: 0, y: 13.4, r: 12.6, back: 0.35, ...LAST.tall }),
+  wide: journey(FORK.wide, { x: 0, y: 15, r: 12.6, back: 0.35, ...LAST.wide }),
+  tall: journey(FORK.tall, { x: 0, y: 14.6, r: 12.2, back: 0.35, ...LAST.tall }),
 };

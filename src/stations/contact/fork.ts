@@ -1,12 +1,13 @@
 // What the visitor has chosen, shared by the page and the 3D, and how heavy stone answers it.
 import * as THREE from "three";
 import type { Layout } from "@/engine/contract";
+import { clip, touch } from "@/audio";
 import { clamp, lerp, smooth } from "@/engine/math";
 import { signal } from "@/engine/signal";
 import { world } from "@/engine/world";
 import { pause } from "@/ui/run";
 import type { Guided } from "@/engine/Marble";
-import { FORK, JOURNEY, SWING, TIP, fly, grown, lean, seat, settle } from "./plan";
+import { FORK, JOURNEY, SWING, TIP, YAW, fly, grown, lean, seat, settle } from "./plan";
 import { RADIUS } from "@/engine/track";
 
 export type Side = "hiring" | "website";
@@ -20,7 +21,13 @@ export function choose(to: Side) {
   pause();
   side.set(to);
   world.stir(0.2);
+  // Stone gives way, then the marble arrives on the other side.
+  const pan = to === "hiring" ? -0.6 : 0.6;
+  clip("thud", 0.2, 0.8, pan / 2);
+  clearTimeout(arriving);
+  arriving = setTimeout(() => touch({ voice: "brass", step: to === "hiring" ? 2 : 4, force: 0.5, pan }), 620);
 }
+let arriving: ReturnType<typeof setTimeout> | undefined;
 const way = (s: Side | null) => (s === "hiring" ? -1 : s === "website" ? 1 : 0);
 const goal = () => TIP * (way(side.value) + 0.16 * (way(near.value) - way(side.value)) * (near.value ? 1 : 0));
 
@@ -46,7 +53,9 @@ export function forkAt(layout: Layout, u: number) {
   const near = smooth(marks.landed, marks.settled, u), half = FORK[layout].half * (Math.PI / 180), way = rock.tip / TIP;
   const off = smooth(0, 1, clamp((u - marks.leaves) / (marks.free - marks.leaves))) ** 1.5;
   const tip = (s > 0 && s < SWING ? lean(s) : 0) + rock.tip, rest = (s < 0 ? settle(0) : settle(s)) + rock.roll * near;
-  return { tip, roll: rest + (half * way - rest) * off, way };
+  const roll = rest + (half * way - rest) * off;
+  // How much further the hand has sent it than the track alone would.
+  return { tip, roll, way, extra: roll - (s < 0 ? settle(0) : settle(s)) };
 }
 
 /** Where the sun shines from in the last picture: degrees round from straight behind, and above the ground. */
@@ -62,14 +71,19 @@ export function holdLight(layout: Layout) {
   };
 }
 
+/** It rolls around the line that points at us. */
+const facing = new THREE.Vector3(Math.sin((YAW * Math.PI) / 180), 0, Math.cos((YAW * Math.PI) / 180)), spin = new THREE.Quaternion(), was = new THREE.Quaternion();
+
 /** Takes the marble from the moment it lands: across the crescent, off its end and up as the sun. */
 export function guideMarble(layout: Layout, origin: [number, number, number]) {
   return (m: Guided, u: number) => {
     const fork = FORK[layout], { marks, sun } = JOURNEY[layout];
     if (u < marks.landed) return;
-    const { tip, roll, way } = forkAt(layout, u), here = seat(fork, roll, tip);
+    const { tip, roll, way, extra } = forkAt(layout, u), here = seat(fork, roll, tip);
+    spin.setFromAxisAngle(facing, (-extra * (fork.inner - RADIUS)) / RADIUS).multiply(was.set(...m.turn));
+    m.turn = [spin.x, spin.y, spin.z, spin.w];
     if (u <= marks.free) { m.at = [origin[0] + here[0], origin[1] + here[1], origin[2] + here[2]]; return; }
-    const k = clamp((u - marks.free) / (marks.up - marks.free)), a = (Math.PI / 2 - (FORK[layout].half * Math.PI / 180 - TIP)) * way;
+    const k = clamp((u - marks.free) / (marks.up - marks.free)), a = 0.75 * (Math.PI / 2 - ((fork.half * Math.PI) / 180 - TIP)) * way;
     const p = fly(fork, here, [Math.sin(a), Math.cos(a)], sun, k);
     m.at = [origin[0] + p[0], origin[1] + p[1], origin[2] + p[2]];
     m.radius = grown(sun, k);

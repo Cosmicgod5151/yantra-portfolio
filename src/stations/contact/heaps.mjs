@@ -6,8 +6,8 @@
 const STEEP = 0.86;
 /** Radius of a heap of one paper. Then where the heaps stand, seen by the one viewpoint: to the right of the fork's foot, and towards us. */
 const PLAN = {
-  wide: { one: 0.42, places: [[-13, 40], [4, 40], [20.5, 40], [36.5, 40], [51.5, 40]] },
-  tall: { one: 0.27, places: [[-17, 34], [-8.3, 34], [0.3, 34], [8.8, 34], [16.8, 34]] },
+  wide: { one: 0.42, places: [[-9.5, 38.6], [7.3, 38.6], [23.8, 38.6], [39.8, 38.6], [54.8, 38.6]] },
+  tall: { one: 0.262, places: [[-17, 33], [-8.3, 33], [0.3, 33], [8.7, 33], [16.7, 33]] },
 };
 const YAW = (25 * Math.PI) / 180, c = Math.cos(YAW), s = Math.sin(YAW);
 /** @param {ArrayLike<number>} counts @param {"wide" | "tall"} layout */

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { ReactNode } from "react";
 import profile from "@content/profile.json";
 import Fork from "@content/stations/contact/fork.mdx";
@@ -7,9 +9,11 @@ import Made from "@content/stations/contact/made.mdx";
 import Morning from "@content/stations/contact/morning.mdx";
 import Website from "@content/stations/contact/website.mdx";
 import { Beat, Gap } from "@/ui/Beat";
+import { FAMILY } from "../../../scripts/lib/papers.mjs";
 import { stations } from "@/stations/generated/data";
 import { Again, GoTo } from "./Again";
 import { Choice } from "./Choice";
+import { Names } from "./Names";
 import "./words.css";
 
 /** An email that is already begun: a subject, and the questions worth answering first. */
@@ -32,6 +36,11 @@ const Links = () => (
 const Side = ({ of, children }: { of: keyof typeof LETTERS; children: ReactNode }) => <div className={`side for-${of}`}>{children}</div>;
 const Write = ({ to }: { to: keyof typeof LETTERS }) => <a className="block-button" href={LETTERS[to].href}>{LETTERS[to].name}</a>;
 
+/** What each heap holds: the topics of its colour family, counted in the data itself. */
+const papers = JSON.parse(readFileSync(join(process.cwd(), "public", "data", "papers.json"), "utf8")) as { topics: { id: string; count: number }[] };
+const HEAPS = ["Other or general", "Bowel, stomach, liver and pancreas", "Breast, ovary, womb and cervix", "Lung, head and neck, brain and skin", "Blood, prostate, kidney and bladder"].map((names, f) =>
+  ({ names, count: papers.topics.filter((t) => FAMILY[t.id as keyof typeof FAMILY] === f).reduce((n, t) => n + t.count, 0) }));
+
 /** The station for clients, once it is built. */
 const hasArteniq = stations.some((s) => s.slug === "arteniq");
 
@@ -50,6 +59,7 @@ export default function Words() {
         </div>
       </Beat>
       <Gap hold={0.8} />
+      <Names list={HEAPS} />
       <Beat from={0.9} to={1} hold={0.5} className="contact morning">
         <div className="contact-words" data-quiet>
           <h2>Good morning.</h2>

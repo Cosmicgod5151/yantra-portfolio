@@ -39,7 +39,7 @@ export default function Scene({ layout }: StationProps) {
   const turn = (YAW * Math.PI) / 180;
   return (
     <>
-      <Terrace from={-72} to={330} y={FLOOR} front={150} back={-73} />
+      <Terrace from={-72} to={330} y={FLOOR} front={280} back={-73} />
       <Building make={(m) => m.aqueduct({ points: WAY, radius: RADIUS, ground: FLOOR, paint: "sandstone", span: 8, thick: 2.4 })} />
       <group position={fork.at} rotation-y={turn}>
         <group ref={stone}>
@@ -74,7 +74,8 @@ function dais(m: Mason, high: number) {
   for (let i = 0; i < n; i++) m.box({ at: [0, 0, r - 0.6 + tread * (n - i) - tread / 2], size: [2.6, (high * (i + 1)) / n, tread], paint: "bone" });
 }
 
-const TONES = [["#6A63F0", "#2B22C9", "#1D1791"], ["#5F86F2", "#1D3FBF", "#17308F"], ["#F58AAC", "#E24B7C", "#B93A67"], ["#FBC05A", "#EE9A12", "#C87C10"], ["#4DB495", "#157A60", "#0F5C4A"]];
+/** Light and shade of the five pigments. A shade beside the grains' own colours, so every grain shows on its heap. */
+const TONES = [["#6A63F0", "#2119A8"], ["#5F86F2", "#1733A3"], ["#F58AAC", "#CD3B6C"], ["#FBC05A", "#DB880A"], ["#4DB495", "#0F6650"]];
 function Heaps({ layout }: { layout: Layout }) {
   const all = useSignal(papers), refs = useRef<(THREE.Mesh | null)[]>([]);
   const list = useMemo(() => {
@@ -94,13 +95,13 @@ function cone(r: number, h: number) {
   const line = Array.from({ length: 41 }, (_, i) => { const q = (i / 40) * 1.06; return new THREE.Vector2(q * r, i === 40 ? 0 : slope(q) * h); });
   return new THREE.LatheGeometry(line.reverse(), 96);
 }
-function pigment([light, front, dark]: string[]) {
+function pigment([light, front]: string[]) {
   return new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3, side: THREE.DoubleSide,
-    uniforms: { ...shared, uLit: { value: new THREE.Vector3(...rgb(light)) }, uFront: { value: new THREE.Vector3(...rgb(front)) }, uDark: { value: new THREE.Vector3(...rgb(dark)) } },
+    uniforms: { ...shared, uLit: { value: new THREE.Vector3(...rgb(light)) }, uFront: { value: new THREE.Vector3(...rgb(front)) } },
     vertexShader: `uniform mat4 uShadowMatrix; uniform float uShadowBias; out vec3 vP, vN; out vec4 vS;
 void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = position; vN = normalize(normal); vS = uShadowMatrix * vec4(w.xyz + normalize(vec3(position.x, 4., position.z)) * uShadowBias, 1.); gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 uLit, uFront, uDark, uShadowTo, uLight; uniform float uShadowAmount;
+    fragmentShader: `uniform vec3 uLit, uFront, uShadowTo, uLight; uniform float uShadowAmount;
 ${SHADOW_GLSL}
 in vec3 vP, vN; in vec4 vS; out vec4 color;
 float edge(float v) { float w = fwidth(v) * .7 + 1e-5; return smoothstep(-w, w, v); }

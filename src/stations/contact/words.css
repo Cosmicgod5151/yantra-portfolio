@@ -48,8 +48,16 @@ main:not(:has(.way [value="hiring"]:checked)) .for-hiring, main:not(:has(.way [v
 .morning .contact-words > .contact-press { position: absolute; left: 0; bottom: calc(100svh - var(--third)); margin: 0; }
 .by-hand { position: absolute; left: 0; top: calc(var(--third) + 1.7svh); }
 .contact-end { position: absolute; left: 5.4vw; right: 72px; bottom: 3.6svh; display: flex; justify-content: space-between; align-items: end; gap: 40px; font-size: clamp(17px, min(1.15vw, 2svh), 28px); line-height: 1.4; }
-.contact-end .small { max-width: 41em; }
+.contact-end .small { max-width: 40em; }
+.contact-end p { text-wrap: balance; }
 .contact-end .contact-press { margin: 0; gap: 14px; }
+
+/* What a heap is made of, while somebody points at it. */
+.heap-name { position: absolute; left: 50%; bottom: calc(100% + 6px); display: grid; width: max-content; max-width: min(250px, 60vw); padding: 9px 13px 7px; background: var(--bone); color: var(--ink); font-size: 17px; line-height: 1.3; text-align: left; opacity: 0; pointer-events: none; transform: translateX(-50%); }
+.heap:is(:hover, :focus) { z-index: 3; }
+.heap:is(:hover, :focus) .heap-name { opacity: 1; }
+.heap:focus-visible { outline-color: var(--ink); box-shadow: none; }
+@media (max-aspect-ratio: 4/5) { .heap-0 .heap-name { left: 0; transform: none; } .heap-4 .heap-name { left: auto; right: 0; transform: none; } }
 
 /* Small laptops and tablets on their side. */
 @media (max-width: 1180px) and (min-aspect-ratio: 4/5) {
@@ -66,13 +74,15 @@ main:not(:has(.way [value="hiring"]:checked)) .for-hiring, main:not(:has(.way [v
   .contact fieldset > p, .morning-say, .by-hand, .side > p:first-of-type:not(:last-of-type), .contact-end .small { display: none; }
   .way, .morning .way { padding-block: .4em; font-size: 18px; }
   .sides { top: calc(var(--second) + 8px); line-height: 1.25; }
-  .contact-press { margin-top: 10px; }
+  .contact-press { margin-top: 12px; }
+  .fork .contact-links, .morning .contact-links li:last-child { display: none; }
+  .morning .contact-words > .contact-press { bottom: calc(100svh - var(--sky) - 12px); }
 }
 
-/* Phone: the picture on top, the words on the calm ground below it. */
+/* Phone: the picture on top, the words in one column on the calm ground below it. */
 @media (max-aspect-ratio: 4/5) {
-  .contact-words, .contact-end { left: max(16px, 5vw); right: 16px; font-size: clamp(17px, 2.3vw, 24px); }
-  .contact-words { top: auto; bottom: max(52px, 6.4svh); height: auto; }
+  .beat.contact .beat-stay { display: flex; gap: 16px; padding: 0 max(16px, 5vw) max(54px, 6.6svh); }
+  .contact-words, .contact-end { position: static; width: 100%; height: auto; font-size: clamp(17px, 2.3vw, 24px); }
   .contact h2, .contact fieldset > p, .morning-say, .ways-row, .sides, .by-hand, .morning .contact-words > .contact-press { position: static; max-width: none; }
   .contact h2 { font-size: min(11.9vw, 6svh); font-stretch: 88%; }
   .contact fieldset > p, .morning-say { margin-top: 14px; }
@@ -80,18 +90,25 @@ main:not(:has(.way [value="hiring"]:checked)) .for-hiring, main:not(:has(.way [v
   .way, .morning .way { justify-content: center; gap: .45em; padding: .72em .3em .64em; font-size: clamp(18px, 2.4vw, 26px); font-stretch: 94%; }
   .ways:has(:checked) .way:not(:has(:checked)), .morning .way:not(:has(:checked)) { padding: calc(.72em - 2px) calc(.3em - 2px) calc(.64em - 2px); }
   .way:has(:focus-visible) { outline-offset: 3px; box-shadow: 0 0 0 7px var(--ink); }
-  .sides { min-height: 12.6em; margin-top: 14px; }
+  .sides { min-height: 14.1em; margin-top: 14px; }
   .contact-press { flex-wrap: wrap; gap: 6px 14px; margin-top: 18px; }
+  .morning .contact-words > .contact-press { margin-top: 24px; }
   .contact-links { gap: 10px; margin-left: -.4em; }
-  /* The end: the switch, one button, and small print. */
-  .contact.morning .contact-words { bottom: calc(max(52px, 6.4svh) + 9.4em); }
   .morning-say, .by-hand { display: none; }
-  .morning .contact-words > .contact-press { margin-top: 20px; }
-  .contact-end { bottom: max(52px, 6.4svh); flex-direction: column-reverse; align-items: start; justify-content: end; gap: 12px; height: 8.4em; font-size: 17px; line-height: 1.32; }
+  .contact-end { flex-direction: column-reverse; align-items: start; gap: 12px; line-height: 1.32; }
 }
-@media (max-aspect-ratio: 4/5) and (max-height: 740px) {
+@media (max-aspect-ratio: 4/5) and (max-height: 760px) {
   .contact fieldset > p { display: none; }
-  .ways-row { margin-top: 14px; }
-  .sides { min-height: 11.6em; margin-top: 10px; }
+  .ways-row, .morning .ways-row { margin-top: 13px; }
+  .sides { min-height: 13.2em; margin-top: 10px; }
   .contact-press { margin-top: 12px; }
+  .morning .contact-words > .contact-press { margin-top: 18px; }
+  .beat.contact .beat-stay { gap: 8px; padding-bottom: 48px; }
+  .contact-end { gap: 8px; }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+  .contact h2 { font-size: 36px; }
+  .way, .morning .way { padding-block: .56em .48em; }
+  .ways:has(:checked) .way:not(:has(:checked)), .morning .way:not(:has(:checked)) { padding-block: calc(.56em - 2px) calc(.48em - 2px); }
+  .contact-end .small p:first-child { display: none; }
 }

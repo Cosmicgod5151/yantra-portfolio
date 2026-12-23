@@ -4,15 +4,16 @@
 
 /** Height of a heap for a radius of 1. Dry pigment is steep. */
 const STEEP = 0.86;
-/** Radius of a heap of one paper, and where the heaps stand: x and z, in the order of the families. */
+/** Radius of a heap of one paper. Then where the heaps stand, seen by the one viewpoint: to the right of the fork's foot, and towards us. */
 const PLAN = {
-  wide: { one: 0.444, places: [[-2, 21], [17.3, 21], [36, 21], [54.4, 21], [71.8, 21]] },
-  tall: { one: 0.3, places: [[-12, 19], [-2, 19], [8, 19], [-7, 29], [3, 29]] },
+  wide: { one: 0.42, places: [[-13, 40], [4, 40], [20.5, 40], [36.5, 40], [51.5, 40]] },
+  tall: { one: 0.27, places: [[-17, 34], [-8.3, 34], [0.3, 34], [8.8, 34], [16.8, 34]] },
 };
+const YAW = (25 * Math.PI) / 180, c = Math.cos(YAW), s = Math.sin(YAW);
 /** @param {ArrayLike<number>} counts @param {"wide" | "tall"} layout */
 export function heaps(counts, layout) {
   const { one, places } = PLAN[layout];
-  return places.map(([x, z], i) => { const r = one * Math.cbrt(counts[i]); return { x, z, r, h: r * STEEP }; });
+  return places.map(([right, near], i) => { const r = one * Math.cbrt(counts[i]); return { x: right * c + near * s, z: near * c - right * s, r, h: r * STEEP }; });
 }
 /** The shape of a heap: height (0 to 1) at a distance q from its middle (1 is the foot). Round at the top, a soft foot. */
 export function slope(q) {

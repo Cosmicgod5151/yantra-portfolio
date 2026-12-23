@@ -38,7 +38,7 @@ export function forkAt(layout: Layout, u: number) {
 }
 
 /** Where the sun shines from in the last picture: degrees round from straight behind, and above the ground. */
-const SUNRISE = { around: -38, up: 20 };
+const SUNRISE = { around: -32, up: 24 };
 /** As the marble turns into the sun it takes over the light, and every shadow turns to follow it. */
 export function holdLight(layout: Layout) {
   const { marks } = JOURNEY[layout];

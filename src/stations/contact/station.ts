@@ -12,7 +12,7 @@ const contact: Station = {
   camera: [
     { at: 0.24, look: [fx, fy + 6, fz], yaw: 25, pitch: 17, fit: [46, 32], words: "right", horizon: 0.57 },
     { at: 0.56, look: [fx, fy + 6, fz], yaw: 25, pitch: 17, fit: [46, 32], words: "right", horizon: 0.57 },
-    { at: 0.88, look: LAST.wide.look, yaw: 25, pitch: 17, fit: [91, 52], words: "none", horizon: 0.595 },
+    { at: 0.88, look: LAST.wide.look, yaw: 25, pitch: 17, fit: [91, 52], words: "none", horizon: 0.53 },
   ],
   room: "open", skills: [], claims: [{ text: "Each grain is a paper from PubMed Central:", factId: "indence.papers.findable" }],
   poster: "/posters/contact", posterAt: 0.97,

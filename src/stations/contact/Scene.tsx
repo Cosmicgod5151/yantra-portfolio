@@ -5,6 +5,7 @@ import * as THREE from "three";
 import type { Layout, StationProps } from "@/engine/contract";
 import { Building, Terrace } from "@/engine/Building";
 import { guide } from "@/engine/Marble";
+import type { Mason } from "@/engine/mason";
 import { rgb } from "@/engine/palette";
 import { papers } from "@/engine/papers";
 import { useSignal } from "@/engine/signal";
@@ -13,7 +14,7 @@ import { RADIUS } from "@/engine/track";
 import { world } from "@/engine/world";
 import { forkAt, guideMarble, holdLight, swing } from "./fork";
 import { heaps, slope } from "./heaps.mjs";
-import { FLOOR, FORK, JOURNEY, WAY, YAW } from "./plan";
+import { FLOOR, FORK, type Fork, JOURNEY, WAY, YAW } from "./plan";
 
 export default function Scene({ layout }: StationProps) {
   const fork = FORK[layout], stone = useRef<THREE.Group>(null), out = fork.inner + fork.thick;
@@ -34,19 +35,35 @@ export default function Scene({ layout }: StationProps) {
   const turn = (YAW * Math.PI) / 180;
   return (
     <>
-      <Terrace from={-72} to={330} y={FLOOR} front={147} back={-73} />
+      <Terrace from={-72} to={330} y={FLOOR} front={150} back={-73} />
       <Building make={(m) => m.aqueduct({ points: WAY, radius: RADIUS, ground: FLOOR, paint: "sandstone", span: 8, thick: 2.4 })} />
       <group position={fork.at} rotation-y={turn}>
-        <group ref={stone}><Building make={(m) => m.arc({ at: [0, 0, 0], inner: fork.inner, outer: out, from: 270 - fork.half, to: 270 + fork.half, depth: fork.depth, paint: "sandstone" })} /></group>
+        <group ref={stone}><Building make={(m) => crescent(m, fork)} /></group>
+        <Building position={[0, FLOOR - fork.at[1], 0]} make={(m) => dais(m, fork.at[1] - FLOOR)} />
       </group>
-      <Building make={(m) => {
-        const [x, y, z] = fork.at, high = y - FLOOR;
-        m.drum({ at: [x, FLOOR, z], radius: 13, height: high * 0.4, paint: "bone" });
-        m.drum({ at: [x, FLOOR + high * 0.4, z], radius: 10.5, height: high * 0.6, paint: "bone" });
-      }} />
       <Heaps layout={layout} />
     </>
   );
+}
+
+/** The last instrument: a crescent of stone with 24 marks, that can rock. Its zero is the middle of its circle. */
+function crescent(m: Mason, { inner, thick, depth, half }: Fork) {
+  const out = inner + thick;
+  m.arc({ at: [0, 0, 0], inner, outer: out, from: 270 - half, to: 270 + half, depth, paint: "sandstone" });
+  for (let i = 1; i < 24; i++) {
+    const a = ((270 - half + (2 * half * i) / 24) * Math.PI) / 180, long = i % 6 ? 0.7 : 1.5, at = out - 0.32 - long / 2;
+    m.add(new THREE.PlaneGeometry(long, i % 6 ? 0.15 : 0.24).rotateZ(a).translate(Math.cos(a) * at, Math.sin(a) * at, depth / 2 + 0.03), "line");
+  }
+}
+/** What it stands on: a round stepped dais with a ring of tiny doors, and a stair on the side that faces us. */
+function dais(m: Mason, high: number) {
+  const r = 12.5, low = 0.95, step = 2.1;
+  m.drum({ at: [0, 0, 0], radius: r + step * 2, height: low, paint: "bone", sides: 96 });
+  m.drum({ at: [0, low, 0], radius: r + step, height: low, paint: "bone", sides: 96 });
+  m.drum({ at: [0, low * 2, 0], radius: r, height: high - low * 2, paint: "bone", sides: 96 });
+  for (let i = -6; i <= 6; i++) if (i) { const a = i * 13; m.door({ at: [Math.sin((a * Math.PI) / 180) * (r + 0.02), low * 2, Math.cos((a * Math.PI) / 180) * (r + 0.02)], size: [0.85, 1.7], turn: a }); }
+  const n = 12, tread = 0.42;
+  for (let i = 0; i < n; i++) m.box({ at: [0, 0, r - 0.6 + tread * (n - i) - tread / 2], size: [2.6, (high * (i + 1)) / n, tread], paint: "bone" });
 }
 
 const TONES = [["#6A63F0", "#2B22C9", "#1D1791"], ["#5F86F2", "#1D3FBF", "#17308F"], ["#F58AAC", "#E24B7C", "#B93A67"], ["#FBC05A", "#EE9A12", "#C87C10"], ["#4DB495", "#157A60", "#0F5C4A"]];
@@ -84,7 +101,7 @@ void main() {
   // Two clean halves, lit on the side the light comes from, whatever the angle.
   float side = mix(-1., 1., smoothstep(-.2, .2, uLight.x));
   vec3 c = mix(uFront, uLit, edge(n.x * side * cos(.62) - n.y * sin(.62)));
-  float facing = smoothstep(.0, .12, dot(normalize(vN), uLight));
+  float facing = smoothstep(.0, .12, dot(normalize(vec3(n.x, 1.16, n.y)), uLight));
   c = mix(c, uShadowTo, uShadowAmount * facing * (1. - lightReach(vS)));
   color = vec4(c, 1.);
 }`,

@@ -63,7 +63,7 @@ export function fly(fork: Fork, from: V3, d: [number, number], sun: Flight, k: n
 /** Its real radius on the way: it must look bigger although it goes further away. */
 export const grown = (sun: Flight, k: number) => RADIUS * (sun.r / RADIUS) ** smooth(0.02, 1, ease(k)) * (1 + sun.back * far(ease(k)));
 
-export const LAST: Record<Layout, Last> = { wide: { look: [33, 14.4, 7], distance: 314 }, tall: { look: [0, 8.5, 6], distance: 436 } };
+export const LAST: Record<Layout, Last> = { wide: { look: [30.5, 10, 7], distance: 314 }, tall: { look: [0, 8.5, 6], distance: 436 } };
 
 /** Seconds of each part. */
 const TIME = { rest: 4, leave: 1.3, rise: 6.2, stay: 3 };

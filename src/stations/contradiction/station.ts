@@ -18,6 +18,6 @@ const contradiction: Station = {
   room: "tower", skills: ["NLP", "FAISS", "BioBERT", "PubMedBERT", "SciBERT"],
   claims: [],
   poster: "/posters/contradiction", posterAt: (marks.asks + marks.asked) / 2,
-  tall: { camera: still(0.2, 8.4, 37, 80, 0.34) },
+  tall: { camera: still(0.1, 8.7, 39.4, 85.2, 0.34) },
 };
 export default contradiction;

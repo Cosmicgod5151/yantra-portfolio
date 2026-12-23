@@ -4,11 +4,11 @@ import { Fragment } from "react";
 import type { V3 } from "@/engine/contract";
 import { useSignal } from "@/engine/signal";
 import { Pin } from "@/ui/Pin";
-import { CUPS, JOURNEY, OUT, VERDICTS } from "./plan";
+import { CUPS, JOURNEY, OUT, VERDICTS, outAt } from "./plan";
 import { SLUG, holds } from "./sort";
 
 const SHOWN: [number, number] = [0.06, 0.97], HELD: [number, number] = [JOURNEY.marks.lands, JOURNEY.marks.poured];
-const SIGNS = VERDICTS.map((name) => ({ name, at: [CUPS[name][0] + 2.4, 1.25, OUT.z + 1.36] as V3 }));
+const SIGNS = VERDICTS.map((name) => ({ name, at: [CUPS[name][0] + 2.4, 0.4 + outAt(CUPS[name][0] + 2.4) / 2 - 0.15, OUT.z + 1.36] as V3 }));
 
 export function Signs() {
   const now = useSignal(holds, null);

@@ -15,6 +15,9 @@ import { PIVOTS } from "./view.mjs";
 
 const { marks, seconds } = JOURNEY, TWO = [0, 1] as const, LEAN = 0.42, FOUR = Array.from({ length: BAYS }, (_, k) => k);
 
+/** The rooms lie inside the walls: they throw no shadow of their own. */
+const SEEN = new THREE.Layers();
+
 export default function Scene({ layout }: StationProps) {
   const towers = useRef<(THREE.Group | null)[]>([]), hands = useRef<(THREE.Group | null)[]>([]), cups = useRef<(THREE.Group | null)[]>([]), rooms = useRef<(THREE.Group | null)[]>([]), plate = useRef<THREE.Group>(null);
   useEffect(() => {
@@ -47,7 +50,7 @@ export default function Scene({ layout }: StationProps) {
       {TWO.map((i) => (
         <group key={i} ref={(g) => { towers.current[i] = g; }}>
           <Building make={(m) => tower(m, i)} />
-          {FOUR.map((k) => <group key={k} ref={(g) => { rooms.current[i * BAYS + k] = g; }}>{[true, false].map((on) => <Building key={`${on}`} make={(m) => bay(m, i, k, on)} />)}</group>)}
+          {FOUR.map((k) => <group key={k} ref={(g) => { rooms.current[i * BAYS + k] = g; }}>{[true, false].map((on) => <Building key={`${on}`} layers={SEEN} make={(m) => bay(m, i, k, on)} />)}</group>)}
           <group ref={(g) => { hands.current[i] = g; }} position={PIVOTS[i]}><Building make={pointer} /></group>
         </group>
       ))}

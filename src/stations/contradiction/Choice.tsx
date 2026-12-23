@@ -12,6 +12,12 @@ const MEANS: Record<Verdict, [string, string]> = {
   unrelated: ["They are unrelated.", "They aren’t about the same thing."],
 };
 
+/** Each answer shows where its tower's pointer will turn: up, down, or away from the other tower. */
+const TURN: Record<Say, number> = { helps: 0, else: 90, doesnt: 180 };
+const Arrow = ({ turn }: { turn: number }) => (
+  <svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10.6" /><path d="M0-6.8 5.4-.4H1.9V6.4H-1.9V-.4H-5.4Z" transform={`rotate(${turn})`} /></svg>
+);
+
 export function Choice() {
   const now = useSignal(says, FIRST), id = useId(), [verdict, why] = MEANS[verdictOf(now)];
   return (
@@ -23,7 +29,7 @@ export function Choice() {
             {ANSWERS.map((a) => (
               <label key={a.id}>
                 <input type="radio" name={`${id}${i}`} value={a.id} checked={now[i] === a.id} onChange={() => say(i as 0 | 1, a.id)} />
-                <i aria-hidden="true" />{a.name}
+                <Arrow turn={TURN[a.id] * (i ? 1 : -1)} />{a.name}
               </label>
             ))}
           </fieldset>

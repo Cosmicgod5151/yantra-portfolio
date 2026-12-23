@@ -42,7 +42,13 @@ export function key() {
 export function gnomon(m: Mason) {
   const { long, high, thick } = GNOMON, y = DIAL.y + 0.05;
   m.stairs({ at: [X - long / 2, y, 0], size: [long, high, thick], steps: 17, paint: "marigold" });
-  for (let i = 0; i < 3; i++) m.door({ at: [X - 1.35 - i * 1.95, y, thick / 2], size: [0.8, [4.3, 3, 1.7][i]], paint: "ink" });
+  for (let i = 0; i < 3; i++) m.door({ at: [X - 1.35 - i * 1.95, y, thick / 2], size: [0.8, [3.7, 2.6, 1.5][i]], paint: "ink" });
+}
+
+/** The shadow is drawn cleaner than life: the gnomon throws the shadow of its point alone, narrow like a clock's hand. */
+export function hand(m: Mason) {
+  const { high } = GNOMON, y = DIAL.y + 0.05;
+  m.add(new THREE.CylinderGeometry(0.16, 1.15, high, 4).translate(0, high / 2, 0), "marigold", new THREE.Matrix4().setPosition(X - 0.5, y, 0));
 }
 
 export function house(m: Mason) {
@@ -52,16 +58,14 @@ export function house(m: Mason) {
   m.box({ at: [x + 0.2, FLOOR + h, z], size: [w + 0.4, 0.7, deep + 1], paint: "bone" });
   // The frame round the screen.
   m.box({ at: [x, SCREEN.y - 0.4, front], size: [SCREEN.w + 0.8, SCREEN.h + 0.8, 0.16], paint: "ink" });
-  for (let i = 0; i < 10; i++) m.door({ at: [x + (i - 4.5) * 2.85, FLOOR + 0.7, front], size: [1.5, low - 2.4] });
+  for (let i = 0; i < 12; i++) m.door({ at: [x + (i - 5.5) * 2.85, FLOOR + 0.7, front], size: [1.5, low - 2.4] });
   // Steps down its right end, for whoever changes the reels.
   for (let i = 0; i < 5; i++) m.add(new THREE.PlaneGeometry(0.5, 1.6).rotateY(Math.PI / 2), i % 2 ? "ink" : "door", new THREE.Matrix4().setPosition(x + w / 2 + 0.03, FLOOR + 4 + i * 4, z));
-  // The sign tower: a tall blade of three fins, with a small dome on top.
-  const t = TOWER, tx = t.x + 0.1, tz = front - deep / 2 + 0.7;
-  m.box({ at: [tx, FLOOR, tz], size: [t.w, t.h, deep + 1.4], paint: "plum" });
-  m.box({ at: [tx, FLOOR, tz + 0.6], size: [t.w + 0.9, 0.7, deep + 2.6], paint: "brick" });
-  for (const k of [-1, 1]) m.box({ at: [tx + k * 1.3, FLOOR + 3.6, tz + (deep + 1.4) / 2], size: [0.55, t.h - 3.6, 0.8], paint: "plum" });
-  m.door({ at: [tx, FLOOR + 0.7, tz + (deep + 1.4) / 2], size: [1.1, 2.2] });
-  for (let i = 0; i < 6; i++) m.add(new THREE.PlaneGeometry(0.42, 1.5), i % 3 === 1 ? "ink" : "door", new THREE.Matrix4().setPosition(tx, FLOOR + 6 + i * 3.2, tz + (deep + 1.4) / 2 + 0.03));
-  m.box({ at: [tx, FLOOR + t.h, tz], size: [t.w + 0.9, 0.5, deep + 2.3], paint: "bone" });
-  m.drum({ at: [tx, FLOOR + t.h + 0.5, tz], radius: 1.65, height: 0.35, paint: "bone", sides: 32 }).dome({ at: [tx, FLOOR + t.h + 0.85, tz], radius: 1.4, paint: "bone" });
+  // The fin: a tall blade of plum with a row of small lights.
+  const t = TOWER, tz = z + 0.6, face = tz + (deep + 1.2) / 2;
+  m.box({ at: [t.x, FLOOR, tz], size: [t.w, t.h, deep + 1.2], paint: "plum" });
+  m.box({ at: [t.x, FLOOR, tz + 0.5], size: [t.w + 0.7, 0.7, deep + 2.2], paint: "brick" });
+  m.box({ at: [t.x, FLOOR + t.h, tz], size: [t.w + 0.7, 0.55, deep + 1.9], paint: "bone" });
+  m.door({ at: [t.x, FLOOR + 0.7, face], size: [0.95, 2] });
+  for (let i = 0; i < 7; i++) m.add(new THREE.PlaneGeometry(0.4, 1.4), i % 3 === 1 ? "ink" : "door", new THREE.Matrix4().setPosition(t.x, FLOOR + 5 + i * 3.1, face + 0.03));
 }

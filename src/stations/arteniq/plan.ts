@@ -17,11 +17,11 @@ export const YAW = 25, PITCH = 17;
 const DEG = Math.PI / 180, sy = Math.sin(YAW * DEG), cy = Math.cos(YAW * DEG);
 
 /** The dial: its face, the ring of keys, and its outer edge. */
-export const DIAL = { y: FLOOR + 3.4, face: 10.9, inner: 11.3, outer: 15.1, edge: 15.7 };
+export const DIAL = { y: FLOOR + 3.4, face: 10.9, inner: 11.05, outer: 15.1, edge: 15.7 };
 /** Where the marble rolls on the keys, and how far a key gives way under it. */
 export const TREAD = 13.3, PRESS = 0.26;
 /** The gnomon: how far its stair runs to the left, how high its point is above the dial. */
-export const GNOMON = { long: 9.2, high: 7.4, thick: 1.7 };
+export const GNOMON = { long: 8.4, high: 6.5, thick: 1.7 };
 /** The first and the last key, in degrees: 0 is our left, 90 the front, 180 our right. */
 const FROM = 7, TO = 173;
 /** The angle of a key. In between there is a place too. */
@@ -31,11 +31,11 @@ export const toward = (deg: number): [x: number, z: number] => { const l = -Math
 export const onDial = (deg: number, r: number, y: number): V3 => { const [x, z] = toward(deg); return [X + x * r, y, z * r]; };
 
 /** The picture house and its screen. The screen has the shape of the captured pages. */
-export const SCREEN = { w: 28, h: 28 * (film.size[1] / film.size[0]), y: FLOOR + 7.2 };
-export const HOUSE = { x: X - 6.6, front: -15.6, deep: 3.2, w: 30.8, h: 7.2 + SCREEN.h + 1.4 };
+export const SCREEN = { w: 34, h: 34 * (film.size[1] / film.size[0]), y: FLOOR + 6.6 };
+export const HOUSE = { x: X - 6.2, front: -15.6, deep: 3.2, w: 36, h: 6.6 + SCREEN.h + 1.2 };
 
-/** The sign tower beside the house, as old cinemas have one. */
-export const TOWER = { w: 4.4, h: HOUSE.h + 1.3, x: HOUSE.x - HOUSE.w / 2 - 2.2 };
+/** The fin beside the house, as old cinemas have one. */
+export const TOWER = { w: 2.2, h: HOUSE.h - 0.2, x: HOUSE.x - HOUSE.w / 2 - 1.1 };
 
 /** How far the roll has come: slow to start, slow to stop, even in between. */
 const EASE = 0.12, even = (t: number) => { const v = 1 / (1 - EASE); return t < EASE ? (v * t * t) / (2 * EASE) : t > 1 - EASE ? 1 - (v * (1 - t) ** 2) / (2 * EASE) : v * (t - EASE / 2); };

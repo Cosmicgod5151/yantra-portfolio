@@ -4,9 +4,9 @@ import type * as THREE from "three";
 import { lerp, smooth } from "@/engine/math";
 import { lamp } from "@/engine/toon";
 import { world } from "@/engine/world";
-import { GNOMON, JOURNEY, TREAD, angleOf, keyAt, toward } from "./plan";
+import { GNOMON, JOURNEY, PRESS, TREAD, angleOf, keyAt, toward } from "./plan";
 
-const { marks } = JOURNEY, UP = Math.atan2(GNOMON.high, TREAD - 1.1);
+const { marks } = JOURNEY, UP = Math.atan2(GNOMON.high + PRESS, TREAD - 0.45);
 
 function turn(light: THREE.Vector3) {
   const place = world.place;

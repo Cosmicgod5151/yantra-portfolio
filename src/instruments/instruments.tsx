@@ -9,16 +9,16 @@ import type { Mason } from "@/engine/mason";
 import type { Paint } from "@/engine/palette";
 import { RADIUS, sink } from "@/engine/track";
 import { world } from "@/engine/world";
-import { ARC, BOWL, DIAL, FLOOR, OUT, TOWERS, WAY_IN, X, landings, type Instrument } from "./plans";
+import { ARC, BOWL, DIAL, FLOOR, OUT, TOWERS, WAY_IN, X, landings, outFrom, type Instrument } from "./plans";
 
 /** The way in, the ground and the way out: the same for every instrument. */
-export function Setting() {
+export function Setting({ from = X + 26 }: { from?: number }) {
   return (
     <>
       <Terrace from={36} to={OUT.to + 2.5} y={FLOOR} front={46} />
-      <Building make={(m) => {
+      <Building deps={[from]} make={(m) => {
         m.aqueduct({ points: WAY_IN, radius: RADIUS, ground: FLOOR, paint: "sandstone", span: 8, thick: 2.4 });
-        const { from, to, y } = OUT, long = to - from;
+        const { to, y } = OUT, long = to - from;
         m.channel({ points: [[from - 1, y + 0.2, 0], [from + 6, y - 0.1, 0], [to, y - 0.3, 0]], radius: RADIUS, paint: "sandstone" });
         m.box({ at: [from + long / 2 - 0.5, FLOOR, 0], size: [long + 1, y - FLOOR - RADIUS - 0.4, 2.4], paint: "sandstone" });
         m.box({ at: [from + long / 2 - 0.5, FLOOR, 0], size: [long + 2, 0.5, 3.8], paint: "brick" });
@@ -104,7 +104,7 @@ export function InstrumentScene({ kind, paint = "cobalt", stages = 4 }: Partial<
   }, 5);
   return (
     <>
-      <Setting />
+      <Setting from={outFrom(kind)} />
       {parts > 0 ? Array.from({ length: parts }, (_, i) => (
         <group key={`${kind}${i}`} ref={(g) => { groups.current[i] = g; }}>
           <Building deps={[kind, paint, stages, i]} make={(m) => (kind === "well" ? landing(m, stages, i) : towers(m, paint, i as 0 | 1))} />

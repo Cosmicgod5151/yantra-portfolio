@@ -35,11 +35,15 @@ void main() { vec3 c = texture(uMap, vAt).rgb; color = vec4(abs(vAt.y - .5) * 2.
     // Decoded and sized outside the main thread, one after the other, so the station next door keeps running smoothly.
     const load = async () => {
       const list: (ImageBitmap | undefined)[] = [];
-      for (let k = 0; k < KEYS && !gone; k++) {
-        const blob = await fetch(`/stations/arteniq/${String(k).padStart(2, "0")}.webp`).then((r) => r.blob()).catch(() => null);
-        list[k] = blob ? await createImageBitmap(blob, { resizeWidth: w, resizeHeight: h, resizeQuality: "high", imageOrientation: "flipY" }).catch(() => undefined) : undefined;
-        if (!gone) { reel.frames = list; if (k === 0 || k === KEYS - 1) world.touch(); }
-      }
+      let next = 0, done = 0;
+      // Four at a time: quick on a slow line, and still never a crowd.
+      await Promise.all(Array.from({ length: 4 }, async () => {
+        while (next < KEYS && !gone) {
+          const k = next++, blob = await fetch(`/stations/arteniq/${String(k).padStart(2, "0")}.webp`).then((r) => r.blob()).catch(() => null);
+          list[k] = blob ? await createImageBitmap(blob, { resizeWidth: w, resizeHeight: h, resizeQuality: "high", imageOrientation: "flipY" }).catch(() => undefined) : undefined;
+          if (!gone) { reel.frames = list; if (k === 0 || ++done === KEYS) world.touch(); }
+        }
+      }));
     };
     void world.wait(load());
     return () => { gone = true; for (const f of reel.frames) f?.close(); reel.frames = []; reel.shown = -1; map.dispose(); mesh.geometry.dispose(); mesh.material.dispose(); };

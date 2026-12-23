@@ -29,6 +29,8 @@ class World {
   /** Glides the page to a point in the night, or goes there at once. Set by the scroll driver. */
   glide: ((progress: number, seconds: number) => void) | null = null;
   jump: ((progress: number) => void) | null = null;
+  /** The station a visitor is on the way to, so it can load before the marble arrives. */
+  heading: string | null = null;
   private stations: Station[] = [];
   private listeners = new Set<Listener>();
   /** Things still loading. Screenshots wait for zero. */

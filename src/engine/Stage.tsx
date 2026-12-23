@@ -123,6 +123,9 @@ function Standing({ slug }: { slug: string }) {
 function Stations({ night }: { night: Night }) {
   const [here, setHere] = useState(() => world.place?.segment.index ?? 0);
   useEffect(() => world.listen(() => { const i = world.place?.segment.index ?? 0; setHere((old) => (old === i ? old : i)); }), []);
+  // Where a jump leads is built at once, while the marble is still on its way.
+  const [ahead, setAhead] = useState(world.heading);
+  useEffect(() => world.listen(() => setAhead((old) => (old === world.heading ? old : world.heading))), []);
   // The one in view first. The others follow in quiet moments, so the first seconds stay smooth.
   const [reach, setReach] = useState(world.still || world.reduced ? 1 : 0);
   useEffect(() => {
@@ -134,11 +137,11 @@ function Stations({ night }: { night: Night }) {
       off();
       quiet(() => { if (!gone) setReach(1); });
       // The rest of the night is fetched ahead, so a lost connection doesn't stop it.
-      if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) setTimeout(() => { for (const get of Object.values(scenes)) quiet(() => { if (!gone) get().catch(() => {}); }); }, 5000);
+      if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) setTimeout(() => { for (const get of Object.values(scenes)) quiet(() => { if (!gone) get().catch(() => {}); }); }, 1500);
     });
     return () => { gone = true; off(); };
   }, [reach]);
-  return night.segments.filter((s) => Math.abs(s.index - here) <= reach).map((s) => {
+  return night.segments.filter((s) => Math.abs(s.index - here) <= reach || s.station.slug === ahead).map((s) => {
     const Part = parts[s.station.slug];
     return (
       <Suspense key={s.station.slug} fallback={null}>

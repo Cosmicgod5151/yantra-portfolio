@@ -144,6 +144,8 @@ export function Driver({ stops }: { stops: Stop[] }) {
       if (!s || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
       link.closest<HTMLElement>("[popover]")?.hidePopover();
+      world.heading = s.slug;
+      world.touch();
       world.glide?.(door(s), 1.6);
       history.replaceState(null, "", "#" + s.slug);
       // The keyboard goes along: the next Tab starts at the words you came for.
@@ -211,7 +213,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
     addEventListener("pointerover", near);
     addEventListener("focusin", near);
     document.fonts?.ready.then(fit);
-    if (location.hash) { const s = stops.find((x) => "#" + x.slug === location.hash); if (s) seek(door(s)); }
+    if (location.hash) { const s = stops.find((x) => "#" + x.slug === location.hash); if (s) { world.heading = s.slug; seek(door(s)); } }
 
     if (process.env.NODE_ENV !== "production" || world.still || query.has("test")) {
       (window as unknown as { __world: unknown }).__world = {

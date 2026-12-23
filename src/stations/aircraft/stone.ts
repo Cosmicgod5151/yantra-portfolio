@@ -36,6 +36,9 @@ export function ring(m: Mason, plain = false) {
   for (let i = 1; i < 50; i++) tick(m, angle(i / 50), i % 5 ? 0.75 : 1.75, i % 5 ? 0.16 : 0.26);
 }
 
+/** The lip at the front of the arc where the marble rolls off. */
+export const spout = (m: Mason) => m.arc({ at: [X, HUB, front + 1.05], inner, outer: inner + 0.9, from: 263, to: 278.5, depth: 2.1, paint: "sandstone" });
+
 /** The gate at the target: it stands across the arc, and only a marble that got that far could pass it. */
 export function gate(m: Mason, score: number) {
   const s = new THREE.Shape(), w = depth / 2, h = 4.1, r = 1.3;
@@ -44,11 +47,11 @@ export function gate(m: Mason, score: number) {
   m.add(new THREE.ExtrudeGeometry(s, { depth: 0.9, bevelEnabled: false, curveSegments: 20 }).translate(0, 0, -0.45).rotateY(Math.PI / 2), "bone", place);
 }
 
-/** The peg the marble pushes ahead of it, drawn at the lowest point of the arc. It stays at the best score. */
-export const peg = (m: Mason) => m.box({ at: [0, 0, -1.7], size: [0.55, 1.6, 2.4], paint: "marigold" });
-/** Where the bigger model stood: a stone at the back edge, out of the marble's way. */
+/** The peg the marble pushes ahead of it, drawn at the lowest point of the arc, with a needle down the front of the scale. It stays at the best score. */
+export const peg = (m: Mason) => m.box({ at: [0, 0, -1.7], size: [0.55, 1.6, 2.4], paint: "marigold" }).box({ at: [0, -thick, front + 0.08], size: [0.3, thick - 1.1, 0.12], paint: "marigold" });
+/** Where the bigger model stood: a stone on the back wall of the arc, out of the way of the marble and its peg. */
 export function stone(m: Mason, score: number) {
-  m.add(new THREE.BoxGeometry(0.7, 2, 1.5).translate(0, 1, -2.1), "mint", new THREE.Matrix4().makeRotationZ(angle(score) * DEG).setPosition(...onArc(angle(score))));
+  m.add(new THREE.BoxGeometry(0.9, 3.4, 1).translate(0, 0.7, -front - 0.52), "mint", new THREE.Matrix4().makeRotationZ(angle(score) * DEG).setPosition(...onArc(angle(score))));
 }
 /** The body of a heap, under its grains. */
 export const heap = (m: Mason, r: number, steep: number) => m.drum({ at: [0, 0, 0], radius: r, top: 0.01, height: r * steep, paint: "ink", sides: 72 });
@@ -77,7 +80,7 @@ export function under_(m: Mason, plain = false) {
 
 /** The house the marble lands on. */
 export function house(m: Mason, plain = false) {
-  const { left, right, top } = LANDING, w = right - left, mid = (left + right) / 2, h = top - FLOOR;
+  const { left, right, top } = LANDING, w = right - left, mid = (left + right) / 2, h = top - FLOOR, front = LANDING.depth / 2;
   m.box({ at: [mid, FLOOR, plain ? front - 0.02 : 0], size: [w, h, plain ? 0.04 : LANDING.depth], paint: "bone" });
   if (plain) return;
   m.box({ at: [mid, top - 0.7, 0], size: [w + 0.5, 0.7, LANDING.depth + 0.5], paint: "bone" });

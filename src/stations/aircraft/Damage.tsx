@@ -1,5 +1,5 @@
 "use client";
-// The hundred damaged places on our aircraft: cracks, dents, missing rivet heads, lost paint and one scratch, in the
+// The fifty damaged places on our aircraft: cracks, dents, missing rivet heads and lost paint, in the
 // shares of the real training examples. Fine drawings in the colour of the night, as if the skin were open there.
 // They show at the moment the marble lands, and close again when the aircraft lets go of its grains.
 import { useFrame } from "@react-three/fiber";
@@ -13,7 +13,7 @@ import spots from "./spots.json";
 import { JOURNEY } from "./track";
 
 type P = [x: number, y: number];
-const { marks, seconds } = JOURNEY, TAU = Math.PI * 2;
+const { marks, seconds } = JOURNEY, TAU = Math.PI * 2, SIZE = 1.6;
 
 /** A line that is thin at both ends and thick in the middle, as triangles. */
 function stroke(points: P[], wide: number, blunt = 0.12): P[] {
@@ -41,7 +41,7 @@ export function Damage() {
       const c = Math.cos(d.turn), s = Math.sin(d.turn);
       for (const [x, y] of DRAWN[d.kind]) {
         at.push(...v.set(d.at[0], d.at[1], d.at[2]).addScaledVector(back, 1.6).toArray());
-        out.push(...v.set(0, 0, 0).addScaledVector(right, x * c - y * s).addScaledVector(up, x * s + y * c).toArray());
+        out.push(...v.set(0, 0, 0).addScaledVector(right, (x * c - y * s) * SIZE).addScaledVector(up, (x * s + y * c) * SIZE).toArray());
       }
     }
     const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3)).setAttribute("out", new THREE.Float32BufferAttribute(out, 3));

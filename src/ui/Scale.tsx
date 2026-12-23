@@ -34,12 +34,7 @@ export function Scale({ stops }: { stops: Stop[] }) {
         <ol ref={list}>
           {stops.map((s) => (
             <li key={s.slug} style={at(s.start)}>
-              <a href={`#${s.slug}`} onClick={(e) => {
-                if (!world.glide) return;
-                e.preventDefault();
-                world.glide(s.start + (s.end - s.start) * 0.02, 1.6);
-                history.replaceState(null, "", `#${s.slug}`);
-              }}><span>{s.title}</span></a>
+              <a href={`#${s.slug}`}><span>{s.title}</span></a>
             </li>
           ))}
         </ol>

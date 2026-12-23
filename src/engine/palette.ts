@@ -23,8 +23,8 @@ export const GRAINS = {
 
 /** How much of dusk, night and dawn there is at a time of night. Always adds up to 1. */
 export function mood(time: number) {
-  const night = smooth(0.12, 0.24, time) * (1 - smooth(0.76, 0.88, time));
-  const dawn = smooth(0.76, 0.88, time);
+  const night = smooth(0.12, 0.24, time) * (1 - smooth(0.785, 0.855, time));
+  const dawn = smooth(0.785, 0.855, time);
   return { dusk: clamp(1 - night - dawn), night, dawn };
 }
 export type Mood = ReturnType<typeof mood>;

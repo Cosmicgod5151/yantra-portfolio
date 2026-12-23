@@ -15,6 +15,11 @@ export interface Stop { slug: string; title: string; start: number; end: number;
 /** Pairs of scroll position and progress, both rising. */
 let ys: number[] = [0, 1], ps: number[] = [0, 1];
 const progressAt = (y: number) => { const i = Math.min(find(ys, y), ys.length - 2); return clamp(lerp(ps[i], ps[i + 1], clamp((y - ys[i]) / (ys[i + 1] - ys[i] || 1)))); };
+/** Where a visitor who jumps to a station should arrive: at its first words, not on the way in. */
+function door({ slug, start, end }: Stop) {
+  const beat = document.getElementById(slug)?.querySelector<HTMLElement>("[data-from]"), from = Number(beat?.dataset.from ?? 0), to = Number(beat?.dataset.to ?? 0);
+  return start === 0 ? 0 : start + (end - start) * (from + (to - from) * 0.3) + 1e-4;
+}
 export const scrollFor = (p: number) => { const i = Math.min(find(ps, p), ps.length - 2); return lerp(ys[i], ys[i + 1], clamp((p - ps[i]) / (ps[i + 1] - ps[i] || 1e-9))); };
 
 /** Every block of words: where it stands still, how much of it is lit, and whether it is on its way out. */
@@ -132,6 +137,15 @@ export function Driver({ stops }: { stops: Stop[] }) {
       requestAnimationFrame(() => requestAnimationFrame(() => { held = world.still ? p : null; }));
     };
     world.jump = seek;
+    // Any link to a station travels there, and stops where its first words stand.
+    const travel = (e: MouseEvent) => {
+      const link = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]'), s = link && stops.find((x) => "#" + x.slug === link.getAttribute("href"));
+      if (!s || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      world.glide?.(door(s), 1.6);
+      history.replaceState(null, "", "#" + s.slug);
+    };
+    addEventListener("click", travel);
     world.glide = (p, seconds) => {
       held = null;
       pause();
@@ -185,7 +199,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
     };
     addEventListener("focusin", focus);
     document.fonts?.ready.then(fit);
-    if (location.hash) { const s = stops.find((x) => "#" + x.slug === location.hash); if (s) seek(s.start + 1e-4); }
+    if (location.hash) { const s = stops.find((x) => "#" + x.slug === location.hash); if (s) seek(door(s)); }
 
     if (process.env.NODE_ENV !== "production" || world.still || query.has("test")) {
       (window as unknown as { __world: unknown }).__world = {
@@ -221,6 +235,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
       gone = true;
       off(); cancelAnimationFrame(frame); sizes.disconnect(); lenis?.destroy();
       removeEventListener("resize", fit); removeEventListener("scroll", read); removeEventListener("focusin", focus);
+      removeEventListener("click", travel);
       world.glide = world.jump = null;
       for (const e of TAKES_OVER) removeEventListener(e, taken);
       pause();

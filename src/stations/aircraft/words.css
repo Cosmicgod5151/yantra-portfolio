@@ -5,7 +5,9 @@
 .aircraft-words { position: absolute; left: 57.5vw; right: max(92px, 7.2vw); top: 0; font-size: clamp(17px, min(1.25vw, 2.1svh), 31px); line-height: 1.38; }
 .aircraft-words p { text-wrap: pretty; }
 .aircraft-words h2 { height: var(--first); display: flex; align-items: end; font-size: min(3.9vw, 7.6svh); font-weight: 800; line-height: .82; letter-spacing: -.012em; white-space: nowrap; margin-bottom: 2.6svh; }
-.aircraft-words h2.score { font-size: min(5.5vw, 10.4svh); font-variant-numeric: tabular-nums; margin-bottom: 2svh; }
+.score { display: flex; align-items: end; gap: 1.1em; height: var(--first); margin-bottom: 2svh; }
+.aircraft-words .score h2 { height: auto; margin: 0; font-size: min(5.5vw, 10.4svh); font-variant-numeric: tabular-nums; }
+.score p { line-height: 1.22; margin-bottom: -.2em; }
 .intro h2 + p { font-weight: 800; }
 .intro p + p, .lesson p + p { margin-top: .7em; }
 .aircraft-words a { font-weight: 700; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -16,8 +18,10 @@
 .rounds-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rounds-chart rect { fill: #5B639C; }
 .rounds-chart rect.past { fill: #C4D2FF; }
+.rounds-chart rect.best { fill: #FFC861; }
 .rounds-chart line { stroke: var(--bone); stroke-width: 2; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
 .rounds-chart span { position: absolute; left: 0; bottom: 86%; font-size: 17px; line-height: 1.2; }
+.rounds-chart span.best { bottom: 66%; color: #FFC861; font-weight: 700; transform: translateX(-50%); }
 .rounds-chart input { position: absolute; left: -13px; bottom: -16px; width: calc(100% + 26px); height: calc(100% + 16px); margin: 0; appearance: none; background: none; cursor: grab; touch-action: pan-y; }
 .rounds-chart input:active { cursor: grabbing; }
 .rounds-chart input::-webkit-slider-runnable-track { height: 100%; background: linear-gradient(var(--bone) 0 0) 50% calc(100% - 13px) / calc(100% - 26px) 3px no-repeat; }
@@ -28,11 +32,19 @@
 .keys li { position: relative; padding-left: 1.75em; }
 .keys li::before { content: ""; position: absolute; left: 0; top: .1em; width: 1.1em; height: 1.1em; border: .2em solid #FFC861; }
 .keys li.wrong::before { border-color: #4F72F0; }
-.note { margin-top: .5em; font-weight: 700; }
+.note { margin-top: .5em; }
+.generous { display: none; }
 .about { position: absolute; left: 0; right: 0; top: calc(100svh * .665); }
 
 /* Names on the stones and the heaps. */
 .mark { color: var(--bone); font-size: clamp(17px, 1.15vw, 28px); font-weight: 600; line-height: 1.15; text-align: center; white-space: nowrap; }
+/* The peg travels over stone, brick and blue: its name brings its own ground. */
+.mark.plaque > div { padding: 4px 9px 2px; background: var(--ink); }
+.mark.limit { font-weight: 700; }
+.mark.zero { color: var(--ink); }
+@media (max-width: 1180px) and (min-aspect-ratio: 4/5) { /* The peg travels over stone, brick and blue: its name brings its own ground. */
+.mark.plaque > div { padding: 4px 9px 2px; background: var(--ink); }
+.mark.limit { display: none; } }
 .mark .fact { pointer-events: auto; font-size: 1.18em; font-weight: 800; }
 
 @media (max-width: 1180px) and (min-aspect-ratio: 4/5) { .about { display: none; } }
@@ -43,10 +55,26 @@
   .beat.aircraft .beat-stay { display: flex; padding: 0 max(16px, 5vw) max(54px, 6.8svh); }
   .aircraft-words { position: static; width: 100%; font-size: clamp(17px, 2.3vw, 24px); line-height: 1.3; }
   .aircraft-words h2 { height: auto; font-size: min(10vw, 5svh); line-height: 1; margin-bottom: 10px; }
-  .aircraft-words h2.score { float: left; font-size: min(11vw, 5.4svh); margin: 0 .4em 0 0; }
-  .rounds label { flex-direction: column; gap: 0; line-height: 1.2; }
-  .rounds-chart { clear: both; height: 9svh; margin-top: 1.7em; }
-  .rounds-chart input::-webkit-slider-thumb { margin-top: calc(9svh + 16px - 28px); }
+  .score { height: auto; align-items: center; gap: .8em; margin-bottom: 8px; }
+  .aircraft-words .score h2 { font-size: min(11vw, 5.4svh); }
+  .score p { margin: 0; }
+  .mark.all, .rounds .long { display: none; }
+  .rounds-chart span.best { padding: 0 4px; background: #1B1436; }
+  .keys li { line-height: 1.25; }
+  .rounds-chart { height: 8svh; margin-top: 1.5em; }
+  .rounds-chart input::-webkit-slider-thumb { margin-top: calc(8svh + 16px - 28px); }
   .about { display: none; }
 }
-@media (max-aspect-ratio: 4/5) and (max-height: 700px) { .note { font-size: 16px; } .rounds-chart { height: 7svh; } .rounds-chart input::-webkit-slider-thumb { margin-top: calc(7svh - 12px); } .intro p + p + p { display: none; } }
+/* Short phones: only what is needed to play. The rest is on the plain page. */
+@media (max-aspect-ratio: 4/5) and (max-height: 760px) {
+  .rounds .more { display: none; }
+  .rounds-chart { height: 6svh; }
+  .rounds-chart input::-webkit-slider-thumb { margin-top: calc(6svh - 12px); }
+  .keys { gap: 5px; }
+  .keys li::before { width: 1em; height: 1em; }
+  .note { margin-top: 6px; }
+  .intro p + p { display: none; }
+  .intro h2 + p { display: block; }
+  .lesson p:last-child { margin-top: .4em; }
+}
+@media (max-aspect-ratio: 4/5) and (min-height: 880px) { .generous { display: block; margin-top: .3em; } }

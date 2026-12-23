@@ -22,9 +22,10 @@ function carry(track: Track, seconds: number, at: (s: number) => V3) {
 
 /**
  * The climb: seconds after the first round at which each round's score is reached. A bigger step takes longer,
- * so the marble is never thrown about.
+ * so the marble is never thrown about. It rests at the best round before it goes on.
  */
-const CLIMB = ROUNDS.reduce<number[]>((t, r, i) => [...t, i ? t[i - 1] + 0.1 + Math.abs(r.map50 - ROUNDS[i - 1].map50) * 7.6 : 0], []);
+const REST = 1.5;
+const CLIMB = ROUNDS.reduce<number[]>((t, r, i) => [...t, i ? t[i - 1] + 0.1 + Math.abs(r.map50 - ROUNDS[i - 1].map50) * 7.6 + (i === BEST ? REST : 0) : 0], []);
 /** A line through a value for every round that never overshoots: it stops for a moment wherever it turns back. */
 function through(value: number[]) {
   const n = value.length, d = value.slice(1).map((v, i) => (v - value[i]) / (CLIMB[i + 1] - CLIMB[i]));
@@ -37,7 +38,7 @@ function through(value: number[]) {
 const score = through(ROUNDS.map((r) => r.map50));
 
 function journey() {
-  const track = new Track(WAY_IN[0]).touch({ voice: "wood", step: -3, force: 0.35 }).roll(WAY_IN.slice(1), { seconds: 2.8, enter: 7, leave: 8 });
+  const track = new Track(WAY_IN[0]).touch({ voice: "wood", step: -3, force: 0.35 }).roll(WAY_IN.slice(1), { seconds: 3.4, enter: 6, leave: 8 });
   track.leap([LANDING.left + 2.6, LANDING.top + RADIUS, 0], 1.25 - GIVE).land({ voice: "stone", step: 0, force: 0.8 }, GIVE_WAY);
   const landed = track.seconds - GIVE;
   // Along the flat top, round the lip and down to where the first round stands.
@@ -53,7 +54,7 @@ function journey() {
   const free = track.seconds;
   // Let go: it swings like any ball in a bowl, down, up the other side and back. Then it rolls off the front edge.
   let a = angle(ROUNDS[ROUNDS.length - 1].map50) * DEG, v = 0;
-  const far = ARC.inner - RADIUS, pull = G / 1.4 / far, edge = ARC.depth / 2 + 0.25, side = 7 * DEG;
+  const far = ARC.inner - RADIUS, pull = G / 1.4 / far, edge = ARC.depth / 2 + 1.1, side = 7 * DEG;
   while (!(v > 0 && a > side)) {
     for (let k = 0; k < 4; k++) { v -= (pull * Math.sin(a) + 0.16 * v) * (STEP / 4); a += v * (STEP / 4); }
     track.seconds += STEP;
@@ -62,10 +63,10 @@ function journey() {
   }
   track.rolls.push([landed + GIVE, track.seconds]);
   const off = track.seconds;
-  track.hop([OUT.from + 1, OUT.y + 0.2, OUT.z], 0);
+  track.hop([OUT.from + 1, OUT.y + 0.2, OUT.z], 0.5);
   const caught = track.seconds;
-  track.land({ voice: "wood", step: 0, force: 0.6 }, 0.25);
-  track.roll([[OUT.from + 8, OUT.y, OUT.z], [OUT.to - 12, OUT.y - 0.15, OUT.z], [OUT.to, OUT.y - 0.3, OUT.z]], { enter: 13, leave: 6.5 });
+  track.land({ voice: "wood", step: 0, force: 0.6 }, 0.25).hop([OUT.from + 4.6, OUT.y + 0.1, OUT.z], 0.7).touch({ voice: "wood", step: 2, force: 0.3 });
+  track.roll([[OUT.from + 8, OUT.y, OUT.z], [OUT.to - 12, OUT.y - 0.15, OUT.z], [OUT.to, OUT.y - 0.3, OUT.z]], { enter: 8.5, leave: 5 });
   const all = track.seconds;
   return { ...track.done(), marks: { landed: landed / all, lip: (first - 0.9) / all, first: first / all, last: last / all, free: free / all, off: off / all, caught: caught / all } };
 }
@@ -76,14 +77,15 @@ const { marks, seconds } = JOURNEY;
 export const ROUND_AT = CLIMB.map((s) => marks.first + s / seconds);
 /** Which round it is at a point of the station: 1 to 50, with everything in between. */
 export function roundAt(u: number) {
-  const s = (u - marks.first) * seconds, i = Math.min(find(CLIMB, s), CLIMB.length - 2);
-  return 1 + i + clamp((s - CLIMB[i]) / (CLIMB[i + 1] - CLIMB[i]));
+  const s = (u - marks.first) * seconds, i = Math.min(find(CLIMB, s), CLIMB.length - 2), rest = i === BEST - 1 ? REST : 0;
+  return 1 + i + clamp((s - CLIMB[i] - rest) / (CLIMB[i + 1] - CLIMB[i] - rest));
 }
 /** Where the blade of light stands: right above the marble. */
 export const bladeAt = (u: number) => along(JOURNEY.path, JOURNEY.pace, u)[0];
 
-/** Out of a hundred damaged places, how many it finds in each round, and how many false alarms come with them. */
-export const COUNTS = ROUNDS.map(({ recall, precision }) => { const found = Math.round(recall * 100); return { found, wrong: Math.round((found * (1 - precision)) / precision) }; });
+/** Out of the fifty damaged places, how many it finds in each round, and how many false alarms come with them. */
+export const PLACES = 50;
+export const COUNTS = ROUNDS.map(({ recall, precision }) => ({ found: Math.round(recall * PLACES), wrong: Math.round((recall * PLACES * (1 - precision)) / precision) }));
 /** The same at a point of the station. Whole numbers whenever the marble stands at a round. */
 export function countsAt(u: number) {
   const r = roundAt(u) - 1, i = Math.min(Math.floor(r), COUNTS.length - 2), t = smooth(0, 1, r - i);

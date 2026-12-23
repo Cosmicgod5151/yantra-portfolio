@@ -7,7 +7,7 @@ import * as THREE from "three";
 import type { Layout, V3 } from "@/engine/contract";
 import { Building } from "@/engine/Building";
 import type { Mason } from "@/engine/mason";
-import { setMarks, showMarks } from "@/engine/marks";
+import { markUniforms, setMarks, showMarks } from "@/engine/marks";
 import { smooth } from "@/engine/math";
 import { rgb } from "@/engine/palette";
 import { Pieces } from "@/engine/Pieces";
@@ -115,7 +115,9 @@ export function Search({ layout }: { layout: Layout }) {
   useWell(layout, (u, m) => {
     // The other papers step back while the found ones shine.
     const s = second(layout), at3 = passes(3) ? smooth(m.lampA, m.lampA + 0.4 * s, u) * (1 - smooth(m.out3 + 0.6 * s, m.out3 + 1.4 * s, u)) : 0;
-    if (u < m.in5) showMarks(at3);
+    if (u < m.in5) { markUniforms.uDim.value = 0.5; showMarks(at3); }
+    // At the bottom a refusal leaves the water dark: no star shows in it. Out on the plain the sky is back.
+    else { markUniforms.uDim.value = 0.96; showMarks(passes(7) ? 0 : smooth(m.out7 - 0.004, m.out7 + 0.004, u) * (1 - smooth(m.quay + 0.016, m.quay + 0.04, u))); }
   });
   useEffect(() => { setMarks([], { dim: 0.5 }); return () => showMarks(0); }, []);
   return (

@@ -40,6 +40,7 @@ export function Slots({ layout }: { layout: Layout }) {
       <Building make={cabinet} />
       <Pieces count={4} place={(i, t) => {
         const u = along(), m = MARKS[layout], s = second(layout);
+        // Each word a question gives has its slot.
         if (!WORDS[question.value][i]) return false;
         const from = m["slot" + (i + 1)], k = smooth(from, from + 0.75 * s, u);
         if (k <= 0) return false;

@@ -30,7 +30,7 @@ export default function bake({ count, papers, layout, random, normal, root }) {
   [...pale, ...gold, ...rest].forEach((i, k) => {
     if (k % 5 < 3) return put(plot, i, 0, 0, 0, 1);
     const x = Math.max(-1, Math.min(1, normal() * 0.42)), high = 0.75 * (1 - x * x) + 0.1;
-    put(plot, i, px + x * 8, py + 1.75 + high * random() ** 1.6, pz + 1.2 + (random() - 0.5) * 1.5);
+    put(plot, i, px + x * 8, py + 2.55 + high * random() ** 1.6, pz + 1.2 + (random() - 0.5) * 1.5);
   });
 
   // The water: the night sky lies in it upside down. Three in ten stay above as stars.

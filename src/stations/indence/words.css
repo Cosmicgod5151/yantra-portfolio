@@ -26,7 +26,7 @@ html[data-at="indence"] .corner::before { content: ""; position: absolute; z-ind
 .well-more { margin-top: .6em; }
 .safety { font-weight: 700; margin-top: .7em; }
 
-.at-pick .level { position: absolute; left: calc(50vw - 20.2 * var(--u)); top: calc(52svh - 5 * var(--u)); width: calc(23 * var(--u)); }
+.at-pick .level { position: absolute; left: 5.4vw; bottom: 11svh; width: min(33em, 37vw); }
 .choice { margin: 0; padding: 0; border: 0; min-width: 0; font-size: max(17px, calc(var(--u) * .69)); line-height: 1.32; }
 .choice legend { padding: 0; font-size: 1.5em; font-weight: 800; line-height: 1.1; margin-bottom: .5em; }
 .choice label { display: grid; grid-template-columns: 1.35em 1fr; gap: .62em; align-items: start; padding: .34em 0; cursor: pointer; }
@@ -53,7 +53,6 @@ html[data-at="indence"] .corner::before { content: ""; position: absolute; z-ind
 .weigh-says:empty { display: none; }
 .weigh-says:not(:empty) + *, .weigh:has(.weigh-says:not(:empty)) + .weigh-rest { display: none; }
 .refusal .block-button { margin-top: .9em; font-size: max(18px, 1em); }
-.refusal-say { font-weight: 700; }
 
 /* Words on stone. They lie in the plane of the walls, which lean 7.8 degrees on screen. */
 .on-wall > div { max-width: none; transform: matrix(.906, .124, 0, .956, 0, 0); }
@@ -66,7 +65,7 @@ html[data-at="indence"] .corner::before { content: ""; position: absolute; z-ind
 .tick { color: var(--ink); font-size: calc(var(--unit) * .78px); }
 .load { color: var(--ink); font-size: calc(var(--unit) * .95px); font-weight: 800; }
 .tower-name { font-size: max(15px, calc(var(--unit) * 1px)); font-weight: 800; }
-.cut { color: var(--ink); font-size: calc(var(--unit) * .68px); font-weight: 600; line-height: 1.24; white-space: normal; }
+.cut { color: var(--ink); font-size: calc(var(--unit) * .65px); font-weight: 600; line-height: 1.24; white-space: normal; }
 .cut > div { width: calc(var(--unit) * 14.8px); }
 .cut ol { margin: 0; padding: 0; list-style: none; }
 .cut li + li { margin-top: .62em; }
@@ -82,8 +81,8 @@ html[data-at="indence"] .corner::before { content: ""; position: absolute; z-ind
 .star:is(:hover, .open)::after { inset: 8%; border-width: 3px; }
 .star-paper { position: fixed; z-index: 3; left: 50%; bottom: 5svh; translate: -50% 0; width: min(38em, calc(100vw - 32px)); padding: 14px 18px 12px; background: var(--bone); color: var(--ink); font-size: 17px; line-height: 1.38; }
 .star-paper a { color: var(--deep-vermilion); font-weight: 700; }
-.at-score .level { position: absolute; left: 5.4vw; top: 11svh; width: min(24em, 31vw); font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; }
-.at-next .level { position: absolute; left: 5.4vw; right: 8vw; top: 9svh; font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 4vw; align-content: start; }
+.at-score .level { position: absolute; left: 62vw; top: 11svh; width: min(25em, 32vw); font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; }
+.at-next .level { position: absolute; left: 23vw; right: 7vw; top: 10svh; font-size: max(17px, calc(var(--u) * .655)); line-height: 1.42; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); column-gap: 3.4vw; align-content: start; }
 .at-next h3 { grid-column: 1; }
 .at-next .text { grid-column: 1; }
 .tech { grid-column: 2; grid-row: 1 / span 2; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .55em 2vw; }
@@ -95,7 +94,9 @@ html[data-at="indence"] .corner::before { content: ""; position: absolute; z-ind
   .level h3, .to-right .level h3, .to-left .level h3 { position: static; width: auto; font-size: clamp(26px, 7.2vw, 52px); font-stretch: 92%; margin-bottom: .3em; }
   .level .text, .to-right .level .text, .to-left .level .text { position: static; width: auto; font-size: 1em; line-height: 1.36; }
   .well .text > * + *, .well .proof > * + * { margin-top: .5em; }
-  .at-intro h2 { font-size: 17vw; }
+  .at-intro h2 { font-size: 13vw; }
+  .at-pick .level { bottom: auto; top: 49svh; }
+  .at-intro .well-more { display: none; }
   .choice { font-size: 17px; }
   .choice legend { font-size: 1.35em; }
   .cut { font-size: max(16.5px, calc(var(--unit) * .68px)); line-height: 1.2; }

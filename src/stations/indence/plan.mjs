@@ -56,14 +56,14 @@ function make({ left, right, drop, last, window }) {
 
 export const PLAN = {
   wide: make({ left: [2.5, 25], right: [51, 74], drop: 15.4, last: 11, window: [54, 33.75] }),
-  tall: make({ left: [2.5, 23.5], right: [39.5, 60.5], drop: 15.6, last: 10, window: [21, 45.5] }),
+  tall: make({ left: [2.5, 23.5], right: [39.5, 60.5], drop: 14, last: 22, window: [21, 45.5] }),
 };
 
 /** Level 3: the map of all papers, a cloud held by a half ring with a lamp on each horn. at is its middle, from the foot of the instrument. */
 export const MAP = { at: /** @type {V3} */ ([0, 8, 4]), size: 6.9, flat: 0.45, spin: 62 * rad, ring: 7.6, horn: 24 };
 
 /** Level 5: the drawing on the wall. Left edge, right edge, lowest and highest row, from the foot of the instrument. */
-export const PLOT = { left: -8.4, right: 7, low: 2.5, high: 13.2, z: 0.35, from: 0.2, to: 1.2 };
+export const PLOT = { left: -8.4, right: 7, low: 3.3, high: 13.4, z: 0.35, from: 0.2, to: 1.2 };
 /** Where a hazard ratio stands on the ruler. Its scale is logarithmic, as in every forest plot: half and double are equally far from 1. @param {number} v */
 export const onRuler = (v) => PLOT.left + ((PLOT.right - PLOT.left) * Math.log(v / PLOT.from)) / Math.log(PLOT.to / PLOT.from);
 /** Height of row i of n. @param {number} i @param {number} n */

@@ -11,7 +11,10 @@ export function along() {
   const place = world.place;
   if (!place) return 0;
   const s = place.segment.station;
-  return s.slug === "indence" ? place.u : s.order < ORDER ? 0 : 1;
+  if (s.slug !== "indence") return s.order < ORDER ? 0 : 1;
+  // With reduced motion each level is one still picture: show its instrument when the work is done.
+  if (world.reduced) for (let k = 1; k <= 7; k++) if (place.u >= MARKS.wide["in" + k] && place.u <= MARKS.wide["out" + k]) return MARKS.wide["out" + k] - 0.002;
+  return place.u;
 }
 /** Runs before every drawn picture. m holds the moment of everything the marble touches. */
 export function useWell(layout: Layout, move: (u: number, m: Record<string, number>) => void) {

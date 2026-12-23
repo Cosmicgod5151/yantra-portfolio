@@ -1,9 +1,10 @@
 "use client";
 // The stepped well: the rim, seven landings with an instrument on each, the water, and the plain it opens onto.
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import type { Layout, StationProps } from "@/engine/contract";
 import { Building, Terrace } from "@/engine/Building";
+import { CASTS } from "@/engine/toon";
 import { RADIUS } from "@/engine/track";
 import { Arcade, Carried } from "./Carry";
 import { Drawing } from "./Drawing";
@@ -16,11 +17,22 @@ import { Search } from "./Search";
 import { Shelf } from "./Shelf";
 import { Slots } from "./Slots";
 import { Tablet } from "./Tablet";
+import { useWell } from "./use";
 import { Water, quay } from "./Water";
 
 /** The walls throw no shadow of their own: light comes from behind them, and every floor would be dark. */
 const SEEN = new THREE.Layers();
-const At = ({ k, p, children }: { k: number; p: Plan; children: ReactNode }) => <group position={p.stand(k)}>{children}</group>;
+/** Stands an instrument on its landing. On a phone the words lie on the wall below, so the instrument two levels down waits out of sight until the marble has moved on. */
+function At({ k, p, layout, children }: { k: number; p: Plan; layout: Layout; children: ReactNode }) {
+  const group = useRef<THREE.Group>(null), throws = useRef(true);
+  useWell(layout, (u, m) => {
+    // Once the marble is well below, this level's shadow no longer falls on the ones under it.
+    const cast = u < 0.044 || u < m["out" + k] + 0.02;
+    if (cast !== throws.current) { throws.current = cast; group.current!.traverse((o) => { if (cast) o.layers.enable(CASTS); else o.layers.disable(CASTS); }); }
+    group.current!.visible = layout === "wide" || k < 2 || u < 0.044 || u > (m["out" + (k - 2)] + m["in" + (k - 1)]) / 2;
+  });
+  return <group ref={group} position={p.stand(k)}>{children}</group>;
+}
 
 export default function Scene({ layout }: StationProps) {
   const p = PLAN[layout];
@@ -42,13 +54,13 @@ export default function Scene({ layout }: StationProps) {
 function Levels({ p, layout }: { p: Plan; layout: Layout }) {
   return (
     <>
-      <At k={1} p={p}><Gate layout={layout} /></At>
-      <At k={2} p={p}><Slots layout={layout} /></At>
-      <At k={3} p={p}><Search layout={layout} /></At>
-      <At k={4} p={p}><Shelf layout={layout} /></At>
-      <At k={5} p={p}><Drawing /></At>
-      <At k={6} p={p}><Tablet layout={layout} /></At>
-      <At k={7} p={p}><Scales layout={layout} /></At>
+      <At k={1} p={p} layout={layout}><Gate layout={layout} /></At>
+      <At k={2} p={p} layout={layout}><Slots layout={layout} /></At>
+      <At k={3} p={p} layout={layout}><Search layout={layout} /></At>
+      <At k={4} p={p} layout={layout}><Shelf layout={layout} /></At>
+      <At k={5} p={p} layout={layout}><Drawing /></At>
+      <At k={6} p={p} layout={layout}><Tablet layout={layout} /></At>
+      <At k={7} p={p} layout={layout}><Scales layout={layout} /></At>
     </>
   );
 }

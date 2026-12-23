@@ -19,15 +19,17 @@ function cameras(p: Plan, tall: boolean): CameraKey[] {
   const rim: V3 = [p.left[1], p.rim, 0], [w, h] = p.window, B = BEATS;
   const both = ([a, b]: [number, number], ...v: [V3, number, number, number, number, number?]) => [view(a, ...v), view(b, ...v)];
   const keys = tall
-    ? [...both(B.intro, rim, -4, 54, 78, 169, 0.13), ...both(B.pick, [13, p.rim, 0], 0, 4, 23, 50, 0.3)]
-    : [...both(B.intro, rim, 34, 25, 204, 127.5, 0.2), ...both(B.pick, rim, -4, 8.6, 62, 38.75, 0.16)];
+    ? [...both(B.intro, rim, -10, 98, 118, 255.6, 0.075), ...both(B.pick, [13, p.rim, 0], 0, 5.4, 23, 50, 0.28)]
+    : [...both(B.intro, rim, 34, 25, 204, 127.5, 0.2), ...both(B.pick, rim, 18, 7.4, 64, 40, 0.2)];
   for (const k of LEVELS) {
+    // The camera is there first: it stands still while the marble takes the last steps and does its work.
+    const early: [number, number] = [m["out" + (k - 1)] + (m["in" + k] - m["out" + (k - 1)]) * 0.62, B["level" + k][1]];
     const t: V3 = [p.tip(k), p.floor(k), p.face(k - 1)], mid: V3 = [p.stand(k)[0], p.floor(k), p.face(k - 1)];
-    keys.push(...(tall ? both(B["level" + k], mid, 0, 0.6, w, h) : p.isRight(k) ? both(B["level" + k], t, 3.7, -2, w, h) : both(B["level" + k], t, -6, -2.6, w, h)));
+    keys.push(...(tall ? both(early, mid, 0, 0.6, w, h) : p.isRight(k) ? both(early, t, 3.7, -2, w, h) : both(early, t, -6, -2.6, w, h)));
   }
   const quay: V3 = [p.left[1], p.floor(8), p.lane(8)];
-  if (tall) keys.push(...both(B.water, quay, 2, 6, 34, 73.7), ...both(B.score, [117.5, p.plain, 40], 0, 4, 40, 86.7, 0.3), view(B.next[0], [p.out[0] - 8, p.plain, 56], 0, 14, 34, 73.7, 0.24));
-  else keys.push(...both(B.water, quay, -12, 1.5, 72, 45), ...both(B.score, [117.5, p.plain, 40], 8.5, -11, 76, 47.5, 0.4), view(B.next[0], [p.out[0], p.plain, 56], 14, -13, 70, 43.75, 0.56));
+  if (tall) keys.push(...both(B.water, quay, 2, 6, 34, 73.7), ...both(B.score, [117.5, p.plain, 40], 0, 4, 40, 86.7, 0.3), view(B.next[0], [p.out[0] - 8, p.plain, 56], 0, 25, 34, 73.7, 0.14));
+  else keys.push(...both(B.water, quay, -12, 1.5, 72, 45), ...both(B.score, [117.5, p.plain, 40], -11, -9.5, 66, 41.25, 0.55), view(B.next[0], [p.out[0], p.plain, 56], -4, -15, 70, 43.75, 0.6));
   return keys;
 }
 

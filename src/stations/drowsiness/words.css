@@ -1,0 +1,51 @@
+/* The words stand in the sky to the right of the dial. The bands of the sky are shelves, as in the opening:
+   the headline stands on the edge of the first band and the control on the edge of the second.
+   --sky is the horizon in station.ts; the bands end at 0.3, 0.65 and 0.81 of it (src/engine/Sky.tsx). */
+.drowsy { --sky: 57svh; --first: calc(var(--sky) * .3); --second: calc(var(--sky) * .65); --left: 53.5vw; }
+.beat.drowsy .beat-stay { display: block; padding: 0; color: var(--text); }
+.drowsy-words { position: absolute; left: var(--left); right: max(72px, 7.4vw); top: 0; height: var(--sky); font-size: clamp(17px, min(1.4vw, 2.35svh), 34px); line-height: 1.38; font-weight: 500; }
+.drowsy h2 { margin: 0; font-weight: 800; letter-spacing: -.012em; text-wrap: balance; }
+.drowsy p { text-wrap: pretty; }
+:is(.ask, .claim) h2 { position: absolute; left: 0; bottom: calc(100% - var(--first) + 1px); font-size: min(4.9vw, 9.2svh); line-height: 1; white-space: nowrap; text-box: trim-both cap alphabetic; }
+@supports not (text-box: trim-both cap alphabetic) { :is(.ask, .claim) h2 { margin-bottom: -.2em; } }
+.drowsy h2 .fact { font-weight: 800; text-decoration-thickness: .06em; text-underline-offset: .12em; }
+:is(.ask, .claim) .drowsy-words > p { position: absolute; top: calc(var(--first) + 2.4svh); }
+
+/* The control: a stone channel, seen from where we see the buildings, and the marble in it. */
+.pulse label { position: absolute; top: calc(var(--first) + 10.2svh); font-weight: 700; }
+.pulse-row { position: absolute; left: 0; right: 0; bottom: calc(100% - var(--second)); display: flex; align-items: flex-end; gap: 20px; font-size: max(20px, 1.05em); font-weight: 700; line-height: 1; }
+.pulse-row span { padding-bottom: 1px; }
+.pulse-way { --ball: clamp(34px, 4.2svh, 52px); --high: 15px; position: relative; flex: 1; height: 48px; }
+.pulse-way::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--high); background: repeating-linear-gradient(90deg, #5C4E5C 0 2px, transparent 2px calc((100% - 2px) / 12)) calc(var(--ball) / 2 - 1px) 0 / calc(100% - var(--ball) + 2px) 7px no-repeat, #A08A88; }
+.pulse-way::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--high) - .5px); height: 7px; background: #C9B0A8; transform-origin: 0 100%; transform: skewX(-56.3deg); }
+.pulse input { appearance: none; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; background: none; cursor: grab; }
+.pulse input:active { cursor: grabbing; }
+.pulse input::-webkit-slider-runnable-track { height: 48px; background: none; }
+.pulse input::-moz-range-track { height: 48px; background: none; }
+.pulse input::-webkit-slider-thumb { appearance: none; width: var(--ball); height: var(--ball); margin-top: calc(48px - var(--high) - var(--ball) + 5px); border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFEDE3 0 13%, transparent 15%), var(--vermilion); }
+.pulse input::-moz-range-thumb { width: var(--ball); height: var(--ball); border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFEDE3 0 13%, transparent 15%), var(--vermilion); translate: 0 -8px; }
+.pulse input:focus-visible { outline: none; box-shadow: none; }
+.pulse-way:has(:focus-visible) { outline: 3px solid var(--bone); outline-offset: 8px; box-shadow: 0 0 0 15px var(--ink); }
+/* The reading, for ears, and for eyes where nothing moves. */
+.pulse output { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.drawn { position: absolute; left: var(--left); top: calc(var(--sky) + 2.4svh); font-size: clamp(17px, 1.15vw, 24px); }
+
+/* The count and what he would do now take the whole sky. */
+:is(.count, .now) .drowsy-words { top: 10.4svh; height: auto; }
+.count h2 { font-size: min(2.85vw, 5.1svh); line-height: 1.08; }
+.now h2 { font-size: min(3.7vw, 6.8svh); line-height: 1; }
+:is(.count, .now) .drowsy-words > * + * { margin-top: .8em; }
+.kept { white-space: nowrap; }
+.pane { display: inline-block; width: .46em; height: .8em; margin-right: .32em; background: #0D1645; box-shadow: 0 0 0 .13em #2644BE; }
+.pane.lit { background: #FFC861; }
+.now ol { padding: 0; list-style: none; }
+.now li + li { margin-top: .5em; }
+
+/* Words on the stone lie in the plane of its wall. */
+.sign { color: var(--bone); font-size: max(17px, calc(var(--unit) * 1.7px)); font-weight: 800; line-height: 1; white-space: nowrap; }
+.sign > div { max-width: none; transform: matrix(.906, .124, 0, .956, 0, 0); }
+
+@media (max-aspect-ratio: 4/5) {
+  .drowsy-words, :is(.count, .now) .drowsy-words { left: max(16px, 5vw); right: max(16px, 5vw); top: auto; bottom: max(58px, 7svh); height: auto; font-size: clamp(17px, 2.3vw, 24px); }
+  .drowsy h2, .drowsy-words > p, .pulse label, .pulse-row, .drawn { position: static; }
+}

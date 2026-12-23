@@ -10,7 +10,9 @@ export interface Segment {
   start: number;
   end: number;
   /** Time of night where it starts and ends. Stations that aren't built are skipped without a jump. */
+  /** From its own beginning to the beginning of the next one, and its own end. */
   time: [number, number];
+  own: number;
   /** Where the station's own zero point stands in the world. */
   at: V3;
   path: V3[];
@@ -21,6 +23,15 @@ export interface Segment {
   /** How long it takes when the night runs by itself. */
   seconds: number;
   camera: CameraKey[];
+}
+
+/**
+ * The time of night along a station. It keeps its own hours until the marble is on its way out, and only then
+ * hurries on to where the next station begins. With every station built, that is one even line.
+ */
+export function hourAt({ time: [from, next], own }: { time: [number, number]; own: number }, u: number) {
+  const LEAVING = 0.9, then = lerp(from, own, LEAVING);
+  return u < LEAVING ? lerp(from, own, u) : lerp(then, next, (u - LEAVING) / (1 - LEAVING));
 }
 
 export interface Place { segment: Segment; u: number; time: number }
@@ -50,6 +61,7 @@ export class Night {
       this.segments.push({
         station, index, start, end, at, path,
         time: [station.time[0], stations[index + 1]?.time[0] ?? station.time[1]],
+        own: station.time[1],
         pace: own.pace ?? evenPace(path), notes: own.notes, rolls: own.rolls ?? [], star: own.star ?? null, camera: own.camera,
         seconds: own.seconds ?? length(station) * 180,
       });
@@ -64,7 +76,7 @@ export class Night {
     while (i < this.segments.length - 1 && p >= this.segments[i].end) i++;
     const segment = this.segments[i];
     const u = clamp((p - segment.start) / (segment.end - segment.start || 1));
-    return { segment, u, time: lerp(segment.time[0], segment.time[1], u) };
+    return { segment, u, time: hourAt(segment, u) };
   }
 
   /** Progress for a point inside a station. */
@@ -105,7 +117,7 @@ export function spans(stations: Pick<Station, "slug" | "title" | "time" | "poste
   const all = stations.reduce((sum, s) => sum + s.time[1] - s.time[0], 0) || 1;
   let start = 0;
   return stations.map((s, i) => {
-    const end = i === stations.length - 1 ? 1 : start + (s.time[1] - s.time[0]) / all, one = { slug: s.slug, title: s.title, start, end, posterAt: s.posterAt, time: [s.time[0], stations[i + 1]?.time[0] ?? s.time[1]] as [number, number] };
+    const end = i === stations.length - 1 ? 1 : start + (s.time[1] - s.time[0]) / all, one = { slug: s.slug, title: s.title, start, end, posterAt: s.posterAt, time: [s.time[0], stations[i + 1]?.time[0] ?? s.time[1]] as [number, number], own: s.time[1] };
     start = end;
     return one;
   });

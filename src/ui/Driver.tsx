@@ -3,13 +3,14 @@
 import Lenis from "lenis";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { clamp, find, lerp } from "@/engine/math";
+import { hourAt } from "@/engine/night";
 import { world } from "@/engine/world";
 import * as sound from "@/audio";
 import { pause, runStep, running } from "./run";
 
 const TAKES_OVER = ["wheel", "touchmove", "keydown"] as const;
 
-export interface Stop { slug: string; title: string; start: number; end: number; posterAt?: number; time: [number, number] }
+export interface Stop { slug: string; title: string; start: number; end: number; posterAt?: number; time: [number, number]; own: number }
 
 /** Pairs of scroll position and progress, both rising. */
 let ys: number[] = [0, 1], ps: number[] = [0, 1];
@@ -211,7 +212,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
     const off = world.listen(() => {
       if (world.ready && root.dataset.world !== "on") root.dataset.world = "on";
       // Words turn from pale to dark at the moment the sky is halfway to morning.
-      const p = world.progress, s = stops.find((x) => p < x.end) ?? stops[stops.length - 1], t = world.place?.time ?? lerp(s.time[0], s.time[1], (p - s.start) / (s.end - s.start || 1)), sky = t < 0.18 ? "dusk" : t < 0.82 ? "night" : "dawn";
+      const p = world.progress, s = stops.find((x) => p < x.end) ?? stops[stops.length - 1], t = world.place?.time ?? hourAt(s, (p - s.start) / (s.end - s.start || 1)), sky = t < 0.18 ? "dusk" : t < 0.82 ? "night" : "dawn";
       if (root.dataset.sky !== sky) root.dataset.sky = sky;
       const at = world.place?.segment.station.slug ?? s.slug;
       if (at && root.dataset.at !== at) root.dataset.at = at;

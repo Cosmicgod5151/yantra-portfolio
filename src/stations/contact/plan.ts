@@ -4,7 +4,7 @@
 // The fork is a crescent of stone that rests on its belly and can rock. It faces us squarely, so level
 // looks level. Whoever presses "I'm hiring" tips it left, "I need a website" tips it right.
 import type { Layout, NoteEvent, V3 } from "@/engine/contract";
-import { smooth } from "@/engine/math";
+import { lerp, smooth } from "@/engine/math";
 import { RADIUS, Track } from "@/engine/track";
 
 const DEGREE = Math.PI / 180;
@@ -34,11 +34,21 @@ export function seat({ at, inner, thick }: Fork, a: number, t: number): V3 {
   return [at[0] + s * cy, at[1] + out - Math.cos(w) * r, at[2] - s * sy];
 }
 
-/** It swings left and right a few times and comes to rest in the middle: it can't decide. */
-export const SWING = 4.4;
-export const settle = (s: number) => (s >= SWING ? 0 : -31.6 * DEGREE * Math.cos(2.6 * s + 27.5 * DEGREE) * Math.exp(-0.55 * s) * (1 - smooth(0.72, 1, s / SWING)));
+/**
+ * It keeps the speed it lands with, swings right, left, right, and comes to rest in the middle: it can't decide.
+ * The time of one swing is that of the great arc in the opening, so the marble weighs the same here.
+ */
+export const SWING = 5.4;
+export const settle = (s: number) => (s >= SWING ? 0 : -36.9 * DEGREE * Math.cos(1.8 * s + 40.6 * DEGREE) * Math.exp(-0.6 * s) * (1 - smooth(0.7, 1, s / SWING)));
 /** The crescent gives a little under the marble's weight and follows it. */
-export const lean = (s: number) => 0.2 * settle(Math.max(0, s - 0.22)) * smooth(0, 0.5, s);
+export const lean = (s: number) => 0.2 * settle(Math.max(0, s - 0.3)) * smooth(0, 0.6, s);
+/** Off the crescent, k from 0 to 1: back once to take a run, then through and off the end. 0 is the middle, 1 the end. */
+export const runUp = (from: number, k: number) => {
+  const e = k ** 1.5, q = 1 - e;
+  return from * q ** 3 - 1.65 * e * q * q + 1.05 * e * e * q + e ** 3;
+};
+/** Nobody chose: the stone gives way under the marble and sends it straight up. How far it sinks. */
+export const dip = (k: number) => -0.55 * Math.sin(Math.PI * smooth(0.62, 1, k));
 
 /** The last picture: the point the camera looks at and how far away it stands on an ordinary laptop. */
 export interface Last { look: V3; distance: number }
@@ -52,21 +62,26 @@ function onScreen(p: V3, x: number, y: number, push: number, { look, distance }:
   return [0, 1, 2].map((i) => eye[i] + (at[i] - eye[i]) * (1 + push)) as V3;
 }
 
-const ease = (k: number) => 1 - (1 - k) ** 2.4, far = (e: number) => smooth(0.06, 0.8, e);
-/** From the crescent into the sky, k from 0 to 1. d is the direction it leaves in, on screen. */
-export function fly(fork: Fork, from: V3, d: [number, number], sun: Flight, k: number): V3 {
-  const x0 = (from[0] - fork.at[0]) * cy - (from[2] - fork.at[2]) * sy, y0 = (from[1] - fork.at[1]) * cp;
-  const e = ease(k), q = 1 - e, push = 15;
-  const bend = (a: number, b: number, c: number, z: number) => a * q ** 3 + 3 * b * e * q * q + 3 * c * e * e * q + z * e ** 3;
-  return onScreen(fork.at, bend(x0, x0 + d[0] * push, sun.x, sun.x), bend(y0, y0 + d[1] * push, sun.y - 4, sun.y), sun.back * far(e), sun);
+/** Seconds of each part. It rests long enough to read the question and press, when the night runs by itself. */
+const TIME = { rest: 5.6, leave: 2.4, rise: 6.4, stay: 3 };
+
+/** How far back it has gone, 0 to 1: up over the rim first, then away behind everything. */
+const away = (k: number) => smooth(0.05, 0.55, k);
+/**
+ * From the crescent into the sky, k from 0 to 1. A short toss, then one long slow rise: it grows faster than it
+ * climbs, so its foot stays behind the crescent and its upper edge comes up like the sun's.
+ * way is the side it leaves on: -1 left, 0 straight up, 1 right.
+ */
+export function fly(fork: Fork, from: V3, way: number, sun: Flight, k: number): V3 {
+  const x0 = (from[0] - fork.at[0]) * cy - (from[2] - fork.at[2]) * sy, y0 = (from[1] - fork.at[1]) * cp, t = k * TIME.rise;
+  const out = x0 + way * 3.2 * (1 - Math.exp(-t / 0.28)), toss = y0 + (4 + 2 * Math.abs(way)) * (1 - Math.exp(-t / 0.45));
+  return onScreen(fork.at, lerp(out, sun.x, smooth(0.03, 0.8, k)), lerp(toss, sun.y, smooth(0, 1, k)), sun.back * away(k), sun);
 }
 /** Its real radius on the way: it must look bigger although it goes further away. */
-export const grown = (sun: Flight, k: number) => RADIUS * (sun.r / RADIUS) ** smooth(0.02, 1, ease(k)) * (1 + sun.back * far(ease(k)));
+export const grown = (sun: Flight, k: number) => RADIUS * (sun.r / RADIUS) ** (smooth(0, 1, k) ** 0.65) * (1 + sun.back * away(k));
 
 export const LAST: Record<Layout, Last> = { wide: { look: [30.5, 10, 7], distance: 314 }, tall: { look: [2.6, 6.6, 6], distance: 581 } };
 
-/** Seconds of each part. It rests long enough to read the question and press, when the night runs by itself. */
-const TIME = { rest: 6.5, leave: 1.3, rise: 6.2, stay: 3 };
 export const WAY: V3[] = [[-68, 24, 7], [-60, 23.3, 7], [-48, 20.4, 7], [-34, 16, 7], [-25, 13.6, 7], [-20, 13.5, 7]];
 
 function journey(fork: Fork, sun: Flight) {
@@ -81,15 +96,15 @@ function journey(fork: Fork, sun: Flight) {
   const settled = track.seconds;
   track.rolls.push([landed, settled]);
   // A soft note each time it turns back: right, left, right, and still undecided.
-  ring(landed + 1.03, { voice: "brass", step: 4, force: 0.36 });
-  ring(landed + 2.24, { voice: "brass", step: 2, force: 0.3 });
-  ring(landed + 3.42, { voice: "brass", step: 4, force: 0.22 });
+  ring(landed + 1.17, { voice: "brass", step: 4, force: 0.36 });
+  ring(landed + 2.92, { voice: "brass", step: 2, force: 0.3 });
+  ring(landed + 4.5, { voice: "brass", step: 4, force: 0.2 });
   track.wait(TIME.rest);
   const leaves = track.seconds;
-  track.wait(TIME.leave);
+  carry(TIME.leave, (s) => { const [x, y, z] = seat(fork, 0, 0); return [x, y + dip(Math.min(1, s / TIME.leave)), z]; });
   track.touch({ voice: "glass", note: "D5", force: 0.4 });
   const free = track.seconds, from = seat(fork, 0, 0);
-  carry(TIME.rise, (s) => fly(fork, from, [0, 1], sun, s / TIME.rise));
+  carry(TIME.rise, (s) => fly(fork, from, 0, sun, Math.min(1, s / TIME.rise)));
   const up = track.seconds;
   // The last chord, on D: one note for each heap as it comes to rest, and one for the sun.
   ([["bowl", "D3", 0.78], ["bowl", "A3", 0.64], ["brass", "D4", 0.62], ["brass", "F#4", 0.54], ["brass", "A4", 0.5], ["glass", "D5", 0.42]] as const)

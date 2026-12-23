@@ -5,7 +5,7 @@ import * as THREE from "three";
 import type { Layout, StationProps } from "@/engine/contract";
 import { Building, Terrace } from "@/engine/Building";
 import { guide } from "@/engine/Marble";
-import { clamp } from "@/engine/math";
+import { clamp, smooth } from "@/engine/math";
 import type { Mason } from "@/engine/mason";
 import { rgb } from "@/engine/palette";
 import { papers } from "@/engine/papers";
@@ -33,8 +33,8 @@ export default function Scene({ layout }: StationProps) {
   useFrame(() => {
     const place = world.place, g = stone.current;
     if (!g || place?.segment.station.slug !== "contact") return;
-    const { tip } = forkAt(layout, place.u);
-    g.position.set(out * tip, out, 0);
+    const { tip, sunk } = forkAt(layout, place.u);
+    g.position.set(out * tip, out + sunk, 0);
     g.rotation.z = -tip;
   }, 5);
   const turn = (YAW * Math.PI) / 180;
@@ -87,7 +87,7 @@ function Heaps({ layout }: { layout: Layout }) {
   }, [all, layout]);
   useFrame(() => {
     const u = world.place?.u ?? 0, { free, up } = JOURNEY[layout].marks, k = clamp((u - free) / (up + 0.02 - free));
-    refs.current.forEach((m) => { if (m) { const s = Math.cbrt(Math.max(0, (k - 0.45) / 0.55)); m.visible = s > 0; m.scale.setScalar(Math.max(1e-3, s)); } });
+    refs.current.forEach((m) => { if (m) { const s = Math.cbrt(smooth(0.6, 0.94, k)); m.visible = s > 0; m.scale.setScalar(Math.max(1e-3, s)); } });
   }, 5);
   const layers = useMemo(() => { const l = new THREE.Layers(); l.enable(CASTS); return l; }, []);
   return list.map((h, i) => <mesh key={i} ref={(m) => { refs.current[i] = m; }} position={[h.x, FLOOR, h.z]} geometry={h.geometry} material={h.material} layers={layers} />);

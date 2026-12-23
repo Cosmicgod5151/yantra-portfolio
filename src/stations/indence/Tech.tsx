@@ -9,7 +9,7 @@ export const TECH: [name: string, does: string][] = [
   ["FastAPI", "is the server that joins the steps"],
   ["Next.js", "is the page people use"],
   ["SQLite", "keeps the records, ready to move to PostgreSQL"],
-  ["Docker", "packs it so it runs the same everywhere"],
+  ["Docker", "runs the databases and packs the paper pipeline"],
 ];
 export function Tech({ tools }: { tools: typeof TECH }) {
   return <dl className="tech">{tools.map(([name, does]) => <div key={name}><dt>{name}</dt><dd>{does}</dd></div>)}</dl>;

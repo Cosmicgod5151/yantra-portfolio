@@ -298,7 +298,7 @@
     {
       "id": "indence.run.rightPatients",
       "value": 34,
-      "say": "34 about the right patients",
+      "say": "34 passed the rules for the right patients",
       "source": {
         "file": "public/data/indence-runs.json",
         "where": "answered.funnel.rightPatients"

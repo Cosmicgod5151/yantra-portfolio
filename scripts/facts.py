@@ -101,7 +101,7 @@ def read_facts(a):
 
     # Indence: the recorded run --------------------------------------------------------------
     run = data("indence-runs.json")["answered"]; f = "public/data/indence-runs.json"
-    for k, say in (("fused", "{} passages found"), ("rightPatients", "{} about the right patients"), ("chosen", "{} chosen as evidence")):
+    for k, say in (("fused", "{} passages found"), ("rightPatients", "{} passed the rules for the right patients"), ("chosen", "{} chosen as evidence")):
         add(f"indence.run.{k}", run["funnel"][k], say.format(run["funnel"][k]), f, f"answered.funnel.{k}")
     add("indence.run.seconds", round(run["seconds"]["total"], 1), f"answered in {run['seconds']['total']:.1f} seconds", f, "answered.seconds.total")
 

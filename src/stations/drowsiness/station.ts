@@ -8,8 +8,11 @@ const view = (at: number, p: V3, a: number, b: number, w: number, h: number, hor
   ({ at, look: lookAt(p, a, b), yaw: YAW, pitch: PITCH, fit: [w * 0.94, h * 0.9], words: "none", horizon });
 /** The middle of the dial's foot. */
 const FOOT: V3 = [0, 0, 0];
-/** The camera is there before the marble lands and stands still for everything that happens. */
-const still = (until: number, ...v: [number, number, number, number, number]) => [view(0.1, FOOT, ...v), view(until, FOOT, ...v)];
+/** The camera is there before the marble lands, and stands still for everything that happens. */
+export const WIDE = [-13.2, -11.2, 70, 43.75] as const, TALL = [1.4, 8.4, 39.6, 85.7] as const;
+const wide = (at: number) => view(at, FOOT, ...WIDE, 0.57), tall = (at: number) => view(at, FOOT, ...TALL, 0.34);
+/** On a phone the dial comes down to the middle of the screen while no words stand there. */
+const LOWER = 7, middle = (at: number) => view(at, FOOT, TALL[0], TALL[1] - LOWER, TALL[2], TALL[3], 0.34 + LOWER / TALL[3]);
 
 const drowsiness: Station = {
   slug: "drowsiness", order: 5, title: "The broken dial", time: [0.62, 0.7],
@@ -17,7 +20,7 @@ const drowsiness: Station = {
   path, pace, notes, rolls, seconds,
   // The grains draw a heartbeat. Once the visitor has played with it, they go back to being stars.
   formation: "pulse", formations: [{ name: "pulse", from: 0, to: marks.lands }, { name: "sky", from: marks.asked + 0.004, to: marks.claimed }],
-  camera: still(0.92, -13.4, -10.8, 70, 43.75, 0.57),
+  camera: [wide(0.1), wide(0.92)],
   room: "open", skills: ["Python", "Deep learning"],
   claims: [
     { text: "Accuracy that looked great:", factId: "drowsiness.accuracy" }, { text: "Tests, one window each:", factId: "drowsiness.tested" },
@@ -25,7 +28,6 @@ const drowsiness: Station = {
     { text: "What always saying drowsy scores:", factId: "drowsiness.alwaysSayDrowsy" }, { text: "The fair score:", factId: "drowsiness.balancedAccuracy" },
   ],
   poster: "/posters/drowsiness", posterAt: (marks.counts + marks.counted) / 2,
-  // On a phone it goes with the marble at the end, past the sleeping needle.
-  tall: { camera: [...still(marks.counted, 1.2, 8.6, 39, 84.4, 0.34), view(0.92, FOOT, -13.5, 8.6, 39, 84.4, 0.34)] },
+  tall: { camera: [middle(0.1), middle((marks.lands + marks.asks) / 2 + 0.02), tall(marks.asks), tall(marks.claimed), middle(marks.wakes), middle(marks.counts - 0.03), tall(marks.counts), tall(0.92)] },
 };
 export default drowsiness;

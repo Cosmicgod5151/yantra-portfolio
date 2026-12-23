@@ -7,8 +7,8 @@ import { BASE, CUP, CUPS, DISH, LEDGE, OUT, ROOF, TOWER, TOWER_X, VERDICTS, WAY 
 import { PIVOTS } from "./view.mjs";
 
 type P = [number, number, number];
-type Pair = { solid: Extract<Paint, "cobalt" | "mint" | "plum" | "brick" | "bone">; lit: Paint };
-export const PAINT: [Pair, Pair] = [{ solid: "cobalt", lit: "cobaltIn" }, { solid: "mint", lit: "mintIn" }];
+type Pair = { solid: Extract<Paint, "cobalt" | "mint" | "plum" | "brick" | "bone">; lit: Paint; deep: Paint };
+export const PAINT: [Pair, Pair] = [{ solid: "cobalt", lit: "cobaltIn", deep: "cobaltDeep" }, { solid: "mint", lit: "mintIn", deep: "mintDeep" }];
 const rad = Math.PI / 180;
 
 /** Four-cornered faces, each with the way it looks at every corner, so curved walls change tone in clean steps. */
@@ -25,35 +25,51 @@ class Faces {
   }
 }
 
+/** Measures and faces that both twins share. a is an angle in degrees: 0 faces the front, 90 the right. */
+function kit(which: 0 | 1) {
+  const { r, inner, foot, wall, arches } = TOWER, x = which ? TOWER_X : -TOWER_X, top = foot + wall, step = 360 / arches.count, half = arches.half, round = half * rad * r, n = 20;
+  const at = (a: number, y: number, far: number): P => [x + Math.sin(a * rad) * far, y, Math.cos(a * rad) * far];
+  const out = (a: number): P => [Math.sin(a * rad), 0, Math.cos(a * rad)], along = (a: number, k: number, up: number): P => [Math.cos(a * rad) * k, up, -Math.sin(a * rad) * k];
+  /** Runs along the curve of arch k: two angles and the height of the arch at each. */
+  const arch = (k: number, draw: (a: number, b: number, p: number, q: number, d: number, e: number) => void) => {
+    const mid = arches.first + k * step, spring = foot + arches.heights[k % arches.heights.length] - round, edge = (i: number) => -Math.cos((Math.PI * i) / n), high = (d: number) => spring + round * Math.sqrt(Math.max(0, 1 - d * d));
+    for (let i = 0; i < n; i++) { const d = edge(i), e = edge(i + 1); draw(mid + d * half, mid + e * half, high(d), high(e), d, e); }
+    return { mid, spring };
+  };
+  /** The thickness of the wall around arch k, seen from inside the opening, or from outside where the arch stands alone. */
+  const thick = (f: Faces, k: number) => {
+    const s = which ? 1 : -1, over = (v: number, w: number) => along(w, s * v, s * Math.sqrt(Math.max(0, 1 - v * v)));
+    const { mid, spring } = arch(k, (a, b, p, q, d, e) => f.add([at(a, p, r), at(b, q, r), at(b, q, inner), at(a, p, inner)], [over(d, a), over(e, b), over(e, b), over(d, a)]));
+    for (const j of [-1, 1]) { const a = mid + j * half, way = along(a, s * j, 0); f.add([at(a, foot, r), at(a, foot, inner), at(a, spring, inner), at(a, spring, r)], [way, way, way, way]); }
+  };
+  /** The wall of the room behind arch k. */
+  const room = (f: Faces, k: number) => {
+    for (let i = 0; i < 8; i++) { const a = arches.first + (k - 0.5 + i / 8) * step, b = a + step / 8; f.add([at(a, foot, inner), at(b, foot, inner), at(b, top, inner), at(a, top, inner)], [out(a), out(b), out(b), out(a)]); }
+  };
+  const door = (m: Mason, k: number, far: number, paint: Paint) => { const a = arches.first + k * step; m.door({ at: at(a, foot, far + 0.05), size: [0.95, 1.9], paint, turn: a }); };
+  return { x, r, foot, top, step, half, at, out, along, arch, thick, room, door };
+}
+
 /**
  * One of the twins. The first is a wall with nine arches cut out of it. The second is what was cut out:
  * the same nine arches, standing alone. Push one into the other and they would close.
  */
 export function tower(m: Mason, which: 0 | 1) {
-  const { r, inner, foot, wall, arches } = TOWER, { solid, lit } = PAINT[which], x = which ? TOWER_X : -TOWER_X, top = foot + wall;
-  const at = (a: number, y: number, far: number): P => [x + Math.sin(a * rad) * far, y, Math.cos(a * rad) * far];
-  const out = (a: number): P => [Math.sin(a * rad), 0, Math.cos(a * rad)], along = (a: number, k: number, up: number): P => [Math.cos(a * rad) * k, up, -Math.sin(a * rad) * k];
+  const { x, r, foot, top, step, half, at, out, along, arch, thick, room, door } = kit(which), { solid, lit } = PAINT[which], { arches } = TOWER;
+  const face = new Faces(), side = new Faces(), inside = new Faces();
   m.drum({ at: [x, BASE.h, 0], radius: r + 0.7, height: foot - BASE.h, paint: solid });
-  m.drum({ at: [x, foot, 0], radius: inner, height: wall, paint: lit });
-  const face = new Faces(), side = new Faces(), step = 360 / arches.count, round = arches.half * rad * r, n = 20;
   for (let k = 0; k < arches.count; k++) {
-    const mid = arches.first + k * step, high = arches.heights[k % arches.heights.length], spring = foot + high - round;
-    const edge = (i: number) => -Math.cos((Math.PI * i) / n);
-    for (let i = 0; i < n; i++) {
-      const [d, e] = [edge(i), edge(i + 1)], [a, b] = [mid + d * arches.half, mid + e * arches.half], [p, q] = [d, e].map((v) => spring + round * Math.sqrt(Math.max(0, 1 - v * v)));
-      const [low, up]: [[number, number], [number, number]] = which ? [[foot, foot], [p, q]] : [[p, q], [top, top]];
-      face.add([at(a, low[0], r), at(b, low[1], r), at(b, up[1], r), at(a, up[0], r)], [out(a), out(b), out(b), out(a)]);
-      const s = which ? 1 : -1, over = (v: number, w: number) => along(w, s * v, s * Math.sqrt(Math.max(0, 1 - v * v)));
-      side.add([at(a, p, r), at(b, q, r), at(b, q, inner), at(a, p, inner)], [over(d, a), over(e, b), over(e, b), over(d, a)]);
-    }
-    for (const k of [-1, 1]) { const a = mid + k * arches.half, way = along(a, which ? k : -k, 0); side.add([at(a, foot, r), at(a, foot, inner), at(a, spring, inner), at(a, spring, r)], [way, way, way, way]); }
-    // Between two arches the wall is whole, or there is nothing at all.
-    if (!which) for (let i = 0; i < 4; i++) {
-      const from = mid + arches.half, wide = (step - 2 * arches.half) / 4, a = from + wide * i, b = a + wide;
+    const { mid } = arch(k, (a, b, p, q) => face.add(which ? [at(a, foot, r), at(b, foot, r), at(b, q, r), at(a, p, r)] : [at(a, p, r), at(b, q, r), at(b, top, r), at(a, top, r)], [out(a), out(b), out(b), out(a)]));
+    if (which) { thick(side, k); if (k < BAYS) door(m, k, r, "door"); }
+    else for (let i = 0; i < 4; i++) {
+      // Between two arches the wall is whole. In the other tower there is nothing at all.
+      const wide = (step - 2 * half) / 4, a = mid + half + wide * i, b = a + wide;
       face.add([at(a, foot, r), at(b, foot, r), at(b, top, r), at(a, top, r)], [out(a), out(b), out(b), out(a)]);
     }
+    if (k >= BAYS) { room(inside, k); if (!which) thick(inside, k); }
   }
-  m.add(face.geometry(), solid).add(side.geometry(), which ? solid : lit);
+  m.add(face.geometry(), solid).add(inside.geometry(), lit);
+  if (which) m.add(side.geometry(), solid);
   // The roof, and teeth that would fit into each other too.
   m.drum({ at: [x, top, 0], radius: r + 0.35, height: ROOF - top, paint: solid });
   const teeth = arches.count * 2, turn = 360 / teeth;
@@ -70,15 +86,24 @@ export function tower(m: Mason, which: 0 | 1) {
   }
   // The mast the pointer turns on.
   const [px, py, pz] = PIVOTS[which];
-  m.box({ at: [px, ROOF, pz - 1], size: [1.7, 0.5, 1.7], paint: "bone" }).box({ at: [px, ROOF + 0.5, pz - 1], size: [0.8, py - ROOF - 0.1, 0.8], paint: "bone" });
+  m.box({ at: [px, ROOF, pz - 1], size: [1.9, 0.5, 1.9], paint: solid }).box({ at: [px, ROOF + 0.5, pz - 1], size: [0.7, py - ROOF - 0.1, 0.7], paint: solid });
+}
+
+/** Four arches face us, like the four parts of a finding. */
+export const BAYS = 4;
+/** The room behind one of them, with its light on or off. */
+export function bay(m: Mason, which: 0 | 1, k: number, on: boolean) {
+  const { thick, room, door } = kit(which), f = new Faces();
+  room(f, k);
+  if (!which) { thick(f, k); door(m, k, TOWER.inner, "ink"); }
+  m.add(f.geometry(), on ? PAINT[which].lit : PAINT[which].deep);
 }
 
 /** The pointer: an arrow as long as the tower is wide. It lies along x, pointing right, around its own middle. */
 export function pointer(m: Mason) {
-  const shape: [number, number][] = [[4.2, 0], [1.7, 1.95], [1.7, 0.62], [-2.7, 0.62], [-3.7, 1.35], [-3.2, 0], [-3.7, -1.35], [-2.7, -0.62], [1.7, -0.62], [1.7, -1.95]];
+  const shape: [number, number][] = [[4.4, 0], [1.3, 2.4], [1.3, 0.72], [-3.6, 0.72], [-3.6, -0.72], [1.3, -0.72], [1.3, -2.4]];
   m.slab({ at: [0, 0, 0], shape: shape.reverse(), depth: 0.8, middle: true, paint: "bone" });
-  m.add(new THREE.CylinderGeometry(0.98, 0.98, 1.3, 40).rotateX(Math.PI / 2), "sandstone");
-  m.add(new THREE.CircleGeometry(0.34, 24).translate(0, 0, 0.67), "line");
+  m.add(new THREE.CylinderGeometry(0.6, 0.6, 1.2, 32).rotateX(Math.PI / 2), "ink");
 }
 
 /** What it all stands on, the stair up to it, and the column of the dish. */
@@ -123,6 +148,6 @@ export function wayOut(m: Mason) {
   const { from, to, y, end, z } = OUT, long = to - from, points = Array.from({ length: 9 }, (_, i): P => [from + (long * i) / 8, y + ((end - y) * i) / 8, z]);
   m.channel({ points, radius: RADIUS, paint: "sandstone" });
   m.box({ at: [from + 0.2, 0, z], size: [0.4, y + 0.05, 2.7], paint: "sandstone" });
-  m.box({ at: [from + long / 2, 0, z], size: [long, end - RADIUS - 0.38, 2.4], paint: "sandstone" }).box({ at: [from + long / 2 - 0.3, 0, z], size: [long + 0.6, 0.35, 3.6], paint: "brick" });
-  for (let x = 22; x < to; x += 5.4) m.door({ at: [x, 0.35, z + 1.2], size: [0.6, 1.05] });
+  m.slab({ at: [from, 0, z + 1.36], shape: [[0, 0], [long, 0], [long, end - RADIUS - 0.34], [0, y - RADIUS - 0.34]], depth: 2.72, paint: "sandstone" }).box({ at: [from + long / 2 - 0.3, 0, z], size: [long + 0.6, 0.35, 3.6], paint: "brick" });
+  for (let x = 22; x < to; x += 5.4) m.door({ at: [x, 0.35, z + 1.36], size: [0.6, 1.05] });
 }

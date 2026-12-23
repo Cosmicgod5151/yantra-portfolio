@@ -14,14 +14,14 @@ export default function Words() {
     <>
       <Gap hold={1.1} />
       <Signs />
-      <Beat from={m.asks} to={m.asked} hold={1.4} className="twins ask">
+      <Beat from={m.asks} to={m.asked} hold={1.4} className="twins twins-ask">
         <div className="twins-words" data-quiet><Ask /><Choice /></div>
-        <p className="made-up">Illustration: you set these findings. They come from no real study.</p>
+        <p className="twins-note">Illustration: you set these findings. They come from no real study.</p>
       </Beat>
-      <Beat from={m.parts} to={m.parted} hold={1.1} className="twins parts">
+      <Beat from={m.parts} to={m.parted} hold={1.1} className="twins twins-parts">
         <div className="twins-words" data-quiet><Parts /></div>
       </Beat>
-      <Beat from={m.leaves} to={0.965} hold={1.1} className="twins judge">
+      <Beat from={m.leaves} to={0.965} hold={1.1} className="twins twins-judge">
         <div className="twins-words" data-quiet><Judge /></div>
       </Beat>
     </>

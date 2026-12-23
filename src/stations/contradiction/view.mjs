@@ -10,7 +10,7 @@ const RIGHT = [cy, 0, -sy], UP = [-sy * sp, cp, -cy * sp], NEAR = [sy * cp, sp, 
 export const from = (/** @type {V3} */ p, /** @type {number} */ right, /** @type {number} */ up, near = 0) => /** @type {V3} */ (p.map((v, i) => v + RIGHT[i] * right + UP[i] * up + NEAR[i] * near));
 
 /** The two pointers turn on these points, one above each tower. */
-export const TOWER_X = 9.2, ROOF = 14.2;
-export const PIVOTS = /** @type {[V3, V3]} */ ([[-TOWER_X, ROOF + 5.5, -1.2], [TOWER_X, ROOF + 5.5, -1.2]]);
+export const TOWER_X = 9.2, ROOF = 15.6;
+export const PIVOTS = /** @type {[V3, V3]} */ ([[-TOWER_X, ROOF + 5.7, -1.2], [TOWER_X, ROOF + 5.7, -1.2]]);
 /** Wheels of twelve sectors, like the floor of a Rama Yantra: every other one is full. */
-export const WHEEL = { inner: 4.9, outer: 7.3, sectors: 12, gap: 0.045 };
+export const WHEEL = { inner: 4.75, outer: 6.7, sectors: 12 };

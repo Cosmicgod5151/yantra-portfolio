@@ -9,14 +9,14 @@ import { guide } from "@/engine/Marble";
 import { sink } from "@/engine/track";
 import { world } from "@/engine/world";
 import { CUPS, DISH, JOURNEY, OUT, VERDICTS, restIn } from "./plan";
-import { SLUG, along, cupAt, dishAt, guideMarble, live, pointerAt } from "./sort";
-import { base, cup, dish, pointer, posts, tower, wayIn, wayOut } from "./stones";
+import { SLUG, along, cupAt, dishAt, guideMarble, litAt, live, pointerAt } from "./sort";
+import { BAYS, base, bay, cup, dish, pointer, posts, tower, wayIn, wayOut } from "./stones";
 import { PIVOTS } from "./view.mjs";
 
-const { marks, seconds } = JOURNEY, TWO = [0, 1] as const, LEAN = 0.42;
+const { marks, seconds } = JOURNEY, TWO = [0, 1] as const, LEAN = 0.42, FOUR = Array.from({ length: BAYS }, (_, k) => k);
 
 export default function Scene({ layout }: StationProps) {
-  const towers = useRef<(THREE.Group | null)[]>([]), hands = useRef<(THREE.Group | null)[]>([]), cups = useRef<(THREE.Group | null)[]>([]), plate = useRef<THREE.Group>(null);
+  const towers = useRef<(THREE.Group | null)[]>([]), hands = useRef<(THREE.Group | null)[]>([]), cups = useRef<(THREE.Group | null)[]>([]), rooms = useRef<(THREE.Group | null)[]>([]), plate = useRef<THREE.Group>(null);
   useEffect(() => {
     guide[SLUG] = guideMarble(() => world.night?.segments.find((s) => s.station.slug === SLUG)?.at);
     return () => { delete guide[SLUG]; };
@@ -29,6 +29,7 @@ export default function Scene({ layout }: StationProps) {
       if (t) t.position.y = sink(now - marks[i ? "two" : "one"] * seconds);
       if (h) h.rotation.z = pointerAt(i, u);
     }
+    rooms.current.forEach((g, i) => { if (!g) return; const on = litAt(i % BAYS, u); g.children[0].visible = on; g.children[1].visible = !on; });
     if (plate.current) {
       const { to, lean, sunk } = dishAt(u), [x, , z] = restIn(to), dx = x - DISH.at[0], dz = z - DISH.at[2], far = Math.hypot(dx, dz);
       plate.current.position.y = DISH.at[1] + sunk;
@@ -36,7 +37,7 @@ export default function Scene({ layout }: StationProps) {
     }
     VERDICTS.forEach((v, i) => {
       const g = cups.current[i], { sunk, turn } = cupAt(v, u);
-      if (g) { g.position.y = CUPS[v][1] + sunk; g.rotation.x = -turn; }
+      if (g) { g.position.y = CUPS[v][1] + sunk; g.rotation.x = turn; }
     });
   }, 5);
   return (
@@ -46,6 +47,7 @@ export default function Scene({ layout }: StationProps) {
       {TWO.map((i) => (
         <group key={i} ref={(g) => { towers.current[i] = g; }}>
           <Building make={(m) => tower(m, i)} />
+          {FOUR.map((k) => <group key={k} ref={(g) => { rooms.current[i * BAYS + k] = g; }}>{[true, false].map((on) => <Building key={`${on}`} make={(m) => bay(m, i, k, on)} />)}</group>)}
           <group ref={(g) => { hands.current[i] = g; }} position={PIVOTS[i]}><Building make={pointer} /></group>
         </group>
       ))}

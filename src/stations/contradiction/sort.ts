@@ -8,11 +8,13 @@ import { signal } from "@/engine/signal";
 import { Track, sink } from "@/engine/track";
 import { world } from "@/engine/world";
 import { pause } from "@/ui/run";
-import { CHORDS, CUP, CUPS, FIRST, JOURNEY, SORT, VERDICTS, WAYS, intoCup, restIn, toDish, verdictOf, type Say, type Verdict } from "./plan";
+import { CHORDS, FIRST, JOURNEY, SORT, WAYS, intoCup, restIn, toDish, verdictOf, type Say, type Verdict } from "./plan";
 
 export const SLUG = "contradiction";
 const { marks, seconds } = JOURNEY;
 export const says = signal<readonly [Say, Say]>(FIRST);
+/** The cup that holds the marble while the visitor plays. Nothing while it flies. */
+export const holds = signal<Verdict | null>(verdictOf(FIRST));
 const ORDER: Say[] = ["helps", "else", "doesnt"];
 /** Up, away from the other tower, or down. In radians: 0 points right. */
 const angle = (which: number, s: Say) => (which ? [Math.PI / 2, 0, -Math.PI / 2] : [Math.PI / 2, Math.PI, Math.PI * 1.5])[ORDER.indexOf(s)];
@@ -57,8 +59,10 @@ export function say(which: 0 | 1, what: Say) {
     const lands = t.seconds;
     for (const c of CHORDS[to]) t.touch(c);
     t.land({ voice: "tick", force: 0.2 }, 0.3).wait(1.3);
+    holds.set(null);
     run = { track: t, clock: 0, from: flying ? null : before, to, dish, lands, next: 0 };
   }
+  if (!run) holds.set(to);
   world.stir(0.2);
 }
 
@@ -67,7 +71,7 @@ export function live() {
   const dt = Math.min(0.1, Math.max(0, world.clock - clock)), u = along();
   clock = world.clock;
   const goal = says.value.map((s, i) => angle(i, s));
-  if (world.still || world.reduced) { hands.forEach((h, i) => { h.at = goal[i]; h.speed = 0; }); run = null; return; }
+  if (world.still || world.reduced) { hands.forEach((h, i) => { h.at = goal[i]; h.speed = 0; }); run = null; holds.set(verdictOf(says.value)); return; }
   let moving = false;
   for (let left = dt; left > 1e-9; left -= 1 / 240) {
     const h = Math.min(left, 1 / 240);
@@ -77,7 +81,8 @@ export function live() {
   if (run) {
     run.clock += dt;
     for (const c = run.track.contacts; run.next < c.length && c[run.next].seconds <= run.clock; run.next++) touch({ ...(c[run.next] as Omit<NoteEvent, "at">), pan: -0.3 });
-    if (run.clock >= run.track.seconds || u <= marks.lands || u >= marks.pours) run = null;
+    if (run.clock >= run.lands) holds.set(run.to);
+    if (run.clock >= run.track.seconds || u <= marks.lands || u >= marks.pours) { run = null; holds.set(verdictOf(says.value)); }
     moving = true;
   }
   if (moving) world.stir(0.1);
@@ -88,6 +93,9 @@ export function pointerAt(which: 0 | 1, u: number) {
   const t = (u - marks[which ? "two" : "one"]) * seconds, away = angle(which, "else");
   return lerp(away, hands[which].at, t < 0 ? 0 : 1 - Math.exp(-4.2 * t) * Math.cos(9 * t));
 }
+
+/** Is arch i of the four that face us lit? */
+export const litAt = (i: number, u: number) => { const t = u * seconds, [out, ...on] = JOURNEY.knocks; return world.reduced || t < out || t >= on[i]; };
 
 /** How the dish leans: towards which cup, and how far, 0 to 1. */
 export function dishAt(u: number): { to: Verdict; lean: number; sunk: number } {
@@ -105,12 +113,10 @@ export function cupAt(v: Verdict, u: number) {
     return { sunk: duck + (run.to === v ? sink(run.clock - run.lands, 0.3) : 0), turn: 0 };
   }
   if (!mine) return { sunk: 0, turn: 0 };
-  const sunk = sink(s - marks.lands * seconds, 0.3);
-  if (u <= marks.pours) return { sunk, turn: 0 };
-  const poured = marks.poured * seconds;
-  if (s < poured) { const p = pathAt(v, u), [, y, z] = CUPS[v]; return { sunk, turn: Math.atan2(p[2] - z, y - p[1]) }; }
-  const t = s - poured;
-  return { sunk, turn: ((80 * Math.PI) / 180) * (t < 0.3 ? 1 : Math.exp(-3 * (t - 0.3)) * Math.cos(5.5 * (t - 0.3))) };
+  const sunk = JOURNEY.knocks.reduce((y, k) => y + sink(s - k, 0.24), sink(s - marks.lands * seconds, 0.3));
+  // It turns its open side to us, holds still while the marble rolls out, and swings back empty.
+  const t = s - marks.pours * seconds, full = 1.62, held = 0.95;
+  return { sunk, turn: t < held ? full * smooth(0, 0.46, t) : full * Math.exp(-2.6 * (t - held)) * Math.cos(5 * (t - held)) };
 }
 
 const pathAt = (v: Verdict, u: number): V3 => {
@@ -127,4 +133,3 @@ export const guideMarble = (origin: () => V3 | undefined) => (m: Guided, u: numb
   if (run) p[1] += cupAt(run.from ?? run.to, u).sunk * (run.from && run.clock < 0.26 ? 1 : 0);
   m.at = [o[0] + p[0], o[1] + p[1], o[2] + p[2]];
 };
-export { VERDICTS, CUP };

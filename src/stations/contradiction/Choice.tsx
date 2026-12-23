@@ -16,7 +16,7 @@ export function Choice() {
   const now = useSignal(says, FIRST), id = useId(), [verdict, why] = MEANS[verdictOf(now)];
   return (
     <>
-      <div className="studies">
+      <div className="twins-studies">
         {STUDIES.map((name, i) => (
           <fieldset key={name}>
             <legend>{name}</legend>
@@ -29,7 +29,7 @@ export function Choice() {
           </fieldset>
         ))}
       </div>
-      <p className="verdict" aria-live="polite"><b>{verdict}</b> <span>{why}</span></p>
+      <p className="twins-verdict" aria-live="polite"><b>{verdict}</b> <span>{why}</span></p>
     </>
   );
 }

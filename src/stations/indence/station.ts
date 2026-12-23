@@ -29,7 +29,7 @@ function cameras(p: Plan, tall: boolean): CameraKey[] {
   }
   const quay: V3 = [p.left[1], p.floor(8), p.lane(8)];
   if (tall) keys.push(...both(B.water, quay, 2, 6, 34, 73.7), ...both(B.score, [117.5, p.plain, 40], 0, 4, 40, 86.7, 0.3), view(B.next[0], [p.out[0] - 8, p.plain, 56], 0, 25, 34, 73.7, 0.14));
-  else keys.push(...both(B.water, quay, -12, 1.5, 72, 45), ...both(B.score, [117.5, p.plain, 40], -11, -9.5, 66, 41.25, 0.55), view(B.next[0], [p.out[0], p.plain, 56], -4, -15, 70, 43.75, 0.6));
+  else keys.push(...both(B.water, quay, -12, 1.5, 72, 45), ...both(B.score, [117.5, p.plain, 40], -11.8, -9.5, 66, 41.25, 0.55), view(B.next[0], [p.out[0], p.plain, 56], -4, -15, 70, 43.75, 0.6));
   return keys;
 }
 

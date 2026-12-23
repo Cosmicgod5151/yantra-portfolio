@@ -13,7 +13,7 @@ import Verify from "@content/stations/indence/verify.mdx";
 import WaterWords from "@content/stations/indence/water.mdx";
 import Write from "@content/stations/indence/write.mdx";
 import type { MDXContent } from "mdx/types";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { shareText } from "@/app/read/parts";
 import { spans } from "@/engine/night";
 import { stations } from "@/stations/generated/data";
@@ -24,7 +24,7 @@ import { Count } from "./Counts";
 import { Labels } from "./Labels";
 import { Stars } from "./Stars";
 import { BEATS } from "./station";
-import { Flip, LogLine, Room, SideDoor, Switch } from "./Stories";
+import { CloseDoor, Flip, LogLine, Room, SideDoor, Switch } from "./Stories";
 import { TECH, Tech } from "./Tech";
 import { Weigh } from "./Weigh";
 import "./words.css";
@@ -34,7 +34,7 @@ const Safety = () => <p className="safety">Research prototype. Not a medical dev
 const parts = {
   Text: ({ children }: { children?: ReactNode }) => <div className="text">{children}</div>,
   Share: ({ id }: { id: string }) => <Fact id={id}>{shareText(id)}</Fact>,
-  Count, Safety, SideDoor, Weigh, Switch, LogLine,
+  Count, Safety, SideDoor, Weigh, Switch, LogLine, CloseDoor,
   Credit: () => <><p className="credit">Designed and built by Ashirwad Pratap Singh.</p><Safety /></>,
   Flip: () => <Flip before={<Count id="topTenBefore" />} after={<Count id="topTenAfter" />} better={<Fact id="indence.ranks.better" />} worse={<Fact id="indence.ranks.worse" />} />,
 };
@@ -62,12 +62,12 @@ export default function Words() {
     <>
       {beat("intro", 0.6, "at-intro", <Intro components={parts} />)}
       {beat("pick", 0.7, "at-pick", <Choice />)}
-      {LEVELS.map((l, i) => <Level key={i} k={i + 1} {...l} />)}
+      {LEVELS.map((l, i) => <Fragment key={i}><Level k={i + 1} {...l} /><Labels k={i + 1} /></Fragment>)}
       {beat("water", 0.8, "at-water", <Reached rim={RIM}><WaterWords components={parts} /></Reached>)}
-      {beat("score", 0.9, "at-score", <Scores components={parts} />)}
-      {beat("next", 0.6, "at-next", <><Next components={parts} /><Tech tools={TECH} /></>)}
-      <Labels />
       <Stars />
+      {beat("score", 0.9, "at-score", <Scores components={parts} />)}
+      <Labels k={8} />
+      {beat("next", 0.6, "at-next", <><Next components={parts} /><Tech tools={TECH} /></>)}
     </>
   );
 }

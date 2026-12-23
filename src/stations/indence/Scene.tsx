@@ -6,6 +6,7 @@ import type { Layout, StationProps } from "@/engine/contract";
 import { Building, Terrace } from "@/engine/Building";
 import { CASTS } from "@/engine/toon";
 import { RADIUS } from "@/engine/track";
+import { Benchmark } from "./Benchmark";
 import { Arcade, Carried } from "./Carry";
 import { Drawing } from "./Drawing";
 import { Gate } from "./Gate";
@@ -57,7 +58,7 @@ function Levels({ p, layout }: { p: Plan; layout: Layout }) {
       <At k={1} p={p} layout={layout}><Gate layout={layout} /></At>
       <At k={2} p={p} layout={layout}><Slots layout={layout} /></At>
       <At k={3} p={p} layout={layout}><Search layout={layout} /></At>
-      <At k={4} p={p} layout={layout}><Shelf layout={layout} /></At>
+      <At k={4} p={p} layout={layout}><Shelf layout={layout} /><Benchmark /></At>
       <At k={5} p={p} layout={layout}><Drawing /></At>
       <At k={6} p={p} layout={layout}><Tablet layout={layout} /></At>
       <At k={7} p={p} layout={layout}><Scales layout={layout} /></At>

@@ -71,5 +71,8 @@ export const rowAt = (i, n) => PLOT.high - ((PLOT.high - PLOT.low) * i) / (n - 1
 
 /** The water: from where to where it lies, and the places of the seven stars in it, from its middle, as shares of half its size. */
 export const POOL = { left: 2.5, right: 62, back: 0, front: 34 };
-/** @type {[number, number][]} */
-export const SEVEN = [[-0.52, -0.3], [-0.3, 0.12], [-0.06, -0.38], [0.12, 0.2], [0.34, -0.12], [0.55, 0.3], [0.7, -0.34]];
+/** @type {{ wide: [number, number][], tall: [number, number][] }} */
+export const SEVEN = {
+  wide: [[-0.52, -0.3], [-0.3, 0.12], [-0.06, -0.38], [0.12, 0.2], [0.34, -0.12], [0.55, 0.3], [0.7, -0.34]],
+  tall: [[-0.76, -0.42], [-0.64, 0.1], [-0.42, -0.5], [-0.36, 0.26], [-0.12, -0.2], [0.02, 0.42], [0.1, -0.52]],
+};

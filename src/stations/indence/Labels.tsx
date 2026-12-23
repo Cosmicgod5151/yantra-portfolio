@@ -9,6 +9,7 @@ import type { V3 } from "@/engine/contract";
 import { Pin } from "@/ui/Pin";
 import claims from "../../../public/data/indence-claims.json";
 import runs from "../../../public/data/indence-runs.json";
+import { LATER, columnX } from "./Benchmark";
 import { TICKS } from "./Drawing";
 import { MAP, PLAN, PLOT, onRuler } from "./plan.mjs";
 import { SYSTEMS, TOWER } from "./Score";
@@ -27,7 +28,8 @@ const on = (k: number, [x, y, z]: V3) => { const at = (l: "wide" | "tall"): V3 =
 const fixedOn = <T,>(make: () => T) => make();
 
 const SLOTS = ["Treatment", "Disease", "Biomarker", "Setting"].map((name, i) => ({ name, label: on(2, [-7.5, SLOT.y(i) + SLOT.h / 2, SLOT.z]), word: on(2, [SLOT.x, SLOT.y(i) + SLOT.h / 2, 2.8]), empty: on(2, [SLOT.x, SLOT.y(i) + SLOT.h / 2, 1.2]) }));
-const LAMPS = [on(3, [-8.2, MAP.at[1] + 1.1, MAP.at[2]]), on(3, [8.2, MAP.at[1] + 1.1, MAP.at[2]])];
+const LAMPS = [on(3, [-8.2, MAP.at[1] + 1.1, MAP.at[2]]), on(3, [8, MAP.at[1] + 1.35, MAP.at[2] + 1])];
+const BENCH = [["1st", columnX(0)], ["10th", columnX(9)], ["later", columnX(LATER) + 0.5], ["lost", columnX(13)]].map(([name, x]) => ({ name: String(name), at: on(4, [Number(x), 0.52, 3.02]) }));
 const FIRST = on(4, [firstAt[0], 15.2, 2.6]);
 const MARKED = TICKS.map((t) => ({ t, at: on(5, [onRuler(t), 1.25, 2.24]) }));
 const SIDE = { better: on(5, [PLOT.left + 0.2, PLOT.high + 1.7, 0.6]), same: on(5, [onRuler(1), PLOT.high + 1.7, 0.6]) };
@@ -42,25 +44,34 @@ const SEEN = {
 };
 const Wall = ({ className = "", ...rest }: { at: { wide: V3; tall: V3 } | V3; during: [number, number]; align?: "middle" | "left" | "right" | "top" | "bottom"; className?: string; children: ReactNode; "data-real"?: string }) => <Pin station="indence" className={`on-wall ${className}`} {...rest} />;
 
-export function Labels() {
+/** The words on the stones of level k. 8 is the scoreboard. They stand beside that level's block of words, so the keyboard meets them there. */
+export function Labels({ k }: { k: number }) {
   const q = useSignal(question, "answered" as Question), row = useSignal(weighed, null), door = useSignal(story, 0), stop = STOP[q];
-  return (
+  if (k === 2 && stop >= 2) return (
     <>
-      {stop >= 2 && SLOTS.map((s, i) => <Wall key={s.name} at={s.label} during={SEEN.slots} align="left" className="slot-name">{s.name}</Wall>)}
-      {stop >= 2 && SLOTS.map((s, i) => { const word = WORDS[q][i]; return word
+      {SLOTS.map((s) => <Wall key={s.name} at={s.label} during={SEEN.slots} align="left" className="slot-name">{s.name}</Wall>)}
+      {SLOTS.map((s, i) => { const word = WORDS[q][i]; return word
         ? <Wall key={i} at={s.word} during={SEEN.words[i]} className="slot-word" data-real={RUNS}>{word}</Wall>
         : <Wall key={i} at={s.empty} during={SEEN.words[i]} className="slot-empty">{q === "paneer" ? "nothing" : "not said"}</Wall>; })}
-      {stop >= 3 && <><Wall at={LAMPS[0]} during={SEEN.lamps} className="lamp" align="bottom">By meaning</Wall><Wall at={LAMPS[1]} during={SEEN.lampB} className="lamp gold" align="bottom">By word</Wall></>}
-      {stop > 4 && door !== 4 && <Wall at={FIRST} during={SEEN.first} className="first" align="bottom">First result</Wall>}
+    </>
+  );
+  if (k === 3 && stop >= 3) return <><Wall at={LAMPS[0]} during={SEEN.lamps} className="lamp" align="bottom">By meaning</Wall><Wall at={LAMPS[1]} during={SEEN.lampB} className="lamp" align="right">By word</Wall></>;
+  if (k === 4) return door === 4
+    ? <>{BENCH.map(({ name, at: p }) => <Wall key={name} at={p} during={SEEN.first} className="bench" data-real="public/data/indence-ranks.json">{name}</Wall>)}</>
+    : stop > 4 ? <Wall at={FIRST} during={SEEN.first} className="first" align="bottom">First result</Wall> : null;
+  if (k === 5) return (
+    <>
       {MARKED.map(({ t, at: p }) => <Wall key={t} at={p} during={SEEN.ruler} className="tick" data-real={CLAIMS}>{t}</Wall>)}
       <Wall at={SIDE.better} during={SEEN.ruler} className="side" align="left">Better with the treatment</Wall>
       <Wall at={SIDE.same} during={SEEN.ruler} className="side">No difference</Wall>
-      {stop > 6 && <Wall at={CUT_AT} during={SEEN.cut} align="top" className="cut" data-real={RUNS}><Claims /></Wall>}
-      {row !== null && <><Wall at={onPans.study} during={SEEN.pans} className="load" data-real={CLAIMS}>{claims.passages[studyOf[row]].est.toFixed(2)}</Wall><Wall at={onPans.claim} during={SEEN.pans} className="load claim" data-real={CLAIMS}>{short(row)}</Wall></>}
-      {["AI alone", "AI with a search", "Indence"].map((n, i) => <Wall key={n} at={NAMES[i]} during={SEEN.towers} className="tower-name">{n}</Wall>)}
     </>
   );
+  if (k === 6 && stop > 6) return <Wall at={CUT_AT} during={SEEN.cut} align="top" className="cut" data-real={RUNS}><Claims /></Wall>;
+  if (k === 7 && row !== null) return <><Wall at={onPans.study} during={SEEN.pans} className="load" data-real={CLAIMS}>{claims.passages[studyOf[row]].est.toFixed(2)}</Wall><Wall at={onPans.claim} during={SEEN.pans} className="load claim" data-real={CLAIMS}>{short(row)}</Wall></>;
+  if (k === 8) return <>{["AI alone", "AI with a search", "Indence"].map((n, i) => <Wall key={n} at={NAMES[i]} during={SEEN.towers} align="bottom" className="tower-name">{n}</Wall>)}</>;
+  return null;
 }
+
 /** The recorded answer, cut into the stone line by line while the marble rolls along the foot of the tablet. */
 function Claims() {
   const box = useRef<HTMLOListElement>(null);

@@ -5,12 +5,11 @@ import { touch } from "@/audio";
 import { useSignal } from "@/engine/signal";
 import { Hotspot } from "@/ui/Hotspot";
 import runs from "../../../public/data/indence-runs.json";
-import { PLAN } from "./plan.mjs";
 import { question, type Question } from "./state";
 import { BEATS } from "./station";
 import { sevenAt } from "./seven";
 
-const chosen = runs.answered.candidates.filter((c) => c.chosen), wide = sevenAt(PLAN.wide), tall = sevenAt(PLAN.tall);
+const chosen = runs.answered.candidates.filter((c) => c.chosen), wide = sevenAt("wide"), tall = sevenAt("tall");
 const spots = chosen.map((_, i) => ({ wide: wide[i], tall: tall[i] })), SIZE: [number, number] = [2.6, 2], during: [number, number] = [BEATS.water[0], BEATS.water[1] + 0.01];
 const KIND: Record<string, string> = { rct: "Randomised trial", meta_analysis: "Meta-analysis", systematic_review: "Systematic review", guideline: "Guideline" };
 

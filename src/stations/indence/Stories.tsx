@@ -32,11 +32,13 @@ export function Room({ door, tale, children }: { door: Door; tale: ReactNode; ch
     <>
       <div className="level" hidden={here}>{children}</div>
       <div className="level tale" id={`story-${door}`} ref={box} hidden={!here}>
-        <div className="text">{tale}<p className="tale-out"><button type="button" className="text-button" onClick={close}>Close the door</button></p></div>
+        {tale}
       </div>
     </>
   );
 }
+
+export const CloseDoor = () => <button type="button" className="text-button" onClick={close}>Close the door</button>;
 
 /** Story one: turn the word search off and lose one of the two voices. */
 export function Switch() {
@@ -62,7 +64,7 @@ export function Flip({ before, after, better, worse }: { before: ReactNode; afte
         <button type="button" className="chip" aria-pressed={done} onClick={() => set(true)}>After the fix</button>
       </div>
       <p role="status">{done
-        ? <>Now {after} land in the top ten. The right paper moved up for {better} questions. For {worse} it moved down: they are the dark blocks.</>
+        ? <>Now {after} land in the top ten. The right paper moved up for {better} questions. For {worse} it moved down: they are the blue blocks.</>
         : <>Only {before} of them land in the top ten, between the first block and the post.</>}</p>
     </>
   );

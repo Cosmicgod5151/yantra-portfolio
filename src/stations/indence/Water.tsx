@@ -32,7 +32,7 @@ export function quay(m: Mason, p: Plan) {
 export function Water({ layout }: { layout: Layout }) {
   const p = PLAN[layout];
   const line = useMemo(() => {
-    const g = new THREE.BufferGeometry(), v: number[] = [], at = sevenAt(p), t = 0.07;
+    const g = new THREE.BufferGeometry(), v: number[] = [], at = sevenAt(layout), t = 0.07;
     for (let i = 0; i < at.length - 1; i++) {
       const [ax, y, az] = at[i], [bx, , bz] = at[i + 1], l = Math.hypot(bx - ax, bz - az), nx = (-(bz - az) / l) * t * 1.4, nz = ((bx - ax) / l) * t * 2.4, gap = 1.1 / l;
       const px = ax + (bx - ax) * gap, pz = az + (bz - az) * gap, qx = bx - (bx - ax) * gap, qz = bz - (bz - az) * gap;
@@ -42,7 +42,7 @@ export function Water({ layout }: { layout: Layout }) {
     const m = new THREE.Mesh(g, flat("#C4D2FF", 0.55));
     m.renderOrder = 4;
     return m;
-  }, [p]);
+  }, [layout]);
   useEffect(() => () => { line.geometry.dispose(); (line.material as THREE.Material).dispose(); }, [line]);
   useWell(layout, (u, m) => { line.visible = passes(7) && u > m.in8 + 0.5 * second(layout); });
   return (
@@ -52,7 +52,7 @@ export function Water({ layout }: { layout: Layout }) {
       <Pieces count={7} shape="ball" place={(i, b) => {
         const u = along(), m = MARKS[layout], s = second(layout), k = passes(7) ? smooth(m.in8 - 0.2 * s + i * 0.12 * s, m.in8 + 0.5 * s + i * 0.12 * s, u) : 0;
         if (k <= 0) return false;
-        b.position.set(...sevenAt(p)[i]);
+        b.position.set(...sevenAt(layout)[i]);
         b.scale.set(1.15 * k, 0.2, 1.15 * k * 2.2);
         b.paint = "door";
       }} />

@@ -2,6 +2,9 @@
 // Level 4. Fifty passages stand on a shelf in the order the search found them, first one top left.
 // The marble bumps the shelf and the sixteen about other patients fall off. Then the rest are read,
 // one after the other, and the seven chosen ones step forward.
+import { useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import type { Group } from "three";
 import type { Layout } from "@/engine/contract";
 import { Building } from "@/engine/Building";
 import type { Mason } from "@/engine/mason";
@@ -33,9 +36,11 @@ const luck = (() => { const r = randomFrom(5); return all.map(() => [r(), r(), r
 const fallen = all.map((c, i) => (c.rightPatients ? -1 : i)).filter((i) => i >= 0);
 
 export function Shelf({ layout }: { layout: Layout }) {
+  const own = useRef<Group>(null);
+  useFrame(() => { if (own.current) own.current.visible = story.value !== 4; }, 4);
   return (
     <>
-      <Building make={shelf} />
+      <group ref={own}><Building make={shelf} /></group>
       <Pieces count={50} place={(i, b) => {
         const u = along(), m = MARKS[layout], s = second(layout), q = all[i], [x, y] = cell(i), [r0, r1, r2] = luck[i];
         // A question that never got here has no passages. While the side door is open, its story needs the room.

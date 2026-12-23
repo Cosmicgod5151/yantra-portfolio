@@ -42,6 +42,6 @@ export default function bake({ count, papers, layout, random, normal, root }) {
     put(water, i, cx + Math.max(-0.985, Math.min(0.985, x * k * 1.25)) * wide, y, cz + Math.max(-0.97, Math.min(0.97, -z * k * 1.25)) * deep);
   }
   const chosen = data("indence-runs.json").answered.candidates.filter((q) => q.chosen);
-  chosen.forEach((q, j) => put(water, q.grain, cx + SEVEN[j][0] * wide, y + 0.02, cz + SEVEN[j][1] * deep));
+  chosen.forEach((q, j) => put(water, q.grain, cx + SEVEN[layout][j][0] * wide, y + 0.02, cz + SEVEN[layout][j][1] * deep));
   return { map, plot, water };
 }

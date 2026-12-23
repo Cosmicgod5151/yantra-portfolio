@@ -26,11 +26,14 @@
 }
 /* A phone on its side has room for one line. The rest is one press away, on the plain page. */
 @media (max-height: 520px) and (min-aspect-ratio: 4/5) {
+  .corner { top: 0; }
   .opening-words { left: 45vw; }
-  .opening-words p { top: calc(var(--first) + 4px); line-height: 1.25; }
-  .opening-press { bottom: -8px; }
+  .opening-words h1 { font-size: 9svh; }
+  .opening-words .who { top: calc(var(--first) + 2px); line-height: 1.15; }
+  .opening-words p:not(.who) { top: calc(var(--first) + 22px); line-height: 1.15; }
+  .opening-press { font-size: 16px; }
+  .opening-press :is(.block-button, .line-button) { padding-block: .2em .16em; font-size: 17px; }
   .opening-words .more, .opening-links { display: none; }
-  .opening-words .who { top: calc(var(--first) - 1px); }
 }
 
 /* Phone: the picture on top, the words on the calm ground below it. */

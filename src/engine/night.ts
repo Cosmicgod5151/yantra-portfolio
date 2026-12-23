@@ -78,7 +78,7 @@ export class Night {
     const { path, pace, index } = segment;
     if (!this.turns[index]) {
       const before = index ? this.turn(this.segments[index - 1], 1, radius) : undefined;
-      this.turns[index] = rolled(path, radius, before);
+      this.turns[index] = rolled(path, radius, before, (i) => segment.rolls.some(([a, b]) => pace[i] > a + 1e-9 && pace[i] <= b + 1e-9));
     }
     const q = this.turns[index], i = Math.min(find(pace, u), path.length - 2), t = clamp((u - pace[i]) / (pace[i + 1] - pace[i] || 1e-9));
     const a = q.subarray(i * 4, i * 4 + 4), b = q.subarray(i * 4 + 4, i * 4 + 8), side = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1;
@@ -114,16 +114,18 @@ export function spans(stations: Pick<Station, "slug" | "title" | "time" | "poste
 /**
  * Which way up the marble is at every point of a path, as quaternions (x, y, z, w).
  * Worked out once from the path itself, so it rolls without slipping forwards and backwards.
+ * On stone every bit of the way turns it, even straight up; in the air only the way along the ground does.
  */
-export function rolled(path: V3[], radius: number, first: [number, number, number, number] = [0, 0, 0, 1]) {
+export function rolled(path: V3[], radius: number, first: [number, number, number, number] = [0, 0, 0, 1], onStone = (_: number) => false) {
   const out = new Float32Array(path.length * 4);
-  let q = first;
+  let q = first, ax = 0, az = -1;
   out.set(q);
   for (let i = 1; i < path.length; i++) {
     const d = sub3(path[i], path[i - 1]), flat = Math.hypot(d[0], d[2]), far = Math.hypot(...d);
     if (far > 1e-9) {
-      // Turns around the line on the ground square to where it is going. Straight falls don't spin it.
-      const ax = flat > 1e-9 ? d[2] / flat : 0, az = flat > 1e-9 ? -d[0] / flat : 0, half = (far * (flat / far)) / radius / 2, s = Math.sin(half), w = Math.cos(half);
+      // Turns around the line on the ground square to where it is going, and keeps that line while it climbs.
+      if (flat > far * 0.02) { ax = d[2] / flat; az = -d[0] / flat; }
+      const half = (onStone(i) ? far : flat) / radius / 2, s = Math.sin(half), w = Math.cos(half);
       const [x, y, z, k] = q, bx = ax * s, bz = az * s;
       q = [w * x + bx * k - bz * y, w * y + bz * x - bx * z, w * z + bz * k + bx * y, w * k - bx * x - bz * z];
       const n = Math.hypot(...q);

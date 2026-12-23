@@ -11,7 +11,7 @@ const DT = 1 / 90;
 /** Heavier than life-size, so a stone marble this big still feels quick to watch. */
 const G = 34;
 /** How long stone gives way under the marble, and how far. */
-const GIVE = 0.17;
+export const GIVE = 0.17;
 export const DEPTH = 0.34;
 
 /**
@@ -53,6 +53,12 @@ export class Track {
     return note ? this.touch(note) : this;
   }
 
+  /** A hop that takes an exact time: the tune sets the time, gravity sets the height. */
+  leap(to: V3, seconds: number) {
+    const a = this.here, up = Math.max(0, (to[1] - a[1]) / seconds + (G * seconds) / 2);
+    return this.hop(to, a[1] + (up * up) / (2 * G) - Math.max(a[1], to[1]));
+  }
+
   /** Lands: the thing it hits gives way a little and sends it on. Plays the note at the first touch. */
   land(note: Omit<NoteEvent, "at">, depth = DEPTH) {
     this.touch(note);
@@ -68,8 +74,12 @@ export class Track {
     return note ? this.touch(note) : this;
   }
 
-  /** Rolls through points along a smooth curve. Speed follows the slope: downhill faster, uphill slower. */
-  roll(through: V3[], { seconds, enter = 1, leave }: { seconds: number; enter?: number; leave?: number }) {
+  /**
+   * Rolls through points along a smooth curve. Speed follows the slope: downhill faster, uphill slower.
+   * pull says how strongly: 1 / 40 for a gentle channel, 1 / 1.4 for a ball rolling freely in a bowl or an arc.
+   * Without seconds it takes the time its speed gives it.
+   */
+  roll(through: V3[], { seconds, enter = 1, leave, pull = 1 / 40 }: { seconds?: number; enter?: number; leave?: number; pull?: number }) {
     const began = this.seconds;
     const line = curve([this.here, ...through]), top = Math.max(...line.map((p) => p[1]));
     const length = [0], cost = [0];
@@ -77,14 +87,14 @@ export class Track {
     const all = length[length.length - 1];
     for (let i = 1; i < line.length; i++) {
       const f = length[i] / all, base = enter + ((leave ?? enter) - enter) * f;
-      const speed = Math.sqrt(Math.max(0.05, base * base + (2 * G * (top - (line[i][1] + line[i - 1][1]) / 2)) / 40));
+      const speed = Math.sqrt(Math.max(0.05, base * base + 2 * G * pull * (top - (line[i][1] + line[i - 1][1]) / 2)));
       cost.push(cost[i - 1] + (length[i] - length[i - 1]) / speed);
     }
-    const n = Math.max(2, Math.round(seconds / DT)), total = cost[cost.length - 1];
+    const total = cost[cost.length - 1], time = seconds ?? total, n = Math.max(2, Math.round(time / DT));
     for (let i = 1, k = 0; i <= n; i++) {
       const c = (total * i) / n;
       while (k < cost.length - 2 && cost[k + 1] < c) k++;
-      this.put(lerp3(line[k], line[k + 1], Math.min(1, (c - cost[k]) / (cost[k + 1] - cost[k] || 1e-9))), seconds / n);
+      this.put(lerp3(line[k], line[k + 1], Math.min(1, (c - cost[k]) / (cost[k + 1] - cost[k] || 1e-9))), time / n);
     }
     this.rolls.push([began, this.seconds]);
     return this;

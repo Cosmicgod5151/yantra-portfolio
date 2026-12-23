@@ -32,7 +32,9 @@ export const ARC = {
   near: { x: 58, y: 12.9, z: -12, r: 12.2, thick: 3, depth: 5 },
 };
 /** Where the channel catches the marble after its jump off the arc: its start and the height of the marble's middle. */
-export const CATCH = { wide: { x: ARC.wide.x + 19, y: 3.2, z: ARC.wide.z }, near: { x: ARC.near.x + 19, y: 3.2, z: ARC.near.z } };
+export const CATCH = { wide: { x: ARC.wide.x + 16, y: 3.2, z: ARC.wide.z + 1.3 }, near: { x: ARC.near.x + 16, y: 3.2, z: ARC.near.z + 1.3 } };
+/** How far the arc and the channel give way under the marble. */
+export const SETTLE = 0.3;
 /** How far a letter sinks when the marble lands on it. */
 export const GIVE_WAY = 0.75;
 

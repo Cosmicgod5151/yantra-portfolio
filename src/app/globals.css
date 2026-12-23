@@ -17,6 +17,11 @@ button, input, select { font: inherit; color: inherit; }
 
 .stage { position: fixed; inset: 0; z-index: 0; transition: opacity 200ms linear; }
 .stage canvas { display: block; }
+/* The band of light or shadow that brings words in or takes them away. */
+.sweep { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.sweep[data-kind="off"] { display: none; }
+.sweep[data-kind="shade"] { background: var(--rim); opacity: .42; }
+.sweep[data-kind="shine"] { background: var(--bone); opacity: .2; }
 main { position: relative; z-index: 1; }
 main > section { position: relative; }
 
@@ -114,7 +119,7 @@ html[data-world="off"] .needs-3d { display: none; }
 .pin.bottom > div { translate: -50% -100%; }
 html[data-world="off"] .pin { display: none; }
 
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } .block-button, .block-button::before, .block-button::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .runs { display: none; } * { scroll-behavior: auto !important; } .block-button, .block-button::before, .block-button::after { transition: none; } }
 
 /* A block of stone for words that need solid ground behind them. Front, top and side, like the buildings. */
 .slab { --face: var(--ink); --cap: #33386B; --cheek: #0B0E2A; --up: 10px; --out: 15px; position: relative; padding: 26px 28px 28px; background: var(--face); color: var(--bone); --text: var(--bone); --text-away: var(--ink); }

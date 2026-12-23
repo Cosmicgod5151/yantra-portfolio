@@ -11,7 +11,7 @@ let seconds = 0, until = 1;
 
 /** Runs from here, or from the start if the night is over. to is the progress to stop at. */
 export function run(to = 1) {
-  if (!world.night) return;
+  if (!world.night || world.reduced) return;
   if (world.progress >= 0.9995) world.jump?.(0);
   seconds = runTime(world.night, world.progress >= 0.9995 ? 0 : world.progress);
   until = to;
@@ -22,6 +22,9 @@ export const pause = () => running.set(false);
 
 /** The star falls and hops down the name. Then the night is the visitor's again. */
 export function drop() {
+  startUnlessMuted();
+  // With reduced motion nothing travels: the letters play the tune where they stand.
+  if (world.reduced) { dispatchEvent(new Event("play-tune")); return; }
   world.jump?.(0);
   if (!world.night) return;
   seconds = 0;

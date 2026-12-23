@@ -11,7 +11,7 @@ import { world } from "@/engine/world";
 import { greatArc } from "./arc";
 import { letters } from "./hand";
 import { BUILD } from "./letters";
-import { ARC, CATCH, GIVE_WAY, PLAZA, PLOTS } from "./plan";
+import { ARC, CATCH, GIVE_WAY, PLAZA, PLOTS, SETTLE } from "./plan";
 
 /**
  * The shadow is drawn like the rest of the poster: each letter throws the shadow of its front wall alone, so
@@ -23,13 +23,16 @@ THROWS.set(CASTS);
 const PAINT = ["cobalt", "bone", "plum", "mint", "brick", "bone", "cobalt", "mint"] as const;
 
 export default function Scene({ layout }: StationProps) {
-  const steps = useRef<(THREE.Group | null)[]>([]), tall = layout === "tall";
+  const steps = useRef<(THREE.Group | null)[]>([]), ring = useRef<THREE.Group>(null), way = useRef<THREE.Group>(null), tall = layout === "tall";
   // A letter gives way under the marble, and again when somebody presses it.
   useFrame(() => {
     const place = world.place;
     if (place?.segment.station.slug !== "opening") return;
     const { notes, seconds } = place.segment;
     steps.current.forEach((g, i) => { if (g) g.position.y = sink((place.u - notes[i].at) * seconds, GIVE_WAY) + letters.depth(i, 0.55); });
+    // So do the arc and the channel, a little.
+    if (ring.current) ring.current.position.y = sink((place.u - notes[8].at) * seconds, SETTLE);
+    if (way.current) way.current.position.y = sink((place.u - notes[9].at) * seconds, SETTLE);
   }, 5);
   return (
     <>
@@ -44,12 +47,12 @@ export default function Scene({ layout }: StationProps) {
       ))}
       {/* On a phone a far-off arc closes the first picture; the marble's own arc stands to the right, out of sight. */}
       {(tall ? [ARC.tall, ARC.near] : [ARC.wide]).map((arc, i) => (
-        <group key={layout + i}>
+        <group key={layout + i} ref={arc === ARC.tall ? undefined : ring}>
           <Building make={(m) => greatArc(m, arc, arc === ARC.tall ? PLAZA.high : 0)} layers={SEEN} />
           <Building make={(m) => greatArc(m, arc, arc === ARC.tall ? PLAZA.high : 0, true)} layers={THROWS} />
         </group>
       ))}
-      <WayOut {...(tall ? CATCH.near : CATCH.wide)} />
+      <group ref={way}><WayOut {...(tall ? CATCH.near : CATCH.wide)} /></group>
       {!tall && <Horizon />}
     </>
   );

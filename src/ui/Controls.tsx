@@ -16,7 +16,7 @@ export function Controls() {
         </svg>
         <span>{on ? "Turn sound off" : "Turn sound on"}</span>
       </button>
-      <button type="button" className="corner-link needs-3d" onClick={() => (going ? pause() : run())}>{going ? "Pause" : "Let it run"}</button>
+      <button type="button" className="corner-link needs-3d runs" onClick={() => (going ? pause() : run())}>{going ? "Pause" : "Let it run"}</button>
       <a className="corner-link" href="/read">Read instead</a>
     </div>
   );
@@ -24,5 +24,5 @@ export function Controls() {
 
 /** Turns sound on, drops the star and hands the night back once it has hopped down the name. */
 export function DropButton() {
-  return <button type="button" className="block-button needs-3d" onClick={drop}>Drop the marble</button>;
+  return <button type="button" className="block-button needs-3d" onClick={(e) => { if (e.detail) e.currentTarget.blur(); drop(); }}>Drop the marble</button>;
 }

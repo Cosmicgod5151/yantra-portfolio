@@ -2,6 +2,7 @@
 // Puts a Mason's work in the world: painted, throwing and catching the one shadow.
 import type { ThreeElements } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
+import * as THREE from "three";
 import { CASTS_AND_SEEN } from "./Marble";
 import { Mason } from "./mason";
 import { toon } from "./toon";
@@ -20,6 +21,9 @@ export function Building({ make, deps = [], ...props }: Props) {
   useEffect(() => { world.touch(); return () => geometry.dispose(); }, [geometry]);
   return <mesh geometry={geometry} material={toon} layers={CASTS_AND_SEEN} {...props} />;
 }
+
+/** Seen, but throws no shadow: a terrace would darken everything on the lower ones beside it. */
+const GROUND = new THREE.Layers();
 
 /** Endless flat ground up to the horizon, so shadows have somewhere to fall. */
 export function Ground({ y = 0, size = 400 }: { y?: number; size?: number }) {
@@ -43,7 +47,7 @@ export function Terrace({ from, to, y, front, back = -14, drop = 90, make }: {
   make?: (m: Mason) => void;
 }) {
   return (
-    <Building userData={{ floor: true }} deps={[from, to, y, front, back, drop]} make={(m) => {
+    <Building userData={{ floor: true }} layers={GROUND} deps={[from, to, y, front, back, drop]} make={(m) => {
       m.box({ at: [(from + to) / 2, y - drop, (front + back) / 2], size: [to - from, drop, front - back], paint: "floor" });
       make?.(m);
     }} />

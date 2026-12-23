@@ -1,61 +1,44 @@
 import type { CameraKey, Station, V3 } from "@/engine/contract";
-import { RADIUS, Track } from "@/engine/track";
-import { PLAN, PITCH, YAW, lookAt, type Plan } from "./plan.mjs";
+import { PITCH, PLAN, YAW, lookAt, type Plan } from "./plan.mjs";
+import { MARKS, WAY } from "./track";
 
-/** Down flight j, one hop for every giant step, onto the next landing. */
-function descend(t: Track, p: Plan, j: number) {
-  const from = p.tip(j), to = p.tip(j + 1), n = p.steps, w = (to - from) / (n - 1), h = (p.floor(j) - p.floor(j + 1)) / n, z = p.lane(j);
-  for (let i = 1; i <= n; i++) t.hop([from + w * (i - 0.5), p.floor(j) - h * i + RADIUS, z], 0.35).land({ voice: "stone", step: 6 - i, force: 0.45 }, 0.12);
-  return t;
-}
-function build(p: Plan) {
-  const t = new Track([0, 0, 0]);
-  const y0 = p.rim + RADIUS;
-  t.roll([[p.left[1] - 6, -0.6, 0], [p.left[1] - 1.5, y0, 0]], { seconds: 4 });
-  const at: Record<string, number> = { rim: t.seconds };
-  for (let k = 1; k <= 7; k++) {
-    descend(t, p, k - 1);
-    at["in" + k] = t.seconds;
-    const dir = p.isRight(k) ? 1 : -1, y = p.floor(k) + RADIUS, a = p.tip(k), b = a + dir * 17, z0 = p.lane(k - 1), z1 = p.lane(k), zm = (z0 + z1) / 2;
-    t.roll([[a + dir * 8, y, z0], [b, y, z0], [b + dir * 3, y, zm], [b, y, z1], [a + dir * 8, y, z1], [a + dir * 1.5, y, z1]], { seconds: 3.4, enter: 6, leave: 6 });
-    at["out" + k] = t.seconds;
-  }
-  descend(t, p, 7);
-  at.in8 = t.seconds;
-  const y = p.floor(8) + RADIUS, x = p.left[1] - 4;
-  t.roll([[x - 6, y, p.lane(7)], [x - 9, y, p.lane(7.5)], [x - 6, y, p.lane(8)], [x + 30, y, p.lane(8)], [150, y, p.lane(8)]], { seconds: 9, enter: 6, leave: 6 });
-  const all = t.seconds, marks: Record<string, number> = {};
-  for (const [k, v] of Object.entries(at)) marks[k] = v / all;
-  return { track: t.done(), marks };
-}
-export const WIDE = build(PLAN.wide), TALL = build(PLAN.tall);
-
-/** One view: point p lands a units right of the middle of the screen and b units above it; w and h units fit. */
-const view = (at: number, p: V3, a: number, b: number, w: number, h: number, horizon = 0.5): CameraKey =>
+/** Point p lands a units right of the middle of the screen and b units above it; w by h units fit. */
+const view = (at: number, p: V3, a: number, b: number, w: number, h: number, horizon = 0): CameraKey =>
   ({ at, look: lookAt(p, a, b), yaw: YAW, pitch: PITCH, fit: [w * 0.94, h * 0.9], words: "none", horizon });
 
-function cameras(p: Plan, m: Record<string, number>, tall: boolean): CameraKey[] {
-  const keys: CameraKey[] = [];
-  const mid: V3 = [(p.left[0] + p.right[1]) / 2, p.floor(8) / 2, 20];
-  if (tall) keys.push(view(0.03, mid, 0, 20, 78, 168, 0.3), view(0.05, mid, 0, 20, 78, 168, 0.3));
-  else keys.push(view(0.03, mid, 24, -3, 208, 130, 0.3), view(0.05, mid, 24, -3, 208, 130, 0.3));
-  for (let k = 1; k <= 7; k++) {
-    const right = p.isRight(k), t: V3 = [p.tip(k), p.floor(k), p.face(k - 1)];
-    const one = (u: number) => tall ? view(u, [(p.zone(k)[0] + p.zone(k)[1]) / 2, p.floor(k), p.face(k - 1)], 0, 0, 20.5, 44.4, 0.5) : view(u, t, right ? 4 : -4, right ? -3 : -1.5, 52, 32.5, 0.5);
-    keys.push(one(m["in" + k]), one(m["out" + k]));
+const LEVELS = [1, 2, 3, 4, 5, 6, 7];
+const m = MARKS.wide;
+/** From where to where along the well each block of words stands still. */
+export const BEATS = {
+  intro: [0.018, 0.036], pick: [0.054, m.out0 - 0.004],
+  ...Object.fromEntries(LEVELS.map((k) => ["level" + k, [m["in" + k], m["out" + k] - 0.003]])),
+  water: [m.in8, m.quay + 0.012], score: [m.quay + 0.05, m.quay + 0.075], next: [0.955, 1],
+} as Record<string, [number, number]>;
+
+function cameras(p: Plan, tall: boolean): CameraKey[] {
+  const rim: V3 = [p.left[1], p.rim, 0], [w, h] = p.window, B = BEATS;
+  const both = ([a, b]: [number, number], ...v: [V3, number, number, number, number, number?]) => [view(a, ...v), view(b, ...v)];
+  const keys = tall
+    ? [...both(B.intro, rim, -4, 54, 78, 169, 0.13), ...both(B.pick, [13, p.rim, 0], 0, 4, 23, 50, 0.3)]
+    : [...both(B.intro, rim, 6, 27, 200, 125, 0.2), ...both(B.pick, rim, -4, 7, 62, 38.75, 0.22)];
+  for (const k of LEVELS) {
+    const t: V3 = [p.tip(k), p.floor(k), p.face(k - 1)], mid: V3 = [p.stand(k)[0], p.floor(k), p.face(k - 1)];
+    keys.push(...(tall ? both(B["level" + k], mid, 0, 0.6, w, h) : p.isRight(k) ? both(B["level" + k], t, 4.6, -4.4, w, h) : both(B["level" + k], t, -5.6, -2.4, w, h)));
   }
-  const b: V3 = [(p.left[0] + p.right[1]) / 2, p.floor(8), p.lane(8)];
-  if (tall) keys.push(view(m.in8 + 0.01, [p.left[1], p.floor(8), p.lane(8)], 0, 0, 24, 52, 0.3), view(0.97, [130, p.floor(8), p.lane(8)], 0, 0, 24, 52, 0.4));
-  else keys.push(view(m.in8 + 0.01, b, 0, -4, 80, 50, 0.3), view(0.97, [120, p.floor(8), p.lane(8)], 0, -4, 60, 37.5, 0.45));
+  const quay: V3 = [p.left[1], p.floor(8), p.lane(8)];
+  if (tall) keys.push(...both(B.water, quay, 2, 6, 34, 73.7), ...both(B.score, [p.left[1] + 88, p.plain, 40], 0, -4, 34, 73.7, 0.34), view(0.97, [p.left[1] + 116, p.plain, 50], 0, -4, 34, 73.7, 0.3));
+  else keys.push(...both(B.water, quay, -12, 3, 72, 45), ...both(B.score, [p.left[1] + 88, p.plain, 40], 8, -9, 72, 45, 0.42), view(0.97, [p.left[1] + 112, p.plain, 50], 0, -9, 64, 40, 0.45));
   return keys;
 }
 
 const indence: Station = {
   slug: "indence", order: 2, title: "Indence", time: [0.12, 0.42],
   oneLine: "Indence answers cancer-treatment questions, and checks every sentence against the study it came from.",
-  ...WIDE.track, formation: "sky", formations: [{ name: "sky", from: 0, to: 0 }],
-  camera: cameras(PLAN.wide, WIDE.marks, false),
+  path: WAY.wide.path, pace: WAY.wide.pace, seconds: WAY.wide.seconds, notes: WAY.wide.notes, rolls: WAY.wide.rolls,
+  // The grains pour down from the sky to be the map, the drawing and the stars in the water.
+  formation: "map", formations: [{ name: "map", from: m.in2 + 0.012, to: m.in3 - 0.004 }, { name: "plot", from: m.out3 + 0.03, to: m.drawB }, { name: "water", from: m.out6, to: m.in8 + 0.004 }],
+  camera: cameras(PLAN.wide, false),
   room: "well", skills: ["Python"], claims: [], poster: "/posters/indence", posterAt: 0.3,
-  tall: { ...TALL.track, camera: cameras(PLAN.tall, TALL.marks, true) },
+  tall: { path: WAY.tall.path, pace: WAY.tall.pace, seconds: WAY.tall.seconds, notes: WAY.tall.notes, rolls: WAY.tall.rolls, camera: cameras(PLAN.tall, true) },
 };
 export default indence;

@@ -1,0 +1,66 @@
+/* Words on a block of stone that stands on the plain, because behind it the sky is turning from night to day. */
+.beat.arteniq .beat-stay { display: block; padding: 0; }
+.arteniq-words { position: absolute; left: 59vw; right: max(112px, 9vw); bottom: 40svh; padding: 1.5em 1.6em 1.6em; font-size: clamp(17px, min(1.3vw, 2.25svh), 32px); line-height: 1.4; }
+.arteniq-words h2 { margin: 0 0 .5em; font-size: min(3.1vw, 5.6svh); font-weight: 800; line-height: 1; letter-spacing: -.012em; text-wrap: balance; }
+.arteniq-words p { text-wrap: pretty; }
+.arteniq-words p + p { margin-top: .75em; }
+.arteniq-words .block-button { display: inline-block; margin: .9em 0 .15em; text-decoration: none; }
+
+/* The stone it stands on. */
+.arteniq-words .foot { position: absolute; left: -14px; right: -14px; top: 100%; height: 13px; background: #943C34; }
+.arteniq-words .foot::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - .5px); height: 10px; background: #CF6C54; transform-origin: 0 100%; transform: skewX(-56.3deg); z-index: -1; }
+.arteniq-words .foot::after { content: ""; position: absolute; left: calc(100% - .5px); top: 0; bottom: 0; width: 15px; background: #561F2E; transform-origin: 0 0; transform: skewY(-33.7deg); }
+
+/* The control: the site's own timecode, and a strip of film with the marble on it. */
+.timecode { font-size: min(4vw, 7.2svh); font-weight: 800; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.arteniq-words .shows { margin-top: .5em; min-height: 1.4em; }
+.turn label { display: block; margin-top: .9em; }
+.turn .still { display: none; }
+.strip { --ball: 34px; --high: 40px; position: relative; height: calc(var(--high) + 20px); margin: .5em 0 .1em; }
+/* Holes along both edges, and a line between the frames. */
+.strip::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--high); background:
+  repeating-linear-gradient(90deg, transparent 0 25%, var(--ink) 25% 75%, transparent 75% 100%) 0 5px / calc(100% / 48) 5px repeat-x,
+  repeating-linear-gradient(90deg, transparent 0 25%, var(--ink) 25% 75%, transparent 75% 100%) 0 calc(100% - 5px) / calc(100% / 48) 5px repeat-x,
+  linear-gradient(90deg, var(--ink) 0 2px, transparent 2px) 0 50% / calc(100% / 24) 16px repeat-x, #C9B0A8; }
+.strip input { appearance: none; position: absolute; z-index: 1; left: calc(50% / 24 - var(--ball) / 2); right: calc(50% / 24 - var(--ball) / 2); width: auto; top: 0; bottom: 0; margin: 0; background: none; cursor: grab; touch-action: pan-y; }
+.strip input:active { cursor: grabbing; }
+.strip input::-webkit-slider-runnable-track { height: calc(var(--high) + 20px); background: none; }
+.strip input::-moz-range-track { height: calc(var(--high) + 20px); background: none; }
+.strip input::-webkit-slider-thumb { appearance: none; width: var(--ball); height: var(--ball); margin-top: 23px; border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFEDE3 0 13%, transparent 15%), var(--vermilion); }
+.strip input::-moz-range-thumb { width: var(--ball); height: var(--ball); border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFEDE3 0 13%, transparent 15%), var(--vermilion); translate: 0 10px; }
+.strip input:focus-visible { outline: 3px solid var(--bone); outline-offset: 4px; box-shadow: none; }
+
+/* Without the 3D world the slab shows the frames itself. */
+html[data-world="off"] .turn .still { display: block; width: 100%; height: auto; margin-top: .7em; }
+@media (min-aspect-ratio: 4/5) { html[data-world="off"] .arteniq-words:has(.still) { bottom: 14svh; } html[data-world="off"] .turn .still { width: min(100%, 52svh); } }
+
+/* A phone on its side. */
+@media (max-height: 520px) and (min-aspect-ratio: 4/5) {
+  .arteniq-words { left: 54vw; right: 82px; bottom: auto; top: 66px; padding: 14px 18px 16px; font-size: 16px; line-height: 1.25; }
+  .arteniq-words h2 { font-size: 24px; }
+  .timecode { font-size: 30px; }
+  .arteniq-words p + p { margin-top: .5em; }
+  .strip { --high: 30px; }
+  .strip input::-webkit-slider-thumb { margin-top: 18px; }
+}
+
+/* Phone: the sundial on top, the stone on the ground below it. */
+@media (max-aspect-ratio: 4/5) {
+  .arteniq-words { left: max(16px, 5vw); right: max(28px, 7.5vw); bottom: max(76px, 9.4svh); padding: 18px 18px 20px; font-size: clamp(17px, 2.3vw, 24px); line-height: 1.34; }
+  .arteniq-words h2 { font-size: min(8.2vw, 4.4svh); }
+  .arteniq-words .shows { min-height: 2.68em; }
+  .turn label { font-stretch: 92%; white-space: nowrap; }
+  .timecode { font-size: min(11.5vw, 5.8svh); }
+}
+/* A small phone: tighter, so the dial stays in sight. */
+@media (max-aspect-ratio: 4/5) and (max-height: 740px) {
+  .arteniq-words { bottom: 66px; padding: 12px 15px 14px; font-size: 17px; font-stretch: 86%; line-height: 1.22; }
+  .arteniq-words h2 { font-size: 23px; font-stretch: 90%; margin-bottom: .35em; white-space: nowrap; }
+  .arteniq-words p + p { margin-top: .4em; }
+  .arteniq-words .more { display: none; }
+  .arteniq-words .block-button { margin: .6em 0 0; }
+  .arteniq-words .shows { min-height: 1.22em; margin-top: .3em; }
+  .turn label { margin-top: .4em; }
+  .strip { --high: 34px; margin-top: 0; }
+  .strip input::-webkit-slider-thumb { margin-top: 20px; }
+}

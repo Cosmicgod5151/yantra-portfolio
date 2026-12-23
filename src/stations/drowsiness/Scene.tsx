@@ -7,7 +7,7 @@ import type { Layout, StationProps } from "@/engine/contract";
 import { Building, Terrace } from "@/engine/Building";
 import { grainUniforms } from "@/engine/Grains";
 import { guide } from "@/engine/Marble";
-import { clamp, lerp } from "@/engine/math";
+import { clamp, lerp, smooth } from "@/engine/math";
 import { Pieces } from "@/engine/Pieces";
 import { CASTS } from "@/engine/toon";
 import { sink } from "@/engine/track";
@@ -18,7 +18,7 @@ import { LINE, RIGHT } from "./pulse.mjs";
 import { base, bell, dial, drum, needle, pillow, stair, wayIn, wayOut } from "./stones";
 import station from "./station";
 
-const { marks, seconds, beats } = JOURNEY;
+const { marks, seconds, beats } = JOURNEY, EDGE = OUT[OUT.length - 1][0];
 /** The dial throws the shadow of its arch alone, as the letters do, so the ground shows the dial once more. */
 const SEEN = new THREE.Layers(), THROWS = new THREE.Layers();
 THROWS.set(CASTS);
@@ -38,7 +38,7 @@ function struck(u: number) {
 }
 
 export default function Scene({ layout }: StationProps) {
-  const hand = useRef<THREE.Group>(null), skin = useRef<THREE.Group>(null), soft = useRef<THREE.Group>(null);
+  const apron = useRef<THREE.Group>(null), hand = useRef<THREE.Group>(null), skin = useRef<THREE.Group>(null), soft = useRef<THREE.Group>(null);
   useEffect(() => {
     // While the visitor plays, the marble beats on its drum.
     guide[station.slug] = (m, u) => { if (u > marks.lands && u < marks.counted) m.at[1] += heart.up; };
@@ -48,13 +48,16 @@ export default function Scene({ layout }: StationProps) {
   useFrame(() => draw(layout), 4);
   useFrame(() => {
     const u = along(), now = u * seconds;
+    // On a phone the last words stand where the terrace would end. It ends a little later there, until they are gone.
+    if (apron.current) apron.current.scale.x = Math.max(1e-3, 1 - smooth(0.93, 1, u));
     if (hand.current) hand.current.rotation.z = NEEDLE.sag + risen(u);
     if (skin.current) skin.current.position.y = DRUM.at[1] + beats.reduce((y, b) => y + sink(now - b, 0.42), 0) + sink(heart.since, 0.16);
     if (soft.current) { const k = 1 + sink(now - marks.lies * seconds, 0.5) * 0.5; soft.current.scale.y = k; soft.current.position.y = BASE.h * (1 - k); }
   }, 5);
   return (
     <>
-      <Terrace from={-42} to={OUT[OUT.length - 1][0]} y={0} front={layout === "tall" ? 130 : 80} />
+      <Terrace from={-42} to={EDGE} y={0} front={layout === "tall" ? 130 : 80} />
+      {layout === "tall" && <group ref={apron} position-x={EDGE - 0.1}><Terrace from={0} to={60} y={0} front={130} back={12} /></group>}
       <Building make={wayIn} />
       <Building make={(m) => { base(m, "plum"); bell(m); wayOut(m); }} />
       <Building make={(m) => { dial(m); stair(m); }} layers={SEEN} />

@@ -56,9 +56,9 @@ export function stair(m: Mason) {
 /** A watch hand with a hollow moon near its tip. When it lies down, that is its head. */
 export function needle(m: Mason) {
   const { long } = NEEDLE, head = 10.7, r = 1.2, thick = 0.72;
-  const s = new THREE.Shape(), out = Math.asin(0.3 / r);
-  s.moveTo(-2.7, -0.42).lineTo(0, -0.86).lineTo(head - Math.cos(out) * r, -0.3).absarc(head, 0, r, Math.PI + out, -0.26, false);
-  s.lineTo(long, -0.05).lineTo(long, 0.05).absarc(head, 0, r, 0.26, Math.PI - out, false).lineTo(0, 0.86).lineTo(-2.7, 0.42).lineTo(-2.7, -0.42);
+  const s = new THREE.Shape(), neck = Math.asin(0.3 / r), tail = -2.4;
+  s.moveTo(tail, -0.52).lineTo(0, -0.88).lineTo(head - Math.cos(neck) * r, -0.3).absarc(head, 0, r, Math.PI + neck, -0.26, false);
+  s.lineTo(long, -0.05).lineTo(long, 0.05).absarc(head, 0, r, 0.26, Math.PI - neck, false).lineTo(0, 0.88).lineTo(tail, 0.52).absarc(tail, 0, 0.52, Math.PI / 2, Math.PI * 1.5, false);
   s.holes.push(new THREE.Path().absarc(head + 0.24, 0, 0.74, 0, Math.PI * 2, true));
   m.slab({ at: [0, 0, 0], shape: s, depth: thick, curve: 40, middle: true, paint: "bone" });
   m.add(new THREE.CylinderGeometry(1.15, 1.15, thick + 0.3, 40).rotateX(Math.PI / 2), "bone");

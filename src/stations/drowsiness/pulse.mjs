@@ -16,10 +16,10 @@ export const lookAt = (/** @type {V3} */ p, /** @type {number} */ a, /** @type {
 /** Where the line lies, how long one beat is at a middling pulse, and how high it jumps. */
 export const LINE = {
   wide: { at: seen(0, 10.6, -14), beat: 10, high: 5.6 },
-  tall: { at: seen(0, -9.6, 40), beat: 8.6, high: 4.4 },
+  tall: { at: seen(0, -12.2, 50), beat: 9, high: 6 },
 };
 /** One beat, t from 0 to 1: a small wave, the jump, a second wave. The jump is 1 high. @param {number} t */
 export function beat(t) {
   const e = (/** @type {number} */ at, /** @type {number} */ high, /** @type {number} */ wide) => high * Math.exp(-((t - at) ** 2) / (2 * wide * wide));
-  return e(0.24, 0.12, 0.026) + e(0.4, -0.15, 0.011) + e(0.43, 1.04, 0.0125) + e(0.462, -0.3, 0.012) + e(0.68, 0.25, 0.043);
+  return e(0.25, 0.12, 0.026) + e(0.405, -0.15, 0.009) + e(0.43, 1.03, 0.0095) + e(0.455, -0.28, 0.0095) + e(0.67, 0.25, 0.043);
 }

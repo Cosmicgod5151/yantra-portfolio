@@ -9,7 +9,7 @@ const view = (at: number, p: V3, a: number, b: number, w: number, h: number, hor
 /** The middle of the dial's foot. */
 const FOOT: V3 = [0, 0, 0];
 /** The camera is there before the marble lands and stands still for everything that happens. */
-const still = (...v: [number, number, number, number, number]) => [view(0.1, FOOT, ...v), view(0.92, FOOT, ...v)];
+const still = (until: number, ...v: [number, number, number, number, number]) => [view(0.1, FOOT, ...v), view(until, FOOT, ...v)];
 
 const drowsiness: Station = {
   slug: "drowsiness", order: 5, title: "The broken dial", time: [0.62, 0.7],
@@ -17,7 +17,7 @@ const drowsiness: Station = {
   path, pace, notes, rolls, seconds,
   // The grains draw a heartbeat. Once the visitor has played with it, they go back to being stars.
   formation: "pulse", formations: [{ name: "pulse", from: 0, to: marks.lands }, { name: "sky", from: marks.asked + 0.004, to: marks.claimed }],
-  camera: still(-13.4, -10.8, 70, 43.75, 0.57),
+  camera: still(0.92, -13.4, -10.8, 70, 43.75, 0.57),
   room: "open", skills: ["Python", "Deep learning"],
   claims: [
     { text: "Accuracy that looked great:", factId: "drowsiness.accuracy" }, { text: "Tests, one window each:", factId: "drowsiness.tested" },
@@ -25,6 +25,7 @@ const drowsiness: Station = {
     { text: "What always saying drowsy scores:", factId: "drowsiness.alwaysSayDrowsy" }, { text: "The fair score:", factId: "drowsiness.balancedAccuracy" },
   ],
   poster: "/posters/drowsiness", posterAt: (marks.counts + marks.counted) / 2,
-  tall: { camera: still(0.4, 8, 37, 80, 0.34) },
+  // On a phone it goes with the marble at the end, past the sleeping needle.
+  tall: { camera: [...still(marks.counted, 1.2, 8.6, 39, 84.4, 0.34), view(0.92, FOOT, -13.5, 8.6, 39, 84.4, 0.34)] },
 };
 export default drowsiness;

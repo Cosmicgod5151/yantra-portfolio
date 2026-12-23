@@ -14,7 +14,7 @@ export default function bake({ count, layout, random, normal }) {
     if (random() < 0.33) { out[i * 4 + 3] = 1; continue; }
     const s = random() * all;
     for (k = 0; step[k + 1] < s; k += 1);
-    const which = Math.floor((random() * 2 - 1) * (FAR / long)), t = (k + random()) / n, loose = random() < 0.07 ? 0.5 : 0.085;
+    const which = Math.floor((random() * 2 - 1) * (FAR / long)), t = (k + random()) / n, loose = random() < 0.06 ? 0.5 : 0.075;
     const x = (which + t - 0.43) * long + normal() * loose, up = y[k] * high + normal() * loose;
     out.set([at[0] + RIGHT[0] * x, at[1] + up, at[2] + RIGHT[2] * x, 0], i * 4);
   }

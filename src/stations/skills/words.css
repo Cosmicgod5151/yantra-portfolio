@@ -35,7 +35,7 @@
 .turn input[type="range"]::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: var(--thumb); height: 42px; margin-top: 3px; border: 5px solid var(--vermilion); border-radius: 0; background: none; }
 .turn input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: 42px; border: 5px solid var(--vermilion); border-radius: 0; background: none; }
 .turn input[type="range"]:focus-visible { outline: 3px solid var(--bone); outline-offset: 6px; box-shadow: none; }
-.turn-says { margin-top: 16px; min-height: 6.4em; }
+.turn-says { margin-top: 16px; min-height: 5.8em; }
 .turn-skill { font-size: 1.55em; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
 .turn-says a, .skills-plain a { font-weight: 700; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .turn-says a:hover, .skills-plain a:hover { text-decoration-thickness: 4px; }
@@ -43,8 +43,9 @@
 
 .ring-handle { z-index: 0; touch-action: pan-y; cursor: auto; }
 .arm-tag { display: block; padding: 5px 11px 3px; background: var(--ink); color: var(--bone); font-size: max(17px, 1.15vw); font-weight: 700; line-height: 1.3; white-space: nowrap; visibility: hidden; }
-.arm-tag[data-out] { visibility: visible; }
-.year { color: var(--ink); font-size: max(19px, 1.5vw); font-weight: 800; line-height: 1; }
+.arm-tag:is([data-out], .picked) { visibility: visible; }
+.arm-tag.picked { background: var(--bone); color: var(--ink); font-size: max(20px, 1.4vw); font-weight: 800; }
+.year { color: var(--ink); font-size: max(17px, 1.3vw); font-weight: 800; line-height: 1; }
 
 .year-scale .skills-words { left: 53.5vw; right: max(96px, 7.4vw); top: 10.4svh; color: var(--text); font-size: clamp(17px, min(1.4vw, 2.35svh), 34px); }
 .year-scale h2 { font-size: min(3.7vw, 6.8svh); line-height: 1.02; }
@@ -55,7 +56,8 @@
 .courses { margin: 0; padding: 0; list-style: none; }
 .course { position: fixed; z-index: 1; left: 0; top: 0; pointer-events: auto; color: var(--bone); text-decoration: none; }
 .course[data-now] { z-index: 2; }
-.course-says { position: absolute; top: calc(100% + 2.4svh); display: none; width: max-content; max-width: min(29em, 40vw); padding: 12px 16px 11px; background: var(--ink); font-size: clamp(17px, min(1.25vw, 2.1svh), 28px); line-height: 1.3; pointer-events: none; }
+.course-says { position: absolute; top: calc(100% + 5.7svh); display: none; width: max-content; max-width: min(29em, 40vw); padding: 12px 16px 11px; background: var(--ink); font-size: clamp(17px, min(1.25vw, 2.1svh), 28px); line-height: 1.3; pointer-events: none; }
+.when { white-space: nowrap; }
 .course-says b { display: block; font-weight: 700; text-wrap: balance; }
 .from-left .course-says { left: 0; }
 .from-middle .course-says { left: 50%; translate: -50% 0; }
@@ -83,7 +85,7 @@
 /* Phone: the picture on top, the words and the control on the ground below it. */
 @media (max-aspect-ratio: 4/5) {
   .skills-words, .year-scale .skills-words { left: 14px; right: 14px; top: auto; bottom: max(92px, 11svh); font-size: clamp(17px, 2.3vw, 24px); line-height: 1.34; }
-  .rings .skills-words { right: 26px; padding: 16px 16px 14px; }
+  .rings .skills-words { top: auto; left: 14px; right: 26px; padding: 16px 16px 14px; }
   .rings h2 { font-size: min(8.6vw, 4.4svh); }
   .rings h2 + p { margin-top: 4px; }
   .turn { margin-top: 8px; }
@@ -102,7 +104,7 @@
   .reader { display: block; }
   .reader > a { display: block; min-height: 7.6em; padding: 14px 16px 12px; background: var(--ink); color: var(--bone); text-decoration: none; }
   .reader b { display: block; font-size: 1.12em; line-height: 1.25; text-decoration: underline; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-  .reader > a span { display: block; margin-top: 6px; }
+  .reader > a > span { display: block; margin-top: 6px; }
   .reader-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-weight: 700; }
   .reader-row span { margin-left: auto; }
   .reader button { background: none; cursor: pointer; }

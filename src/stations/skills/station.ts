@@ -3,12 +3,14 @@ import { JOURNEY, passes } from "./plan";
 import { COURSES } from "./courses";
 import { PITCH, YAW, lookAt } from "./view.mjs";
 
+type Shot = readonly [right: number, up: number, width: number, height: number, horizon: number, near: number];
 const { marks, path, pace, notes, rolls, seconds } = JOURNEY, FOOT: V3 = [0, 0, 0];
-/** The astrolabe's foot lands a units right of the middle of the screen and b units above it; w by h units fit. */
-const view = (at: number, [a, b, w, h, horizon]: [number, number, number, number, number]): CameraKey => ({ at, look: lookAt(FOOT, a, b), yaw: YAW, pitch: PITCH, fit: [w * 0.94, h * 0.9], words: "none", horizon });
+/** The astrolabe's foot lands a units right of the middle of the screen and b units above it; w by h units fit. near moves the
+    middle of the picture towards us, for a phone that shows much ground: what is far in front of the middle is cut off. */
+const view = (at: number, [a, b, w, h, horizon, near]: Shot): CameraKey => ({ at, look: lookAt(FOOT, a, b, near), yaw: YAW, pitch: PITCH, fit: [w * 0.94, h * 0.9], words: "none", horizon });
 /** Close to the rings, then back until the whole year scale is in the picture. */
-const WIDE = { rings: [-17.2, -13.6, 74, 46.25, 0.57], year: [-16.5, -8.6, 94, 58.75, 0.57] } as const, TALL = { rings: [0, 0.4, 38, 82.2, 0.36], year: [0, 17, 57, 123.4, 0.33] } as const;
-const keys = (v: Record<"rings" | "year", readonly [number, number, number, number, number]>) => [view(0.1, [...v.rings]), view(marks.gate, [...v.rings]), view(marks.first - 0.03, [...v.year]), view(0.915, [...v.year])];
+const WIDE = { rings: [-17.4, -14.7, 76, 47.5, 0.57, 0], year: [-16.5, -8.6, 94, 58.75, 0.57, 0] } as const, TALL = { rings: [0, 0.4, 38, 82.2, 0.36, 0], year: [0, 15.8, 53, 114.7, 0.33, 48] } as const;
+const keys = (v: Record<"rings" | "year", Shot>) => [view(0.1, v.rings), view(marks.gate, v.rings), view(marks.first - 0.03, v.year), view(0.915, v.year)];
 
 const skills: Station = {
   slug: "skills", order: 7, title: "Skills and courses", time: [0.8, 0.92],

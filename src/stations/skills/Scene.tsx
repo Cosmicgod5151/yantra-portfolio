@@ -55,7 +55,7 @@ export default function Scene({ layout }: StationProps) {
   return (
     <>
       <Terrace from={-46} to={EDGE} y={0} front={front} />
-      <group ref={apron} position-x={EDGE - 0.1}><Terrace from={0} to={tall ? 110 : 36} y={0} front={front} back={14} /></group>
+      <group ref={apron} position-x={EDGE - 0.1}><Terrace from={0} to={tall ? 110 : 36} y={0} front={front} /></group>
       <Building make={wayIn} />
       <group rotation-y={yaw}>
         <Building make={cradle} />

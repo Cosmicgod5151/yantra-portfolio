@@ -1,7 +1,7 @@
 "use client";
 // The control for the rings: take one, turn it, read which projects used the skill at the pointer.
 // The strip is a real slider, so dragging and the arrow keys work. The rings themselves can be dragged too.
-import { useEffect, useId, useRef } from "react";
+import { Fragment, useEffect, useId, useRef } from "react";
 import { hotspots, type Spot } from "@/engine/hotspots";
 import { useSignal } from "@/engine/signal";
 import { GoTo } from "./GoTo";
@@ -11,7 +11,7 @@ import { drag, hand, live, picks, take, turnTo } from "./turning";
 /** Three rings, the one in hand filled in. */
 const Rings = ({ which }: { which: number }) => (
   <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-    {[4.6, 9, 13.4].map((r, i) => <circle key={r} cx="16" cy="16" r={r} fill="none" stroke="currentColor" strokeWidth={i === which ? 3.8 : 1.2} />)}
+    {[3.4, 8.4, 13.4].map((r, i) => <circle key={r} cx="16" cy="16" r={r} fill="none" stroke="currentColor" strokeWidth={i === which ? 4.6 : 1.3} />)}
   </svg>
 );
 const Arrow = ({ back }: { back?: boolean }) => <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d={back ? "M14 2 L4 10 L14 18 Z" : "M6 2 L16 10 L6 18 Z"} fill="currentColor" /></svg>;
@@ -38,11 +38,17 @@ export function Turn({ rings, projects }: { rings: Ring[]; projects: Project[] }
       <div className="turn-says" aria-live="polite">
         <p className="turn-skill">{skill.name}</p>
         {skill.used.length
-          ? <p>Used in {skill.used.map((p, k) => <span key={p}>{k > 0 && (k === skill.used.length - 1 ? " and " : ", ")}<GoTo slug={projects[p].slug}>{projects[p].title}</GoTo></span>)}.</p>
+          ? <p>Used in {skill.used.map((p, k, all) => <Fragment key={p}>{k > 0 && k === all.length - 1 && "and "}<span><GoTo slug={projects[p].slug}>{projects[p].title}</GoTo>{k === all.length - 1 ? "." : k < all.length - 2 && ","}</span>{k < all.length - 1 && " "}</Fragment>)}</p>
           : <p>No project here uses it.</p>}
       </div>
     </div>
   );
+}
+
+/** The skill at the pointer, written beside its head. */
+export function Picked({ rings }: { rings: Ring[] }) {
+  const now = useSignal(hand, 0), at = [useSignal(picks[0], 0), useSignal(picks[1], 0), useSignal(picks[2], 0)];
+  return <span className="arm-tag picked">{rings[now].skills[at[now]].name}</span>;
 }
 
 /** A name at the tip of every arm that is out. The links are in the panel, so these are only for the eye. */

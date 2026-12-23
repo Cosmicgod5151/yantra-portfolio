@@ -7,13 +7,13 @@ import { useSignal } from "@/engine/signal";
 import type { Course } from "./courses";
 import { held, hold, passing } from "./turning";
 
-const Says = ({ c }: { c: Course }) => <><b>{c.name}</b> <span>{c.issuer}, {c.month}</span></>;
+const Says = ({ c }: { c: Course }) => <><b>{c.name}</b> <span>{c.issuer}, <span className="when">{c.month}</span></span></>;
 const useNow = () => { const p = useSignal(passing, 0), h = useSignal(held, null); return h ?? p; };
 
 function Mark({ c, i, at, during, side }: { c: Course; i: number; at: V3; during: [number, number]; side: string }) {
   const ref = useRef<HTMLAnchorElement>(null), now = useNow();
   useEffect(() => {
-    const w = c.featured ? 2.9 : 2.2, h = c.featured ? 4 : 3, spot: Spot = { el: ref.current!, station: "skills", at: { wide: at, tall: at }, size: { wide: [w, h], tall: [w, h] }, during };
+    const w = c.featured ? 2.9 : 2.2, h = 4, spot: Spot = { el: ref.current!, station: "skills", at: { wide: at, tall: at }, size: { wide: [w, h], tall: [w, h] }, during };
     hotspots.add(spot);
     return () => { hotspots.delete(spot); };
   }, [at, c, during]);

@@ -6,16 +6,18 @@ import { Pin } from "@/ui/Pin";
 import { Marks, Reader } from "./Marks";
 import { COURSES, YEARS } from "./courses";
 import { GoTo } from "./GoTo";
-import { ARM, ARMS, JOURNEY, RIM, RINGS, TABLET, onScale } from "./plan";
+import { ARM, ARMS, JOURNEY, RIM, RINGS, SCALE, TABLET, onScale } from "./plan";
 import { PROJECTS, SKILLS } from "./rings";
-import { Handle, Tag, Turn } from "./Turn";
+import { Handle, Picked, Tag, Turn } from "./Turn";
 import { turned } from "./view.mjs";
 import "./words.css";
 
 const { marks: m } = JOURNEY, rad = Math.PI / 180;
-const TURNING: [number, number] = [m.rests - 0.03, m.asked], ROUND: [number, number] = [m.lands, m.gate], YEAR: [number, number] = [m.first - 0.02, 0.93];
+const TURNING: [number, number] = [m.rests - 0.03, m.asked], ROUND: [number, number] = [m.lands, m.gate], YEAR: [number, number] = [m.first - 0.02, 0.915];
 const PLACES = COURSES.map((c) => onScale(c.at, TABLET.r, 2.6)), MIDDLE: V3 = [0, RIM.y, 0], EDGES = RINGS.map((r) => r.outer), COUNTS = SKILLS.map((r) => r.skills.length);
 const tip = (deg: number) => { const r = ARM.at + ARM.long + 0.5; return turned(Math.cos(deg * rad) * r, RIM.y + Math.sin(deg * rad) * r, 0); };
+/** Beside the pointer's head, on the left. */
+const HEAD = turned(-2.4, RIM.y + RIM.outer + 1.7, 0);
 const Count = () => <span data-real="content/certificates.json">{COURSES.length}</span>;
 
 export default function Words() {
@@ -24,8 +26,9 @@ export default function Words() {
       <Gap hold={1.1} />
       <Handle counts={COUNTS} edges={EDGES} outer={RIM.outer} at={MIDDLE} during={ROUND} />
       <div aria-hidden="true">
+        <Pin station="skills" at={HEAD} during={TURNING} align="right" className="arm"><Picked rings={SKILLS} /></Pin>
         {PROJECTS.slice(0, ARMS.length).map((p, i) => <Pin key={p.slug} station="skills" at={tip(ARMS[i])} during={TURNING} align={Math.cos(ARMS[i] * rad) > 0 ? "left" : "right"} className="arm"><Tag rings={SKILLS} project={i}>{p.title}</Tag></Pin>)}
-        {YEARS.map((y) => <Pin key={y.year} station="skills" at={onScale(y.at, 41.5)} during={YEAR} align="top" className="year" data-real="content/certificates.json">{y.year}</Pin>)}
+        {YEARS.map((y) => <Pin key={y.year} station="skills" at={{ wide: onScale(y.at, SCALE.gutter + 1.3, 0.9), tall: onScale(Math.max(-0.62, Math.min(0.62, y.at)), 41.5) }} during={YEAR} className="year" data-real="content/certificates.json">{y.year}</Pin>)}
       </div>
       <Beat from={TURNING[0]} to={TURNING[1]} hold={1.6} className="skills rings">
         <div className="skills-words slab"><TurnText /><Turn rings={SKILLS} projects={PROJECTS} /><Plain /></div>

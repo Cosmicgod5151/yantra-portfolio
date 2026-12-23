@@ -114,7 +114,7 @@ html[data-world="off"] .needs-3d { display: none; }
 .pin.bottom > div { translate: -50% -100%; }
 html[data-world="off"] .pin { display: none; }
 
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } .block-button, .block-button::before, .block-button::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .runs { display: none; } * { scroll-behavior: auto !important; } .block-button, .block-button::before, .block-button::after { transition: none; } }
 
 /* A block of stone for words that need solid ground behind them. Front, top and side, like the buildings. */
 .slab { --face: var(--ink); --cap: #33386B; --cheek: #0B0E2A; --up: 10px; --out: 15px; position: relative; padding: 26px 28px 28px; background: var(--face); color: var(--bone); --text: var(--bone); --text-away: var(--ink); }

@@ -1,0 +1,125 @@
+/* The rings: a block of stone to the right of the astrolabe, because the sky is between night and day.
+   The year scale: words on the morning sky, as at the neighbours. --sky is the horizon in station.ts. */
+.beat.skills .beat-stay { display: block; padding: 0; }
+.skills { --sky: 57svh; }
+.skills-words { position: absolute; left: 63.5vw; right: max(110px, 8.6vw); font-size: clamp(17px, min(1.28vw, 2.2svh), 30px); line-height: 1.38; font-weight: 500; }
+.skills h2 { margin: 0; font-weight: 800; letter-spacing: -.012em; text-wrap: balance; }
+.skills p { text-wrap: pretty; }
+.rings .skills-words { top: 15svh; padding: 1.3em 1.4em 1.4em; }
+.rings h2 { font-size: min(3.3vw, 6.2svh); line-height: 1; }
+.rings h2 + p { margin-top: .6em; }
+
+.turn { margin-top: 1.1em; }
+.turn-rings { display: flex; gap: 4px; margin: 0; padding: 0; border: 0; }
+.turn-rings legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.turn-rings label { flex: 1 1 auto; display: grid; justify-items: center; gap: 2px; padding: 8px 4px 5px; font-weight: 700; line-height: 1.2; cursor: pointer; border-bottom: 4px solid transparent; }
+.turn-rings label:hover { border-color: #5A5F94; }
+.turn-rings label:has(:checked) { border-color: var(--vermilion); }
+.turn-rings label:not(:has(:checked)) svg { opacity: .7; }
+.turn-rings label:has(:checked) svg { color: var(--marigold); }
+.turn-rings input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.turn-rings label:has(:focus-visible) { outline: 3px solid var(--bone); outline-offset: 2px; }
+
+.turn-row { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
+.turn-row button { flex: none; display: grid; place-items: center; width: 46px; height: 48px; padding: 0; border: 0; background: var(--vermilion); color: var(--bone); cursor: pointer; }
+.turn-row button:hover { background: #F2694F; }
+.turn-row button:active { background: #A41E17; }
+.turn-way { --thumb: 30px; position: relative; flex: 1; height: 48px; background: var(--marigold); }
+.turn-marks { position: absolute; inset: 0 calc(var(--thumb) / 2 + 3px); }
+.turn-marks i { position: absolute; top: 50%; width: 10px; height: 10px; border: 2px solid #7A2A36; border-radius: 50%; translate: -50% -50%; }
+.turn-marks i.used { border-color: var(--cobalt); background: var(--cobalt); }
+.turn input[type="range"] { appearance: none; position: absolute; inset: 0 3px; width: calc(100% - 6px); height: 100%; margin: 0; background: none; cursor: grab; }
+.turn input[type="range"]:active { cursor: grabbing; }
+.turn input[type="range"]::-webkit-slider-runnable-track { height: 48px; background: none; }
+.turn input[type="range"]::-moz-range-track { height: 48px; background: none; }
+.turn input[type="range"]::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: var(--thumb); height: 42px; margin-top: 3px; border: 5px solid var(--vermilion); border-radius: 0; background: none; }
+.turn input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: 42px; border: 5px solid var(--vermilion); border-radius: 0; background: none; }
+.turn input[type="range"]:focus-visible { outline: 3px solid var(--bone); outline-offset: 6px; box-shadow: none; }
+.turn-says { margin-top: 16px; min-height: 6.4em; }
+.turn-skill { font-size: 1.55em; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
+.turn-says a, .skills-plain a { font-weight: 700; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.turn-says a:hover, .skills-plain a:hover { text-decoration-thickness: 4px; }
+.turn-says span { white-space: nowrap; }
+
+.ring-handle { z-index: 0; touch-action: pan-y; cursor: auto; }
+.arm-tag { display: block; padding: 5px 11px 3px; background: var(--ink); color: var(--bone); font-size: max(17px, 1.15vw); font-weight: 700; line-height: 1.3; white-space: nowrap; visibility: hidden; }
+.arm-tag[data-out] { visibility: visible; }
+.year { color: var(--ink); font-size: max(19px, 1.5vw); font-weight: 800; line-height: 1; }
+
+.year-scale .skills-words { left: 53.5vw; right: max(96px, 7.4vw); top: 10.4svh; color: var(--text); font-size: clamp(17px, min(1.4vw, 2.35svh), 34px); }
+.year-scale h2 { font-size: min(3.7vw, 6.8svh); line-height: 1.02; }
+.year-scale .skills-words > * + * { margin-top: .75em; }
+.reader { display: none; }
+
+/* The courses: each link lies on its tablet, and what it says stands below the scale. */
+.courses { margin: 0; padding: 0; list-style: none; }
+.course { position: fixed; z-index: 1; left: 0; top: 0; pointer-events: auto; color: var(--bone); text-decoration: none; }
+.course[data-now] { z-index: 2; }
+.course-says { position: absolute; top: calc(100% + 2.4svh); display: none; width: max-content; max-width: min(29em, 40vw); padding: 12px 16px 11px; background: var(--ink); font-size: clamp(17px, min(1.25vw, 2.1svh), 28px); line-height: 1.3; pointer-events: none; }
+.course-says b { display: block; font-weight: 700; text-wrap: balance; }
+.from-left .course-says { left: 0; }
+.from-middle .course-says { left: 50%; translate: -50% 0; }
+.course[data-now] .course-says { display: block; }
+
+.skills-plain { display: none; }
+
+/* A phone on its side: the control and the short version. */
+@media (max-height: 520px) and (min-aspect-ratio: 4/5) {
+  .skills-words { font-size: 16px; line-height: 1.25; }
+  .rings .skills-words { top: 48px; left: 57vw; padding: 12px 16px; }
+  .rings h2 { font-size: 24px; }
+  .rings h2 + p, .year-scale .hint { display: none; }
+  .turn { margin-top: 4px; }
+  .turn-rings label { padding: 2px 4px; }
+  .turn-rings svg { display: none; }
+  .turn-row { margin-top: 8px; }
+  .turn-says { margin-top: 8px; min-height: 5em; }
+  .turn-skill { font-size: 20px; }
+  .year-scale .skills-words { top: 56px; }
+  .year-scale h2 { font-size: 24px; }
+  .course-says { top: calc(100% + 4px); padding: 6px 10px 5px; font-size: 16px; line-height: 1.2; }
+}
+
+/* Phone: the picture on top, the words and the control on the ground below it. */
+@media (max-aspect-ratio: 4/5) {
+  .skills-words, .year-scale .skills-words { left: 14px; right: 14px; top: auto; bottom: max(92px, 11svh); font-size: clamp(17px, 2.3vw, 24px); line-height: 1.34; }
+  .rings .skills-words { right: 26px; padding: 16px 16px 14px; }
+  .rings h2 { font-size: min(8.6vw, 4.4svh); }
+  .rings h2 + p { margin-top: 4px; }
+  .turn { margin-top: 8px; }
+  .turn-rings label { padding: 4px 2px 3px; }
+  .turn-rings svg { width: 26px; height: 26px; }
+  .turn-row { margin-top: 10px; gap: 8px; }
+  .turn-way { --thumb: 26px; }
+  .turn-marks i { width: 8px; height: 8px; }
+  .turn-says { margin-top: 10px; min-height: 5.6em; }
+  .turn-skill { font-size: 1.35em; }
+  .arm { display: none; }
+  .year-scale h2 { font-size: min(8.4vw, 4.3svh); font-stretch: 92%; }
+  .year-scale .hint { display: none; }
+  .year { font-size: 17px; }
+  .course-says, .course[data-now] .course-says { display: none; }
+  .reader { display: block; }
+  .reader > a { display: block; min-height: 7.6em; padding: 14px 16px 12px; background: var(--ink); color: var(--bone); text-decoration: none; }
+  .reader b { display: block; font-size: 1.12em; line-height: 1.25; text-decoration: underline; text-decoration-color: var(--vermilion); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .reader > a span { display: block; margin-top: 6px; }
+  .reader-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-weight: 700; }
+  .reader-row span { margin-left: auto; }
+  .reader button { background: none; cursor: pointer; }
+}
+
+/* Without the 3D: the plain lists. */
+html[data-world="off"] .skills-plain { display: grid; gap: .8em; margin: 1em 0 0; }
+html[data-world="off"] .skills-plain dt { font-weight: 800; font-size: 1.2em; }
+html[data-world="off"] .skills-plain dd { margin: .2em 0 0; }
+html[data-world="off"] .skills-plain ul { margin: 0; padding: 0; list-style: none; }
+html[data-world="off"] :is(.ring-handle, .reader, .year-scale .hint) { display: none; }
+html[data-world="off"] .beat.skills { height: auto; }
+html[data-world="off"] .beat.skills .beat-stay { position: relative; min-height: 0; padding: 88px var(--edge) 40px; }
+html[data-world="off"] .skills-words { position: relative; left: auto; right: auto; top: auto; bottom: auto; max-width: 40em; margin-left: auto; margin-right: max(24px, 5vw); }
+html[data-world="off"] .year-scale .beat-stay { padding-bottom: 0; }
+html[data-world="off"] .year-scale .skills-words { padding: 26px 28px 0; background: var(--bone); color: var(--ink); }
+html[data-world="off"] .courses { max-width: calc(100% - 2 * var(--edge)); padding: 0 var(--edge) 88px; }
+html[data-world="off"] .course { position: static; display: block; }
+html[data-world="off"] .courses .course-says { position: static; display: block; translate: none; max-width: none; width: auto; background: var(--bone); color: var(--ink); pointer-events: auto; }
+html[data-world="off"] .course-says b { text-decoration: underline; text-decoration-color: var(--vermilion); }

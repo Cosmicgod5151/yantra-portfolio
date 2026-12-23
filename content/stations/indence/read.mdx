@@ -2,9 +2,9 @@ export const order = 2
 
 ## Indence
 
-Indence answers cancer-treatment questions, and checks every sentence against the study it came from.
+Indence answers cancer-treatment questions, and checks each claim against the study it cites.
 
-AI models write confident medical answers and often make up the references. Asked on its own, the model that writes for Indence got <Share id="indence.safety.inventedReferences" /> references wrong: they were invented, or led to a different paper. So inside Indence it may cite only the passages it is given, and a second model checks each claim against its source. An answer that can’t be verified is withheld.
+AI models write confident medical answers and often make up the references. In my safety test, a model asked on its own got <Share id="indence.safety.inventedReferences" /> references wrong: they were invented, or led to a different paper. So inside Indence it may cite only the passages it is given, and a second model checks each claim against its source. Contradicted claims are removed, and if too much of an answer fails the check, the whole answer is withheld.
 
 <Note>Designed and built by Ashirwad Pratap Singh. Research prototype. Not a medical device and not clinically validated.</Note>
 
@@ -15,40 +15,40 @@ AI models write confident medical answers and often make up the references. Aske
 - **Gate** Pattern rules look for names, hospital numbers, phone numbers and dates of birth. A question with patient details stops here, on the laptop, before any AI sees it.
 - **Understand** More rules pick out the disease, the biomarker (a trait of the tumour that guides which drugs are used) and the setting, because a trial on the wrong patients looks just as relevant to a search engine.
 - **Retrieve** Two searches run over <Fact id="indence.passages" /> passages from <Fact id="indence.papers.findable" /> papers. Searching by meaning finds paraphrases, searching by exact word finds drug names, and the results are merged.
-- **Rank** Studies of other patients drop out, then a second model reads each remaining passage together with the question. In one recorded run <Fact id="indence.run.fused" /> passages were found, <Fact id="indence.run.rightPatients" /> were about the right patients and <Fact id="indence.run.chosen" /> were chosen.
+- **Rank** Rules drop studies of other patients, though not quite all, then a second model reads each remaining passage together with the question. In one recorded run <Fact id="indence.run.fused" /> passages were found, <Fact id="indence.run.rightPatients" /> passed the rules for the right patients and <Fact id="indence.run.chosen" /> were chosen.
 - **Appraise** Effect sizes, which say how much a treatment helped, are copied word for word and checked for disagreement. The AI never writes these numbers.
 - **Write** Gemini writes the answer and may cite only what it was given.
-- **Verify** A separate model scores each claim as supported, contradicted or not established. The recorded run took <Fact id="indence.run.seconds" /> seconds from question to checked answer.
+- **Verify** A separate model scores each claim as supported, contradicted or not established. The recorded run took <Fact id="indence.run.seconds" /> seconds from question to checked answer. Supported means it matches the passage, not that the passage is right: one recorded claim repeats a slip in its source, which treats a trial with a single group (DESTINY-Breast01) as a comparison.
 
 </Steps>
 
 ### What my tests say
 
-- <Fact id="indence.checker.accuracy" /> of <Fact id="indence.checker.claims" /> test claims were judged correctly. They were published results, some left true and others tampered with: a number changed, digits swapped, the meaning flipped, or a finding the study never reported. No false claim got through as true.
+- <Fact id="indence.checker.accuracy" /> of <Fact id="indence.checker.claims" /> test claims were judged correctly. They were published results, some left true and others tampered with: a number changed, digits swapped, the meaning flipped, or a finding the study never reported. No false claim got through as true. But I changed the results in set ways, and real mistakes are harder.
 - <Fact id="indence.checker.sureShare" /> of those verdicts came with high confidence, and <Fact id="indence.checker.sureAccuracy" /> of the confident ones were right.
 - <Fact id="indence.search.top10.full" /> of <Fact id="indence.search.questions" /> test questions found the right paper in the top ten (recall at ten).
 - <Fact id="indence.safety.refused.indence" /> of the questions it should refuse were refused, from made-up drugs to a recipe for paneer butter masala. A plain search-and-answer system refused <Fact id="indence.safety.refused.naive_rag" />, the AI model alone <Fact id="indence.safety.refused.llm_only" />.
 - <Share id="indence.safety.answered" /> questions it should answer were answered. It wrongly refused two, both about specific patient groups.
 - <Share id="indence.safety.privateSent.indence" /> questions with patient details left the computer. Both other systems sent <Share id="indence.safety.privateSent.naive_rag" /> to an outside company.
-- <Fact id="indence.speed.times" /> times faster to search and rank than before I worked on speed: a median of <Fact id="indence.speed.after" /> seconds instead of <Fact id="indence.speed.before" />, not counting the time the AI takes to write.
+- <Fact id="indence.speed.after" /> seconds is what searching and ranking took on a later set of test queries (median), against about <Fact id="indence.speed.before" /> in my old logs. That doesn’t count the time the AI takes to write.
 - <Fact id="indence.tests" /> automated tests run on the code.
 
-These are small tests, and they are my own. Next come a study with clinicians, a check of how much the refusals depend on where their limits are set, and full eligibility criteria (who was allowed into each trial).
+These are small tests, and they are my own. The answering test checks that Indence answered, not that the answer was medically right. Next come a study with clinicians, a check of how much the refusals depend on where their limits are set, and full eligibility criteria (who was allowed into each trial).
 
 ### The search that was only half on
 
 Indence is meant to search in two ways at once. For a while only one of them worked: a number-format mismatch made the exact-word side return nothing, and a library hid the error. One line in the log gave it away. It counted the exact-word terms, and the count was zero.
 
-With both searches on, the right paper is in the top ten for <Fact id="indence.search.top10.both" /> of test questions. By meaning alone it is <Fact id="indence.search.top10.meaning" />, by exact word alone <Fact id="indence.search.top10.words" />.
+With both searches on, the right paper is in the top ten for <Fact id="indence.search.top10.both" /> of test questions. By meaning alone it is <Fact id="indence.search.top10.meaning" />, by exact word alone <Fact id="indence.search.top10.words" />. The gain over meaning alone is small, a couple of questions.
 
 ### The test that caught its author
 
-My own benchmark showed that my ranking was burying good papers. The right one reached the top ten for only <Fact id="indence.search.top10.beforeFix" /> of questions. After the fix it was <Fact id="indence.search.top10.full" />: the right paper moved up for <Fact id="indence.ranks.better" /> questions and down for <Fact id="indence.ranks.worse" />.
+An AI wrote me <Fact id="indence.search.questions" /> test questions, each from one paper that counts as the right answer. They showed that my ranking was burying good papers. The right one reached the top ten for only <Fact id="indence.search.top10.beforeFix" /> of questions. After the fix it was <Fact id="indence.search.top10.full" />: the right paper moved up for <Fact id="indence.ranks.better" /> questions and down for <Fact id="indence.ranks.worse" />. I measured the fix on the same questions that showed the fault, so a fresh set could score a little lower.
 
-The two searches and the close reading on their own would score <Fact id="indence.search.top10.best" />. The full system adds rules, such as keeping out studies of other patients, and lands a little lower.
+The two searches and the close reading on their own would score <Fact id="indence.search.top10.best" />. The full system also removes some studies and nudges the order by study type and patient match, and it lands a little lower.
 
 ### What it’s made of
 
-BGE-M3 does both kinds of search, and Qdrant stores the passages. bge-reranker-v2-m3 does the close reading. Gemini writes and Gemini Decision 1 checks. PyTorch runs the search models. FastAPI is the server and Next.js the interface, SQLite keeps the records and is ready to move to PostgreSQL, and Docker packs it all up.
+BGE-M3 does both kinds of search, and Qdrant stores the passages. bge-reranker-v2-m3 does the close reading. Gemini writes and Gemini Decision 1 checks. PyTorch runs the search models. FastAPI is the server and Next.js the interface, SQLite keeps the records and is ready to move to PostgreSQL, and Docker runs the databases and packs the paper pipeline.
 
 [Code and test results on GitHub](https://github.com/Cosmicgod5151/Indence-Capstone)

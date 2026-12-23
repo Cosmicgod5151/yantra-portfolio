@@ -63,7 +63,7 @@ Every station has the same three layers of words, so people can stop at any dept
 
 ### 3.2 Indence, the stepped well
 
-One line: "Indence answers cancer-treatment questions, and checks every sentence against the study it came from."
+One line: "Indence answers cancer-treatment questions, and checks each claim against the study it cites."
 
 The marble becomes the visitor's question and goes down a stepped well, one level per stage. First the visitor picks one of four real questions (`public/data/indence-runs.json`):
 

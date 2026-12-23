@@ -18,7 +18,7 @@ let used = new Set(), texts = 0;
 export const ALLOWED = [
   /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+20\d\d\b/g, /\b20[12]\d\b(?!\s*(?:papers|passages|tests|questions))/g,
   /\bLevel [1-7]\b/g, /\bLevels [1-7] (?:to|and) [1-7]\b/g,
-  /\b(?:HER2|ERBB2)\b/g, /\bBGE-M3\b/gi, /\bbge-reranker-v2-m3\b/gi, /\bbge-m3\b/gi, /\bYOLOv?\d+\w?\b/g, /\bGemini(?: [\d.]+)? (?:Flash|Pro|Decision 1)\b/g, /\bDecision 1\b/g,
+  /\b(?:HER2|ERBB2)\b/g, /\bDESTINY-Breast0\d\b/g, /\bBGE-M3\b/gi, /\bbge-reranker-v2-m3\b/gi, /\bbge-m3\b/gi, /\bYOLOv?\d+\w?\b/g, /\bGemini(?: [\d.]+)? (?:Flash|Pro|Decision 1)\b/g, /\bDecision 1\b/g,
   /\bmAP@50(?:-95)?\b/g, /\brecall@10\b/g, /\bCSET431\b/g, /\bCC BY 4\.0\b/g, /\bInnovation Hangar v2\b/g, /\bNext\.js 1\d\b/g, /\bThree\.js\b/g, /\bWebGL ?2\b/g, /\bGPT-\d\b/g, /\b3D\b/g, /\b2D\b/g, /\bF1\b/g, /\bTop 10\b/g,
   /\bINR|24\/7\b/g, /\bPart [1-9]\b/g,
   /\bSparse terms: 0/g, // the line from Indence's own log that gave the half search away

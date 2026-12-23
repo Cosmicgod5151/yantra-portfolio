@@ -35,7 +35,7 @@ function cameras(p: Plan, tall: boolean): CameraKey[] {
 
 const indence: Station = {
   slug: "indence", order: 2, title: "Indence", time: [0.12, 0.42],
-  oneLine: "Indence answers cancer-treatment questions, and checks every sentence against the study it came from.",
+  oneLine: "Indence answers cancer-treatment questions, and checks each claim against the study it cites.",
   path: WAY.wide.path, pace: WAY.wide.pace, seconds: WAY.wide.seconds, notes: WAY.wide.notes, rolls: WAY.wide.rolls,
   // The grains pour down from the sky to be the map, the drawing and the stars in the water.
   formation: "map", formations: [{ name: "map", from: m.in2 + 0.012, to: m.in3 - 0.004 }, { name: "plot", from: m.out3 + 0.03, to: m.drawB }, { name: "water", from: m.out7 - 0.004, to: m.in8 + 0.006 }],

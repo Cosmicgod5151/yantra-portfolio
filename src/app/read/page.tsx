@@ -13,6 +13,7 @@ import Strongest from "@content/read/strongest.mdx";
 import Contact from "@content/stations/contact/read.mdx";
 import Opening from "@content/stations/opening/read.mdx";
 import Skills from "@content/stations/skills/read.mdx";
+import { stations } from "@/stations/generated/data";
 import { Title, words } from "./parts";
 import s from "./read.module.css";
 
@@ -48,6 +49,9 @@ export default async function Read() {
           <li><a href={`mailto:${profile.links.email}`} data-real="content/profile.json">{profile.links.email}</a></li>
           {links.map((l) => <li key={l.name}><a href={l.href}>{l.name}</a></li>)}
         </ul>
+        <nav aria-label="On this page"><ul className={s.jump}>
+          {stations.filter((x) => x.slug !== "opening").map((x) => <li key={x.slug}><a href={`#${x.slug}`}>{x.title}</a></li>)}
+        </ul></nav>
         <div className={s.strongest}><Strongest components={words} /></div>
       </header>
       <section aria-label="Projects">

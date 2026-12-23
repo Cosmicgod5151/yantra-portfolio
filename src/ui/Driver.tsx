@@ -20,7 +20,7 @@ export const scrollFor = (p: number) => { const i = Math.min(find(ps, p), ps.len
 
 /** Every block of words: where it stands still, how much of it is lit, and whether it is on its way out. */
 let beats: { el: HTMLElement; from: number; to: number; lit: number; leaving: boolean; state: string }[] = [];
-const SWEEP = 0.6;
+const SWEEP = 0.42;
 
 /**
  * Words never slide across the picture. They stand still while a slanted edge of light crosses the
@@ -30,10 +30,14 @@ const SWEEP = 0.6;
 function light(y: number, dt: number) {
   const early = innerHeight * 0.15;
   let changed = false;
+  const wanted = (b: (typeof beats)[number]) => y > b.from - early && y < b.to + early / 3;
+  // One block at a time: the next waits until the last is quite gone.
+  const leaving = beats.find((b) => b.lit > 0 && !wanted(b));
   for (const b of beats) {
-    const goal = y > b.from - early && y < b.to + early / 3 ? 1 : 0;
+    const goal = wanted(b) ? 1 : 0;
+    if (goal && b.lit === 0 && leaving && dt) continue;
     if (b.lit === 0 || b.lit === 1) b.leaving = y > (b.from + b.to) / 2;
-    b.lit = dt ? clamp(b.lit + Math.sign(goal - b.lit) * (dt / SWEEP)) : goal;
+    b.lit = dt ? clamp(b.lit + Math.sign(goal - b.lit) * (dt / (goal ? SWEEP : SWEEP / 2))) : goal;
     const e = (b.leaving ? 1 - b.lit : b.lit) * 122, state = b.lit ? "in" : "out";
     const clip = b.lit === 1 ? "none" : !b.lit ? "polygon(0 0, 0 0, 0 0)" : b.leaving ? `polygon(${e - 22}% 0, 130% 0, 130% 100%, ${e}% 100%)` : `polygon(0 0, ${e - 22}% 0, ${e}% 100%, 0 100%)`;
     const move = !b.lit ? "none" : y < b.from ? `0 ${(y - b.from).toFixed(1)}px` : y > b.to ? `0 ${(y - b.to).toFixed(1)}px` : "none";

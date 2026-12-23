@@ -141,3 +141,10 @@ html[data-world="off"] .well .level h3 { margin-bottom: .4em; }
 }
 /* The three houses' names stand clear of the battlements, on the night behind them. */
 .pin.tower-name > div { padding-bottom: .55em; }
+.onward { margin-top: 1em; }
+/* Phones: solid ground behind the first words, and behind all of them on the smallest screens. */
+@media (max-aspect-ratio: 4/5) {
+  .at-intro .level::before { content: ""; position: absolute; z-index: -1; inset: -18px -16px -140px; background: #4A1829; border-top: 9px solid #7A2A36; }
+  .at-intro h2 { font-size: 11vw; }
+}
+@media (max-width: 345px) { .well .level::before { content: ""; position: absolute; z-index: -1; inset: -14px -16px -140px; background: var(--ink); } }

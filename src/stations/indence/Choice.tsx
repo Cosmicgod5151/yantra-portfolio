@@ -23,7 +23,7 @@ export function Choice() {
   const now = useSignal(question, "answered" as Question);
   return (
     <fieldset className="choice" data-real={REAL}>
-      <legend>Pick a question. The marble takes it down.</legend>
+      <legend>Pick a question, then scroll to follow it down.</legend>
       {QUESTIONS.map((q, i) => (
         <label key={q}>
           <input type="radio" name="indence-question" value={q} checked={q === now} onChange={() => { pick(q); touch({ voice: "wood", step: i, force: 0.5 }); }} />
@@ -40,6 +40,8 @@ function again(where: number) {
   world.glide?.(where, 2.2);
   setTimeout(() => document.querySelector<HTMLInputElement>('input[name="indence-question"]:checked')?.focus({ preventScroll: true }), world.reduced ? 60 : 2300);
 }
+/** On from the first words: the marble goes down to the questions. */
+export const Onward = ({ rim }: { rim: number }) => <button type="button" className="block-button onward" onClick={() => again(rim)}>Pick a question</button>;
 export const Again = ({ rim }: { rim: number }) => <button type="button" className="block-button" onClick={() => again(rim)}>Try another question</button>;
 
 /** What the other two systems did with the same question. */

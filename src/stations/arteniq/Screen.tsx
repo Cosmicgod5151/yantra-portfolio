@@ -16,6 +16,7 @@ export function Screen() {
     const map = new THREE.Texture();
     // One cut must never cost a frame: small pictures, ready in memory, and nothing computed on arrival.
     map.generateMipmaps = false;
+    map.flipY = false;
     map.minFilter = THREE.LinearFilter;
     map.colorSpace = THREE.NoColorSpace;
     const uniforms = { uMap: { value: map }, uOpen: { value: 0 }, uDark: { value: new THREE.Vector3(...rgb("#0B0E2A")) } };
@@ -26,19 +27,22 @@ export function Screen() {
 void main() { vec3 c = texture(uMap, vAt).rgb; color = vec4(abs(vAt.y - .5) * 2. < uOpen ? c : uDark, 1.); }`,
     }));
     mesh.position.set(HOUSE.x, SCREEN.y + SCREEN.h / 2, HOUSE.front + 0.12);
-    return { mesh, map, uniforms, reel: { frames: [] as (HTMLCanvasElement | undefined)[], shown: -1 } };
+    return { mesh, map, uniforms, reel: { frames: [] as (ImageBitmap | undefined)[], shown: -1 } };
   }, []);
   useEffect(() => {
     let gone = false;
-    const frames = Array.from({ length: KEYS }, (_, i) => { const im = new Image(); im.src = `/stations/arteniq/${String(i).padStart(2, "0")}.webp`; return im; });
     const w = Math.min(1280, Math.max(512, Math.round(innerWidth * Math.min(devicePixelRatio, 2) * 0.62))), h = Math.round((w * SCREEN.h) / SCREEN.w);
-    void world.wait(Promise.all(frames.map((im) => im.decode().then(() => {
-      const c = document.createElement("canvas");
-      c.width = w; c.height = h;
-      c.getContext("2d", { willReadFrequently: true })!.drawImage(im, 0, 0, w, h);
-      return c;
-    }).catch(() => undefined)))).then((list) => { if (!gone) { reel.frames = list; world.touch(); } });
-    return () => { gone = true; reel.frames = []; reel.shown = -1; map.dispose(); mesh.geometry.dispose(); mesh.material.dispose(); };
+    // Decoded and sized outside the main thread, one after the other, so the station next door keeps running smoothly.
+    const load = async () => {
+      const list: (ImageBitmap | undefined)[] = [];
+      for (let k = 0; k < KEYS && !gone; k++) {
+        const blob = await fetch(`/stations/arteniq/${String(k).padStart(2, "0")}.webp`).then((r) => r.blob()).catch(() => null);
+        list[k] = blob ? await createImageBitmap(blob, { resizeWidth: w, resizeHeight: h, resizeQuality: "high", imageOrientation: "flipY" }).catch(() => undefined) : undefined;
+        if (!gone) { reel.frames = list; if (k === 0 || k === KEYS - 1) world.touch(); }
+      }
+    };
+    void world.wait(load());
+    return () => { gone = true; for (const f of reel.frames) f?.close(); reel.frames = []; reel.shown = -1; map.dispose(); mesh.geometry.dispose(); mesh.material.dispose(); };
   }, [map, mesh, reel]);
   useFrame(() => {
     const place = world.place;

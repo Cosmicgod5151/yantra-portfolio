@@ -90,3 +90,4 @@
   .mark, .table > * { break-inside: avoid; }
 }
 .project img { display: block; width: min(100%, 34em); height: auto; margin-block: .6em; border: 1px solid currentColor; }
+.jump { display: flex; flex-wrap: wrap; gap: calc(0.25 * var(--u)) calc(1.4 * var(--u)); margin-top: calc(0.8 * var(--u)); padding: 0; list-style: none; font-weight: 700; }

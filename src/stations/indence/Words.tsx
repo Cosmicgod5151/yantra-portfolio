@@ -20,7 +20,7 @@ import { spans } from "@/engine/night";
 import { stations } from "@/stations/generated/data";
 import { Beat } from "@/ui/Beat";
 import { Fact } from "@/ui/Fact";
-import { Choice, Proof, Reached } from "./Choice";
+import { Choice, Proof, Reached, Onward } from "./Choice";
 import { Count } from "./Counts";
 import { Labels } from "./LabelsLater";
 import { Stars } from "./Stars";
@@ -62,7 +62,7 @@ export default function Words() {
   const beat = (name: string, hold: number, className: string, children: ReactNode) => <Beat from={BEATS[name][0]} to={BEATS[name][1]} hold={hold} className={`well ${className}`}><div className="level">{children}</div></Beat>;
   return (
     <>
-      {beat("intro", 0.6, "at-intro", <Intro components={parts} />)}
+      {beat("intro", 0.6, "at-intro", <><Intro components={parts} /><Onward rim={RIM} /></>)}
       {beat("pick", 0.7, "at-pick", <Choice />)}
       {LEVELS.map((l, i) => <Fragment key={i}><Level k={i + 1} {...l} /><Labels k={i + 1} /></Fragment>)}
       {beat("water", 0.8, "at-water", <Reached rim={RIM}><WaterWords components={parts} /></Reached>)}

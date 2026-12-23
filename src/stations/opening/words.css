@@ -59,3 +59,4 @@
   .opening-press { column-gap: 14px; }
   .opening-press :is(.block-button, .line-button) { padding-inline: .7em; font-stretch: 90%; }
 }
+.opening-words p a { font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 3px; }

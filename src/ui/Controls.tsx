@@ -21,7 +21,7 @@ export function Controls({ stops }: { stops: { slug: string; title: string }[] }
       <button type="button" className="corner-link needs-3d runs" onClick={() => (going ? pause() : run())}>{going ? "Pause" : "Let it run"}</button>
       <button type="button" className="corner-link" popoverTarget="index">Projects</button>
       <a className="corner-link" href="/read">Read instead</a>
-      <nav popover="auto" id="index" className="index" aria-label="Go to">{stops.map((s) => <a key={s.slug} href={`#${s.slug}`}>{s.title}</a>)}</nav>
+      <nav popover="auto" id="index" className="index" aria-label="Go to" onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) e.currentTarget.hidePopover(); }}>{stops.map((s) => <a key={s.slug} href={`#${s.slug}`}>{s.title}</a>)}</nav>
     </div>
     </>
   );

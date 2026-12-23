@@ -39,7 +39,7 @@ export function Turn({ start, end, place }: { start: number; end: number; place:
       <p className="shows">{shows}</p>
       <label htmlFor="frame"><b>Turn the shadow.</b> <Fact id="arteniq.frames" /> marks, <Fact id="arteniq.frames" /> real frames.</label>
       <div className="strip">
-        <input id="frame" type="range" min={0} max={KEYS - 1} step={1} value={n} onChange={(e) => go(Number(e.target.value))} data-real="public/stations/arteniq/frames.json" aria-valuetext={`Frame ${n + 1}. ${shows}`} />
+        <input aria-label="Turn the shadow" id="frame" type="range" min={0} max={KEYS - 1} step={1} value={n} onChange={(e) => go(Number(e.target.value))} data-real="public/stations/arteniq/frames.json" aria-valuetext={`Frame ${n + 1}. ${shows}`} />
       </div>
     </div></Stone>
     </>

@@ -1,15 +1,15 @@
-import type { ReactNode } from "react";
 import Idea from "@content/stations/arteniq/idea.mdx";
 import Made from "@content/stations/arteniq/made.mdx";
 import { spans } from "@/engine/night";
 import { stations } from "@/stations/generated/data";
 import { Beat, Gap } from "@/ui/Beat";
 import { JOURNEY } from "./plan";
+import { ON_POSTER } from "./onPoster";
+import { Stone } from "./Stone";
 import { Turn } from "./Turn";
 import "./words.css";
 
 const { marks: m } = JOURNEY;
-const Stone = ({ children }: { children: ReactNode }) => <div className="slab arteniq-words">{children}<i className="foot" aria-hidden="true" /></div>;
 
 export default function Words() {
   const { start, end } = spans(stations).find((s) => s.slug === "arteniq")!;
@@ -20,7 +20,7 @@ export default function Words() {
         <Stone><Idea /></Stone>
       </Beat>
       <Beat from={m.first} to={m.last} hold={2.6} className="arteniq">
-        <Stone><Turn start={start} end={end} /></Stone>
+        <Turn start={start} end={end} place={ON_POSTER} />
       </Beat>
       <Beat from={m.made} to={m.done} hold={1.1} className="arteniq">
         <Stone><Made /></Stone>

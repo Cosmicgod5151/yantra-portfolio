@@ -1,6 +1,6 @@
 /* Words on a block of stone that stands on the plain, because behind it the sky is turning from night to day. */
 .beat.arteniq .beat-stay { display: block; padding: 0; }
-.arteniq-words { position: absolute; left: 59vw; right: max(112px, 9vw); bottom: 40svh; padding: 1.5em 1.6em 1.6em; font-size: clamp(17px, min(1.3vw, 2.25svh), 32px); line-height: 1.4; }
+.arteniq-words { position: absolute; left: 60vw; right: max(108px, 8.4vw); bottom: 40svh; padding: 1.5em 1.6em 1.6em; font-size: clamp(17px, min(1.3vw, 2.25svh), 32px); line-height: 1.4; }
 .arteniq-words h2 { margin: 0 0 .5em; font-size: min(3.1vw, 5.6svh); font-weight: 800; line-height: 1; letter-spacing: -.012em; text-wrap: balance; }
 .arteniq-words p { text-wrap: pretty; }
 .arteniq-words p + p { margin-top: .75em; }
@@ -15,7 +15,6 @@
 .timecode { font-size: min(4vw, 7.2svh); font-weight: 800; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .arteniq-words .shows { margin-top: .5em; min-height: 1.4em; }
 .turn-shadow label { display: block; margin-top: .9em; }
-.turn-shadow .still { display: none; }
 .strip { --ball: 34px; --high: 40px; position: relative; height: calc(var(--high) + 20px); margin: .5em 0 .1em; }
 /* Holes along both edges, and a line between the frames. */
 .strip::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--high); background:
@@ -30,9 +29,12 @@
 .strip input::-moz-range-thumb { width: var(--ball); height: var(--ball); border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFEDE3 0 13%, transparent 15%), var(--vermilion); translate: 0 10px; }
 .strip input:focus-visible { outline: 3px solid var(--bone); outline-offset: 4px; box-shadow: none; }
 
-/* Without the 3D world the slab shows the frames itself. */
-html[data-world="off"] .turn-shadow .still { display: block; width: 100%; height: auto; margin-top: .7em; }
-@media (min-aspect-ratio: 4/5) { html[data-world="off"] .arteniq-words:has(.still) { bottom: 14svh; } html[data-world="off"] .turn-shadow .still { width: min(100%, 52svh); } }
+/* Without the 3D world the frame lies on the screen of the poster, which covers the window. See onPoster.ts. */
+.turn-still { display: none; }
+html[data-world="off"] .turn-still { --poster: max(100svh, 100vw / 1.6); --w: var(--ww); --h: var(--wh); --x: var(--wx); --y: var(--wy); --deep: var(--wdeep); --a: var(--wa); --b: var(--wb); --c: var(--wc);
+  display: block; position: absolute; max-width: none; width: calc(var(--w) * var(--poster)); height: calc(var(--h) * var(--poster)); left: calc(50vw + (var(--x) - var(--w) / 2) * var(--poster)); top: calc(50svh + (var(--y) - var(--h) / 2) * var(--poster));
+  transform: perspective(calc(var(--deep) * var(--poster))) translate3d(calc(var(--a) * var(--poster)), calc(var(--b) * var(--poster)), calc(var(--c) * var(--poster))) rotateX(-17deg) rotateY(-25deg); }
+@media (max-aspect-ratio: 4/5) { html[data-world="off"] .turn-still { --poster: max(100svh, 100vw * 1688 / 780); --w: var(--tw); --h: var(--th); --x: var(--tx); --y: var(--ty); --deep: var(--tdeep); --a: var(--ta); --b: var(--tb); --c: var(--tc); top: calc((.5 + var(--y) - var(--h) / 2) * var(--poster)); } #arteniq .poster img { object-position: 50% 0; } }
 
 /* A phone on its side. */
 @media (max-height: 520px) and (min-aspect-ratio: 4/5) {
@@ -54,7 +56,7 @@ html[data-world="off"] .turn-shadow .still { display: block; width: 100%; height
 }
 /* A small phone: tighter, so the dial stays in sight. */
 @media (max-aspect-ratio: 4/5) and (max-height: 740px) {
-  .arteniq-words { bottom: 66px; padding: 12px 15px 14px; font-size: 17px; font-stretch: 86%; line-height: 1.22; }
+  .arteniq-words { bottom: 58px; padding: 12px 15px 14px; font-size: 17px; font-stretch: 86%; line-height: 1.22; }
   .arteniq-words h2 { font-size: 23px; font-stretch: 90%; margin-bottom: .35em; white-space: nowrap; }
   .arteniq-words p + p { margin-top: .4em; }
   .arteniq-words .more { display: none; }

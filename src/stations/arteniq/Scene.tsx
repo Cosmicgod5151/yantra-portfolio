@@ -6,21 +6,28 @@ import * as THREE from "three";
 import type { StationProps } from "@/engine/contract";
 import { Building, Terrace } from "@/engine/Building";
 import { Pieces } from "@/engine/Pieces";
+import { guide } from "@/engine/Marble";
+import { CASTS } from "@/engine/toon";
 import { sink, RADIUS } from "@/engine/track";
 import { world } from "@/engine/world";
 import { WAY_IN, outFrom } from "@/instruments/plans";
 import { letGo, takeLight } from "./light";
 import { DIAL, FLOOR, HOUSE, JOURNEY, KEYS, OUT, X, angleOf, frameAt, pressed } from "./plan";
 import { Screen } from "./Screen";
-import { dial, facing, gnomon, house, key } from "./stones";
+import { dial, facing, gnomon, hand, house, key } from "./stones";
 
 const { marks, seconds } = JOURNEY, FIRST = outFrom("dial");
 /** The house is seen but throws no shadow: it would lie across the dial and drown the one that counts. */
-const SEEN = new THREE.Layers();
+const SEEN = new THREE.Layers(), THROWS = new THREE.Layers();
+THROWS.set(CASTS);
 
 export default function Scene({ layout }: StationProps) {
   const tile = useMemo(key, []);
-  useEffect(() => letGo, []);
+  useEffect(() => {
+    // On the dial only the gnomon's shadow counts, so the marble throws none there.
+    guide.arteniq = (m, u) => { if (u > marks.lands && u < marks.done) m.casts = false; };
+    return () => { delete guide.arteniq; letGo(); };
+  }, []);
   useFrame(takeLight, -5);
   return (
     <>
@@ -33,14 +40,16 @@ export default function Scene({ layout }: StationProps) {
         m.box({ at: [FIRST + long / 2 - 0.5, FLOOR, 0], size: [long + 2, 0.5, 3.8], paint: "brick" });
         for (let i = 0; i < 3; i++) m.door({ at: [FIRST + 2 + i * 4.4, FLOOR + 0.5, 1.2], size: [0.6, 1.1] });
       }} />
-      <Building make={(m) => { dial(m); gnomon(m); }} />
+      <Building make={dial} />
+      <Building make={gnomon} layers={SEEN} />
+      <Building make={hand} layers={THROWS} />
       <Building make={house} layers={SEEN} />
       <Screen />
       <Pieces count={KEYS} shape={tile} place={(k, p) => {
         const place = world.place, here = place?.segment.station.slug === "arteniq", u = here ? place.u : 0;
         p.position.set(X, DIAL.y - pressed(k, u) + (k ? 0 : sink((u - marks.lands) * seconds, 0.4)), 0);
         p.rotation.set(0, (facing(angleOf(k)) * Math.PI) / 180, 0);
-        p.paint = here && u > marks.lands && u < marks.done && frameAt(u) === k ? "door" : "sandstone";
+        p.paint = here && u > marks.lands && u < marks.done && frameAt(u) === k ? "marigold" : "sandstone";
       }} />
     </>
   );

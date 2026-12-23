@@ -105,7 +105,7 @@ export function spans(stations: Pick<Station, "slug" | "title" | "time" | "poste
   const all = stations.reduce((sum, s) => sum + s.time[1] - s.time[0], 0) || 1;
   let start = 0;
   return stations.map((s, i) => {
-    const end = i === stations.length - 1 ? 1 : start + (s.time[1] - s.time[0]) / all, one = { slug: s.slug, title: s.title, start, end, posterAt: s.posterAt };
+    const end = i === stations.length - 1 ? 1 : start + (s.time[1] - s.time[0]) / all, one = { slug: s.slug, title: s.title, start, end, posterAt: s.posterAt, time: [s.time[0], stations[i + 1]?.time[0] ?? s.time[1]] as [number, number] };
     start = end;
     return one;
   });

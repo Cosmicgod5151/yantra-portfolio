@@ -61,15 +61,15 @@ class Air extends AudioWorkletProcessor {
         v.r *= v.fall;
         if (v.t > 64 && Math.abs(v.l) + Math.abs(v.r) < 0.0004) v.on = false;
       }
-      // Stone rolling on stone: dull noise that swells once a turn.
+      // Stone rolling on stone: dull noise, 90 to 600 Hz so small speakers carry it, that swells once a turn.
       this.level += (roll - this.level) * 0.0006;
       if (this.level > 0.0002) {
-        const x = this.random() * 2 - 1, k = 0.008 + 0.03 * this.level;
+        const x = this.random() * 2 - 1, k = 0.02 + 0.06 * this.level;
         this.a += (x - this.a) * k;
         this.b += (this.a - this.b) * k;
-        this.c += (this.b - this.c) * 0.0016;
+        this.c += (this.b - this.c) * 0.012;
         this.wob += ((2 + 9 * this.level) * 2 * Math.PI) / sampleRate;
-        const s = (this.b - this.c) * this.level * (5.2 + 1.6 * Math.sin(this.wob));
+        const s = (this.b - this.c) * this.level * (9 + 2.7 * Math.sin(this.wob));
         l += s * rl;
         r += s * rr;
       }

@@ -14,7 +14,6 @@ import { Pieces } from "@/engine/Pieces";
 import { world } from "@/engine/world";
 import runs from "../../../public/data/indence-runs.json";
 import { tinted } from "./flat";
-import { slit } from "./masonry";
 import { MAP, PITCH, PLAN, YAW } from "./plan.mjs";
 import { arrives, passes, question, story, wordSearch } from "./state";
 import { MARKS } from "./track";
@@ -49,7 +48,6 @@ function ring(m: Mason) {
     m.box({ at: [lx, foot, lz], size: [1.9, 0.5, 2.6], paint }).box({ at: [lx, foot + 0.5, lz], size: [1.4, 1.9, 1.9], paint });
     m.box({ at: [lx, foot + 2.4, lz], size: [2, 0.35, 2.5], paint }).box({ at: [lx, foot + 2.75, lz], size: [1, 0.5, 1.2], paint });
   });
-  void slit;
 }
 
 /** Where each found paper stands on the map, read from the very positions the grains fly to. */

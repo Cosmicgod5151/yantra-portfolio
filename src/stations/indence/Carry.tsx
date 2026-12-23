@@ -4,7 +4,7 @@
 import type { Layout, V3 } from "@/engine/contract";
 import { Building } from "@/engine/Building";
 import type { Mason } from "@/engine/mason";
-import { lerp, lerp3, smooth } from "@/engine/math";
+import { lerp3, smooth } from "@/engine/math";
 import { along as onPath } from "@/engine/night";
 import { Pieces } from "@/engine/Pieces";
 import { RADIUS } from "@/engine/track";
@@ -57,7 +57,6 @@ export function Carried({ layout }: { layout: Layout }) {
       b.position.set(at[0] - 0.1, at[1] + 0.12, at[2] + 0.23);
       b.scale.set(1.1, 0.16, 0.03);
       b.paint = "brickDeep";
-      void lerp;
     }} />
   );
 }

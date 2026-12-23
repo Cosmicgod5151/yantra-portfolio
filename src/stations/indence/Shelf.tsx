@@ -8,10 +8,9 @@ import type { Group } from "three";
 import type { Layout } from "@/engine/contract";
 import { Building } from "@/engine/Building";
 import type { Mason } from "@/engine/mason";
-import { clamp, lerp, ramp, randomFrom, smooth } from "@/engine/math";
+import { clamp, lerp, randomFrom, smooth } from "@/engine/math";
 import { Pieces } from "@/engine/Pieces";
 import runs from "../../../public/data/indence-runs.json";
-import { doorway } from "./masonry";
 import { passes, story } from "./state";
 import { MARKS } from "./track";
 import { along, second } from "./use";
@@ -28,7 +27,6 @@ function shelf(m: Mason) {
   for (const s of [-1, 1]) m.box({ at: [s * (w / 2 - 0.2), 0, 0.1 + d / 2], size: [0.45, h, d], paint: "cobalt" });
   for (let r = 0; r <= ROWS; r++) m.box({ at: [0, FOOT + r * CELL.h, 0.1 + d / 2], size: [w, 0.3, d], paint: "cobalt" });
   m.box({ at: [0, 0, 0.1 + d / 2 + 0.1], size: [w + 0.5, FOOT, d + 0.5], paint: "cobalt" }).box({ at: [0, h, 0.1 + d / 2], size: [w + 0.7, 0.55, d + 0.6], paint: "cobalt" });
-  void doorway;
 }
 
 /** The order in which wrong ones fall: a little chaos, always the same. */
@@ -70,6 +68,4 @@ export function Shelf({ layout }: { layout: Layout }) {
     </>
   );
 }
-export const chosenAt = all.map((c, i) => ({ c, i })).filter(({ c }) => c.chosen).map(({ c, i }) => ({ rank: c.fusedRank, at: cell(i) }));
 export const firstAt = cell(0);
-void ramp;

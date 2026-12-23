@@ -40,7 +40,13 @@ const indence: Station = {
   // The grains pour down from the sky to be the map, the drawing and the stars in the water.
   formation: "map", formations: [{ name: "map", from: m.in2 + 0.012, to: m.in3 - 0.004 }, { name: "plot", from: m.out3 + 0.03, to: m.drawB }, { name: "water", from: m.out7 - 0.004, to: m.in8 + 0.006 }],
   camera: cameras(PLAN.wide, false),
-  room: "well", skills: ["Python"], claims: [], poster: "/posters/indence", posterAt: 0.03,
+  room: "well",
+  skills: ["Python", "SQL", "LLMs", "RAG", "Prompt engineering", "Hybrid and vector search", "Reranking", "LLM evaluation", "Embeddings", "NLP", "PyTorch", "Hugging Face Transformers", "FastAPI", "REST APIs", "PostgreSQL", "Qdrant", "SQLite", "Docker", "Git", "Pytest", "Next.js"],
+  claims: [
+    { text: "Papers it can search:", factId: "indence.papers.findable" }, { text: "Passages found in the recorded run:", factId: "indence.run.fused" },
+    { text: "Of them about the right patients:", factId: "indence.run.rightPatients" }, { text: "Chosen as evidence:", factId: "indence.run.chosen" },
+    { text: "Test claims judged correctly:", factId: "indence.checker.accuracy" }, { text: "Questions refused when they should be:", factId: "indence.safety.refused.indence" },
+  ], poster: "/posters/indence", posterAt: 0.03,
   tall: { path: WAY.tall.path, pace: WAY.tall.pace, seconds: WAY.tall.seconds, notes: WAY.tall.notes, rolls: WAY.tall.rolls, camera: cameras(PLAN.tall, true) },
 };
 export default indence;

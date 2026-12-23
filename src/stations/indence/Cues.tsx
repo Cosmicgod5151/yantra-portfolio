@@ -12,6 +12,8 @@ import { MARKS } from "./track";
 import { along, second, useWell } from "./use";
 
 const BAR = 2.4;
+/** Silence for one bar, once the sound that caused it has been heard. */
+const silence = (after: number) => setTimeout(() => hush(BAR), after);
 interface Cue { at: number; when?: () => boolean; play: () => void }
 const asked = (q: string) => () => question.value === q;
 
@@ -21,14 +23,14 @@ function cues(layout: Layout): Cue[] {
   add(m.pick, () => touch({ voice: "wood", step: 2, force: 0.4 }));
   // 1. The door goes up on its chains; for a patient's details it comes down.
   add(m.in1 + 0.35 * s, () => clip("latch", 0.16, 0.7));
-  add(m.door + 0.78 * s, () => { clip("gate", 0.42); hush(BAR); }, asked("patient"));
+  add(m.door + 0.78 * s, () => { clip("gate", 0.42); silence(520); }, asked("patient"));
   // 2. Each word lands in its slot.
   for (let i = 0; i < 4; i++) add(m["slot" + (i + 1)] + 0.72 * s, () => touch({ voice: "wood", step: i * 2, force: 0.45 }), () => WORDS[question.value][i] !== null);
-  add(m.wait2 + 0.4 * s, () => { touch({ voice: "wood", step: -5, force: 0.4 }); hush(BAR); }, asked("paneer"));
+  add(m.wait2 + 0.4 * s, () => { touch({ voice: "wood", step: -5, force: 0.4 }); silence(380); }, asked("paneer"));
   // 3. Two searches, two voices of one chord.
   add(m.lampA, () => touch({ voice: "brass", note: "D4", force: 0.42 }), () => STOP[question.value] >= 3);
   add(m.lampB, () => touch({ voice: "brass", note: "A4", force: 0.42 }), () => STOP[question.value] >= 3);
-  add(m.lampB + 0.9 * s, () => { touch({ voice: "wood", step: -5, force: 0.4 }); hush(BAR); }, asked("zorvatinib"));
+  add(m.lampB + 0.9 * s, () => { touch({ voice: "wood", step: -5, force: 0.4 }); silence(380); }, asked("zorvatinib"));
   // 4. The shelf is bumped, the wrong ones fall, the chosen ones ring.
   add(m.bump, () => clip("thud", 0.3), () => passes(3) && story.value !== 4);
   for (let i = 0; i < 5; i++) add(m.bump + (0.42 + i * 0.2) * s, () => clip("knock", 0.12, 0.75 + (i % 3) * 0.14), () => passes(3) && story.value !== 4);

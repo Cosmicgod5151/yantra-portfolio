@@ -25,17 +25,16 @@ import { studyOf } from "./Weigh";
 const m = MARKS.wide, RUNS = "public/data/indence-runs.json", CLAIMS = "public/data/indence-claims.json";
 /** A point of instrument k, measured from the middle of its foot. */
 const on = (k: number, [x, y, z]: V3) => { const at = (l: "wide" | "tall"): V3 => { const [a, b, c] = PLAN[l].stand(k); return [a + x, b + y, c + z]; }; return { wide: at("wide"), tall: at("tall") }; };
-const fixedOn = <T,>(make: () => T) => make();
 
 const SLOTS = ["Treatment", "Disease", "Biomarker", "Setting"].map((name, i) => ({ name, label: on(2, [-7.5, SLOT.y(i) + SLOT.h / 2, SLOT.z]), word: on(2, [SLOT.x, SLOT.y(i) + SLOT.h / 2, 2.8]), empty: on(2, [SLOT.x, SLOT.y(i) + SLOT.h / 2, 1.2]) }));
-const LAMPS = [on(3, [-8, MAP.at[1] - 4.4, MAP.at[2] + 1]), on(3, [7.4, MAP.at[1] - 4.9, MAP.at[2] + 1])];
+const LAMPS = [on(3, [-6.5, MAP.at[1] + 1.35, MAP.at[2] + 1]), on(3, [6.4, MAP.at[1] + 1.35, MAP.at[2] + 1])];
 const BENCH = [["1st", columnX(0)], ["10th", columnX(9)], ["later", columnX(LATER) + 0.5], ["lost", columnX(13)]].map(([name, x]) => ({ name: String(name), at: on(4, [Number(x), 0.52, 3.02]) }));
 const FIRST = on(4, [firstAt[0], 15.2, 2.6]);
 const MARKED = TICKS.map((t) => ({ t, at: on(5, [onRuler(t), 1.25, 2.24]) }));
 const SIDE = { better: on(5, [PLOT.left + 0.2, PLOT.high + 1.7, 0.6]), same: on(5, [onRuler(1), PLOT.high + 1.7, 0.6]) };
 const CUT = on(6, [-TABLET.w / 2 + 0.95, TABLET.high.wide - 1.05, TABLET.z + 0.02]), CUT_TALL = on(6, [-TABLET.w / 2 + 0.8, TABLET.high.tall - 1.1, TABLET.z + 0.02]);
 const CUT_AT = { wide: CUT.wide, tall: CUT_TALL.tall };
-const NAMES = SYSTEMS.map((_, i) => fixedOn(() => { const at = (l: "wide" | "tall"): V3 => [TOWER.x(i), PLAN[l].plain + TOWER.h + 2.6, TOWER.z + TOWER.d / 2]; return { wide: at("wide"), tall: at("tall") }; }));
+const NAMES = SYSTEMS.map((_, i) => { const at = (l: "wide" | "tall"): V3 => [TOWER.x(i), PLAN[l].plain + TOWER.h + 2.6, TOWER.z + TOWER.d / 2]; return { wide: at("wide"), tall: at("tall") }; });
 
 const at = (from: number, to: number): [number, number] => [from, to];
 const SEEN = {
@@ -55,7 +54,7 @@ export function Labels({ k }: { k: number }) {
         : <Wall key={i} at={s.empty} during={SEEN.words[i]} className="slot-empty">{q === "paneer" ? "nothing" : "not said"}</Wall>; })}
     </>
   );
-  if (k === 3 && stop >= 3) return <><Wall at={LAMPS[0]} during={SEEN.lamps} className="lamp">By meaning</Wall><Wall at={LAMPS[1]} during={SEEN.lampB} className="lamp">By word</Wall></>;
+  if (k === 3 && stop >= 3) return <><Wall at={LAMPS[0]} during={SEEN.lamps} className="lamp" align="right">By meaning</Wall><Wall at={LAMPS[1]} during={SEEN.lampB} className="lamp" align="left">By word</Wall></>;
   if (k === 4) return door === 4
     ? <>{BENCH.map(({ name, at: p }) => <Wall key={name} at={p} during={SEEN.first} className="bench" data-real="public/data/indence-ranks.json">{name}</Wall>)}</>
     : stop > 4 ? <Wall at={FIRST} during={SEEN.first} className="first" align="bottom">First result</Wall> : null;

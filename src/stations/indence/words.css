@@ -122,6 +122,7 @@ html[data-world="off"] .well .level h3 { margin-bottom: .4em; }
   .at-intro .well-more { display: none; }
   .choice { font-size: 17px; }
   .choice legend { font-size: 1.35em; }
+  .level-6 .safety { display: none; }
   .cut { font-size: max(16.5px, calc(var(--unit) * .68px)); line-height: 1.2; }
   .cut > div { width: calc(var(--unit) * 15.4px); }
   .at-next h3, .at-made h3 { font-size: clamp(26px, 7.2vw, 52px); }

@@ -1,7 +1,6 @@
 "use client";
 // The scoreboard: three towers on the plain, one for each system, with a window for every one of the forty
 // questions. A lit window is an answer, a dark one a refusal. The upper half should be lit, the lower dark.
-import * as THREE from "three";
 import type { Layout } from "@/engine/contract";
 import { Building } from "@/engine/Building";
 import type { Mason } from "@/engine/mason";
@@ -47,4 +46,3 @@ export function Score({ layout }: { layout: Layout }) {
     </>
   );
 }
-void THREE;

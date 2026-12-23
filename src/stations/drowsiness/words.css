@@ -24,8 +24,7 @@
 .pulse input::-moz-range-track { height: 48px; background: none; }
 .pulse input::-webkit-slider-thumb { appearance: none; width: var(--ball); height: var(--ball); margin-top: calc(48px - var(--high) - var(--ball) + 5px); border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFEDE3 0 13%, transparent 15%), var(--vermilion); }
 .pulse input::-moz-range-thumb { width: var(--ball); height: var(--ball); border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFEDE3 0 13%, transparent 15%), var(--vermilion); translate: 0 -8px; }
-.pulse input:focus-visible { outline: none; box-shadow: none; }
-.pulse-way:has(:focus-visible) { outline: 3px solid var(--bone); outline-offset: 8px; box-shadow: 0 0 0 15px var(--ink); }
+.pulse input:focus-visible { outline: 3px solid var(--bone); outline-offset: 8px; box-shadow: none; }
 /* The reading, for ears, and for eyes where nothing moves. */
 .pulse output { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .drawn { position: absolute; left: var(--left); top: calc(var(--sky) + 2.4svh); font-size: clamp(17px, 1.15vw, 24px); }

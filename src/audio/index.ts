@@ -3,7 +3,7 @@ import type { NoteEvent } from "@/engine/contract";
 import { signal } from "@/engine/signal";
 import { world } from "@/engine/world";
 import { Conductor, blind, type Eyes } from "./conductor";
-import type { Sound } from "./engine";
+import type { Bank, Sound } from "./engine";
 
 const KEY = "yantra-sound";
 export const soundOn = signal(false);
@@ -15,13 +15,21 @@ let ctx: AudioContext | null = null, sound: Sound | null = null, making: Promise
 export const remembered = (): "on" | "off" | null => { try { return localStorage.getItem(KEY) as "on" | "off" | null; } catch { return null; } };
 const remember = (v: "on" | "off") => { try { localStorage.setItem(KEY, v); } catch { /* private window */ } };
 
+let bank: Promise<Bank> | null = null;
+/** Fetches the sounds ahead of time, silently, so the first note is there when the star lands. Skipped on saved data. */
+export function warm() {
+  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  bank ??= import("./engine").then(({ loadBank }) => loadBank(new OfflineAudioContext(2, 1, 48000)));
+  bank.catch(() => { bank = null; });
+}
+
 /** Turns sound on. Must run inside a press, or browsers refuse. */
 export async function start() {
   soundOn.set(true);
   remember("on");
   ctx ??= new AudioContext({ latencyHint: "interactive" });
   void ctx.resume();
-  making ??= import("./engine").then(({ Sound }) => Sound.make(ctx!));
+  making ??= import("./engine").then(async ({ Sound }) => Sound.make(ctx!, bank ? await bank.catch(() => undefined) : undefined));
   try { sound = await making; } catch (e) { making = null; soundOn.set(false); console.warn("Sound could not start.", e); return; }
   if (soundOn.value) sound.fade(1, 0.5);
 }

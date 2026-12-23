@@ -30,7 +30,7 @@ export default function Words() {
         </div>
       </Beat>
       <Keys />
-      <Beat from={0.62} to={0.9} hold={0.7} className="opening">
+      <Beat from={0.62} to={0.9} hold={1.1} className="opening">
         <div className="opening-stars"><Sky /><ShowStar /></div>
       </Beat>
       <StarCard />

@@ -14,6 +14,7 @@ import { stations } from "@/stations/generated/data";
 import { Again, GoTo } from "./Again";
 import { Choice } from "./Choice";
 import { Names } from "./Names";
+import { JOURNEY } from "./plan";
 import "./words.css";
 
 /** An email that is already begun: a subject, and the questions worth answering first. */
@@ -44,11 +45,13 @@ const HEAPS = ["Other or general", "Bowel, stomach, liver and pancreas", "Breast
 /** The station for clients, once it is built. */
 const hasArteniq = stations.some((s) => s.slug === "arteniq");
 
+const { marks } = JOURNEY.wide;
+
 export default function Words() {
   return (
     <>
       <Gap hold={1.1} />
-      <Beat from={0.36} to={0.54} hold={1} className="contact fork">
+      <Beat from={marks.settled} to={marks.leaves} hold={1.1} className="contact fork">
         <div className="contact-words" data-quiet>
           <Choice question={<h2>Which way?</h2>}><Fork /></Choice>
           <div className="sides" aria-live="polite">
@@ -60,7 +63,7 @@ export default function Words() {
       </Beat>
       <Gap hold={0.8} />
       <Names list={HEAPS} />
-      <Beat from={0.9} to={1} hold={0.5} className="contact morning">
+      <Beat from={marks.up + 0.02} to={1} hold={0.5} className="contact morning">
         <div className="contact-words" data-quiet>
           <h2>Good morning.</h2>
           <div className="morning-say"><Morning /></div>

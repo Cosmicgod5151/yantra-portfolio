@@ -65,8 +65,8 @@ export const grown = (sun: Flight, k: number) => RADIUS * (sun.r / RADIUS) ** sm
 
 export const LAST: Record<Layout, Last> = { wide: { look: [30.5, 10, 7], distance: 314 }, tall: { look: [2.6, 6.6, 6], distance: 581 } };
 
-/** Seconds of each part. */
-const TIME = { rest: 4, leave: 1.3, rise: 6.2, stay: 3 };
+/** Seconds of each part. It rests long enough to read the question and press, when the night runs by itself. */
+const TIME = { rest: 6.5, leave: 1.3, rise: 6.2, stay: 3 };
 export const WAY: V3[] = [[-68, 24, 7], [-60, 23.3, 7], [-48, 20.4, 7], [-34, 16, 7], [-25, 13.6, 7], [-20, 13.5, 7]];
 
 function journey(fork: Fork, sun: Flight) {

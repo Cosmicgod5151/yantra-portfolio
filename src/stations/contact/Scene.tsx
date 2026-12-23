@@ -5,6 +5,7 @@ import * as THREE from "three";
 import type { Layout, StationProps } from "@/engine/contract";
 import { Building, Terrace } from "@/engine/Building";
 import { guide } from "@/engine/Marble";
+import { clamp } from "@/engine/math";
 import type { Mason } from "@/engine/mason";
 import { rgb } from "@/engine/palette";
 import { papers } from "@/engine/papers";
@@ -85,7 +86,7 @@ function Heaps({ layout }: { layout: Layout }) {
     return heaps(n, layout).map((h, i) => ({ ...h, geometry: cone(h.r, h.h), material: pigment(TONES[i]) }));
   }, [all, layout]);
   useFrame(() => {
-    const u = world.place?.u ?? 0, { free } = JOURNEY[layout].marks, k = Math.min(1, Math.max(0, (u - free) / (0.9 - free)));
+    const u = world.place?.u ?? 0, { free, up } = JOURNEY[layout].marks, k = clamp((u - free) / (up + 0.02 - free));
     refs.current.forEach((m) => { if (m) { const s = Math.cbrt(Math.max(0, (k - 0.45) / 0.55)); m.visible = s > 0; m.scale.setScalar(Math.max(1e-3, s)); } });
   }, 5);
   const layers = useMemo(() => { const l = new THREE.Layers(); l.enable(CASTS); return l; }, []);

@@ -3,7 +3,7 @@ import * as THREE from "three";
 import type { Mason } from "@/engine/mason";
 import type { Paint } from "@/engine/palette";
 import { RADIUS } from "@/engine/track";
-import { BASE, BELL, DIAL, DRUM, NEEDLE, OUT, PILLOW, WAY } from "./plan";
+import { BASE, BELL, BLOCK, DIAL, DRUM, NEEDLE, OUT, PILLOW, WAY } from "./plan";
 
 type P = [number, number];
 const rad = Math.PI / 180;
@@ -20,7 +20,8 @@ function doorway(m: Mason, x: number, y: number, z: number, paint: Paint) {
 export function base(m: Mason, paint: Paint) {
   const { h, left, right, back, front } = BASE, w = right - left, x = (left + right) / 2;
   m.box({ at: [x, 0, (back + front) / 2], size: [w, h, front - back], paint });
-  for (const at of [-7.4, -4.6, 4.6, 7.4]) doorway(m, at, 0, front, paint);
+  for (const at of [-15.6, -12.4, -7.4, -4.4, 4.4, 7.4, 11.2, 14.2]) doorway(m, at, 0, front, paint);
+  for (const b of [BLOCK.awake, BLOCK.drowsy]) m.box({ at: [b.x, h, BLOCK.z], size: [b.w, BLOCK.h, BLOCK.d], paint });
   const n = 9, tread = 0.42;
   for (let i = 0; i < n; i++) m.box({ at: [0, 0, front - 0.6 + tread * (n - i) - tread / 2], size: [2.8, (h * (i + 1)) / n, tread], paint });
 }
@@ -56,12 +57,15 @@ export function stair(m: Mason) {
 /** A watch hand with a hollow moon near its tip. When it lies down, that is its head. */
 export function needle(m: Mason) {
   const { long } = NEEDLE, head = 10.7, r = 1.2, thick = 0.72;
-  const s = new THREE.Shape(), neck = Math.asin(0.3 / r), tail = -2.4;
+  const s = new THREE.Shape(), neck = Math.asin(0.3 / r), tail = -1.7;
   s.moveTo(tail, -0.52).lineTo(0, -0.88).lineTo(head - Math.cos(neck) * r, -0.3).absarc(head, 0, r, Math.PI + neck, -0.26, false);
   s.lineTo(long, -0.05).lineTo(long, 0.05).absarc(head, 0, r, 0.26, Math.PI - neck, false).lineTo(0, 0.88).lineTo(tail, 0.52).absarc(tail, 0, 0.52, Math.PI / 2, Math.PI * 1.5, false);
   s.holes.push(new THREE.Path().absarc(head + 0.24, 0, 0.74, 0, Math.PI * 2, true));
   m.slab({ at: [0, 0, 0], shape: s, depth: thick, curve: 40, middle: true, paint: "bone" });
-  m.add(new THREE.CylinderGeometry(1.15, 1.15, thick + 0.3, 40).rotateX(Math.PI / 2), "bone");
+  // The pivot it turns on: a round plate with a brass pin through it.
+  m.add(new THREE.CylinderGeometry(1.5, 1.5, thick + 0.3, 48).rotateX(Math.PI / 2), "bone");
+  m.add(new THREE.CylinderGeometry(0.92, 0.92, thick + 0.36, 40).rotateX(Math.PI / 2), "ink");
+  m.add(new THREE.CylinderGeometry(0.62, 0.62, thick + 1.1, 36).rotateX(Math.PI / 2), "marigold");
 }
 
 /** The drum the marble beats: a skin with a dark patch in the middle, like a tabla. */

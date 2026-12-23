@@ -13,7 +13,7 @@ import { CASTS } from "@/engine/toon";
 import { sink } from "@/engine/track";
 import { world } from "@/engine/world";
 import { heart, live, risen } from "./heart";
-import { BASE, DIAL, DRUM, JOURNEY, NEEDLE, OUT, PANES, REST } from "./plan";
+import { DIAL, DRUM, JOURNEY, NEEDLE, OUT, PANES, PILLOW } from "./plan";
 import { LINE, RIGHT } from "./pulse.mjs";
 import { base, bell, dial, drum, needle, pillow, stair, wayIn, wayOut } from "./stones";
 import station from "./station";
@@ -52,7 +52,7 @@ export default function Scene({ layout }: StationProps) {
     if (apron.current) apron.current.scale.x = Math.max(1e-3, 1 - smooth(0.93, 1, u));
     if (hand.current) hand.current.rotation.z = NEEDLE.sag + risen(u);
     if (skin.current) skin.current.position.y = DRUM.at[1] + beats.reduce((y, b) => y + sink(now - b, 0.42), 0) + sink(heart.since, 0.16);
-    if (soft.current) { const k = 1 + sink(now - marks.lies * seconds, 0.5) * 0.5; soft.current.scale.y = k; soft.current.position.y = BASE.h * (1 - k); }
+    if (soft.current) { const k = 1 + sink(now - marks.lies * seconds, 0.5) * 0.5; soft.current.scale.y = k; soft.current.position.y = PILLOW.at[1] * (1 - k); }
   }, 5);
   return (
     <>

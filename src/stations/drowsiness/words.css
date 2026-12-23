@@ -40,13 +40,24 @@
 .now ol { padding: 0; list-style: none; }
 .now li + li { margin-top: .5em; }
 
+/* Without the 3D: the same two words laid over the still picture, which covers the screen from its middle.
+   --u is one unit of the world on it: 70 across the wide picture (16 by 10), 39.6 across the tall one (390 by 844). */
+.stands-in { display: none; position: absolute; inset: 0; pointer-events: none; --u: max(100vw / 70, 100svh / 43.75); }
+html[data-world="off"] .stands-in { display: block; }
+.stands-in > div { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.stands-in span { position: absolute; left: calc(50% + var(--x) * var(--u)); top: calc(50% + var(--y) * var(--u)); transform: translate(-50%, -50%) matrix(.906, .124, 0, .956, 0, 0); color: var(--bone); font-size: max(17px, calc(var(--u) * 1.5)); font-weight: 800; line-height: 1; }
+html[data-world="off"] .drawn { display: none; }
+@media (max-aspect-ratio: 4/5) { .stands-in { --u: max(100vw / 39.6, 100svh / 85.7); } .stands-in span { left: calc(50% + var(--tx) * var(--u)); top: calc(50% + var(--ty) * var(--u)); } }
+
 /* Words on the stone lie in the plane of its wall. */
-.sign { color: var(--bone); font-size: max(17px, calc(var(--unit) * 1.7px)); font-weight: 800; line-height: 1; white-space: nowrap; }
+.sign { color: var(--bone); font-size: max(17px, calc(var(--unit) * 1.5px)); font-weight: 800; line-height: 1; white-space: nowrap; }
 .sign > div { max-width: none; transform: matrix(.906, .124, 0, .956, 0, 0); }
 
 html[data-world="off"] .pulse output { position: absolute; left: 0; top: calc(var(--sky) + 6.4svh); width: auto; height: auto; overflow: visible; clip-path: none; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .pulse output { left: 0; top: calc(var(--sky) + 6.4svh); width: auto; height: auto; overflow: visible; clip-path: none; font-weight: 700; } }
 
+/* Small laptops and tablets on their side: the sentence takes three lines. */
+@media (max-width: 1180px) and (min-aspect-ratio: 4/5) { .ask .drowsy-words > p { line-height: 1.28; } .pulse label { top: calc(var(--first) + 12svh); } }
 /* A phone on its side has room for the control and the short version. The rest is on the plain page. */
 @media (max-height: 520px) and (min-aspect-ratio: 4/5) {
   .drowsy-words { font-size: 16px; line-height: 1.25; }
@@ -76,6 +87,9 @@ html[data-world="off"] .pulse output { position: absolute; left: 0; top: calc(va
   .now h2 { font-size: min(9.6vw, 5svh); font-stretch: 90%; }
   :is(.count, .now) .drowsy-words > * + * { margin-top: .6em; }
   .claim .drowsy-words { bottom: 24svh; }
+  /* The next words come sooner, so nobody scrolls over empty ground. */
+  .beat.drowsy + .beat.drowsy { margin-top: -34svh; }
+  .pulse input:focus-visible { outline-offset: -3px; }
   .drawn { left: max(16px, 5vw); right: 16px; top: 57.5svh; font-size: 17px; }
 }
 @media (max-aspect-ratio: 4/5) {

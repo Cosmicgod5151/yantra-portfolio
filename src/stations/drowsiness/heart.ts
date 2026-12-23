@@ -43,7 +43,7 @@ export function give(v: number) {
   if (v === pulse.value) return;
   pause();
   pulse.set(v);
-  needle.try(lerp(0.2, 1.47, v ** 0.8), 1.25 + 0.3 * v);
+  needle.try(lerp(0.72, 1.47, v), 1.25 + 0.3 * v);
   if (!left) { phase = 0; knock(true); }
   left = Math.round(lerp(4, 9, v));
   world.stir(0.2);

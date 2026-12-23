@@ -31,7 +31,7 @@ export default function Words() {
         {YEARS.map((y) => <Pin key={y.year} station="skills" at={{ wide: onScale(y.at, SCALE.gutter + 1.3, 0.9), tall: onScale(Math.max(-0.62, Math.min(0.62, y.at)), 41.5) }} during={YEAR} className="year" data-real="content/certificates.json">{y.year}</Pin>)}
       </div>
       <Beat from={TURNING[0]} to={TURNING[1]} hold={1.6} className="skills rings">
-        <div className="skills-words slab"><TurnText /><Turn rings={SKILLS} projects={PROJECTS} /><Plain /></div>
+        <div className="skills-words slab"><TurnText /><Turn rings={SKILLS} projects={PROJECTS} /></div>
       </Beat>
       <Beat from={m.first} to={m.last} hold={2.4} className="skills year-scale">
         <div className="skills-words" data-quiet>
@@ -41,20 +41,26 @@ export default function Words() {
         </div>
       </Beat>
       <Marks list={COURSES} places={PLACES} during={YEAR} />
+      <Plain />
     </>
   );
 }
 
-/** Without the 3D: every skill, and the projects that used it. */
+/** Without the 3D: both controls still work, and below them stands everything at once. */
 function Plain() {
   return (
-    <dl className="skills-plain">
-      {SKILLS.map((r) => (
-        <div key={r.name}>
-          <dt>{r.name}</dt>
-          <dd><ul>{r.skills.map((s) => <li key={s.name}>{s.name}{s.used.length > 0 && <>: {s.used.map((p, i) => <span key={p}>{i > 0 && ", "}<GoTo slug={PROJECTS[p].slug}>{PROJECTS[p].title}</GoTo></span>)}</>}</li>)}</ul></dd>
-        </div>
-      ))}
-    </dl>
+    <div className="skills-plain">
+      <h3>What I work with, and which project used it</h3>
+      <dl>
+        {SKILLS.map((r) => (
+          <div key={r.name}>
+            <dt>{r.name}</dt>
+            <dd><ul>{r.skills.map((s) => <li key={s.name}>{s.name}{s.used.length > 0 && <>: {s.used.map((p, i) => <span key={p}>{i > 0 && ", "}<GoTo slug={PROJECTS[p].slug}>{PROJECTS[p].title}</GoTo></span>)}</>}</li>)}</ul></dd>
+          </div>
+        ))}
+      </dl>
+      <h3>Courses</h3>
+      <ol data-real="content/certificates.json">{COURSES.map((c) => <li key={c.verify}><a href={c.verify} target="_blank" rel="noreferrer">{c.name}</a>, {c.issuer}, {c.month}</li>)}</ol>
+    </div>
   );
 }

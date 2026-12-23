@@ -1,5 +1,5 @@
 "use client";
-// The courses as links. In the 3D world each lies on its tablet; without it they are a plain list.
+// The courses as links. Each lies on its tablet in the 3D world.
 import { useEffect, useRef } from "react";
 import type { V3 } from "@/engine/contract";
 import { hotspots, type Spot } from "@/engine/hotspots";

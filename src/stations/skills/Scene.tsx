@@ -79,7 +79,7 @@ const size = (i: number, layout: Layout) => (COURSES[i].featured ? [2.5, 4.3, 0.
 const turn = new THREE.Euler(), up = new THREE.Vector3();
 /** Where tablet i lies: it leans towards us, and lifts a little when the shadow reaches it. */
 function lay(i: number, layout: Layout, above: number, out: { position: THREE.Vector3; rotation: THREE.Euler }) {
-  const c = COURSES[i], [, long, thick] = size(i, layout), u = along(), { at, own } = reading(u), near = own * clamp(1 - Math.abs(at - c.at) / 0.075), lift = 0.75 * smooth(0, 1, near) + (held.value === i ? 0.35 : 0);
+  const c = COURSES[i], [, long, thick] = size(i, layout), u = along(), { at, own } = reading(u), near = own * clamp(1 - Math.abs(at - c.at) / 0.075), lift = 0.6 * smooth(0, 1, near);
   turn.set(TABLET.lean, yaw + c.at, 0, "YXZ");
   up.set(0, 1, 0).applyEuler(turn);
   const y = lerp(SCALE.high, SCALE.low, (TABLET.r - SCALE.inner) / (SCALE.outer - SCALE.inner)) + (long / 2) * Math.sin(TABLET.lean - slope);

@@ -20,7 +20,7 @@ export function Turn({ rings, projects }: { rings: Ring[]; projects: Project[] }
   const now = useSignal(hand, 0), at = [useSignal(picks[0], 0), useSignal(picks[1], 0), useSignal(picks[2], 0)], id = useId();
   const { name, skills } = rings[now], n = skills.length, i = at[now], skill = skills[i];
   return (
-    <div className="turn needs-3d">
+    <div className="turn">
       <fieldset className="turn-rings">
         <legend>Ring</legend>
         {rings.map((r, k) => (
@@ -30,7 +30,7 @@ export function Turn({ rings, projects }: { rings: Ring[]; projects: Project[] }
       <div className="turn-row">
         <button type="button" aria-label="Turn back" onClick={() => turnTo(now, i - 1, n)}><Arrow back /></button>
         <div className="turn-way">
-          <div className="turn-marks" aria-hidden="true">{skills.map((s, k) => <i key={s.name} className={s.used.length ? "used" : ""} style={{ left: `${n > 1 ? (k / (n - 1)) * 100 : 50}%` }} />)}</div>
+          <div className="turn-marks" aria-hidden="true">{skills.map((s, k) => <i key={s.name} className={`${s.used.length ? "used" : ""} ${k === i ? "at" : ""}`} style={{ left: `${n > 1 ? (k / (n - 1)) * 100 : 50}%` }} />)}</div>
           <input id={id} name="skill" type="range" min={0} max={n - 1} step={1} value={i} aria-label={`Turn the ring: ${name}`} aria-valuetext={skill.name} onChange={(e) => turnTo(now, Number(e.target.value), n)} />
         </div>
         <button type="button" aria-label="Turn on" onClick={() => turnTo(now, i + 1, n)}><Arrow /></button>

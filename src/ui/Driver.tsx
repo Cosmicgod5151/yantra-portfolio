@@ -16,36 +16,40 @@ let ys: number[] = [0, 1], ps: number[] = [0, 1];
 const progressAt = (y: number) => { const i = Math.min(find(ys, y), ys.length - 2); return clamp(lerp(ps[i], ps[i + 1], clamp((y - ys[i]) / (ys[i + 1] - ys[i] || 1)))); };
 export const scrollFor = (p: number) => { const i = Math.min(find(ps, p), ps.length - 2); return lerp(ys[i], ys[i + 1], clamp((p - ps[i]) / (ps[i + 1] - ps[i] || 1e-9))); };
 
-/** Every block of words, with the scroll positions between which it stands still. */
-let beats: { el: HTMLElement; from: number; to: number; state: string }[] = [];
+/** Every block of words: where it stands still, how much of it is lit, and whether it is on its way out. */
+let beats: { el: HTMLElement; from: number; to: number; lit: number; leaving: boolean; state: string }[] = [];
+const SWEEP = 0.6;
 
 /**
  * Words never slide across the picture. They stand still while a slanted edge of light crosses the
  * screen and brings them in; later a shadow with the same edge takes them away, left to right, the way
- * it would on a sundial.
+ * it would on a sundial. Once started, a sweep always finishes, so no word is ever left cut in half.
  */
-function light(y: number) {
-  const sweep = Math.max(1, innerHeight * 0.4);
+function light(y: number, dt: number, band: HTMLElement | null) {
+  const early = innerHeight * 0.15;
+  let changed = false, sweep = "";
   for (const b of beats) {
-    const before = b.from - y, after = y - b.to;
-    let state = "out", clip = "polygon(0 0, 0 0, 0 0)", move = "none";
-    if (before <= 0.5 && after <= 0.5) { state = "in"; clip = "none"; }
-    else if (before > 0 && before < sweep) {
-      const edge = (1 - before / sweep) * 122;
-      state = "in"; move = `0 ${(-before).toFixed(1)}px`;
-      clip = `polygon(0 0, ${edge.toFixed(2)}% 0, ${(edge - 22).toFixed(2)}% 100%, 0 100%)`;
-    } else if (after > 0 && after < sweep) {
-      const edge = (after / sweep) * 122;
-      state = "in"; move = `0 ${after.toFixed(1)}px`;
-      clip = `polygon(${edge.toFixed(2)}% 0, 130% 0, 130% 100%, ${(edge - 22).toFixed(2)}% 100%)`;
-    }
-    b.el.style.clipPath = clip;
-    b.el.style.translate = move;
-    if (b.state !== state) b.el.dataset.light = b.state = state;
+    const goal = y > b.from - early && y < b.to + early ? 1 : 0;
+    if (b.lit === 0 || b.lit === 1) b.leaving = y > (b.from + b.to) / 2;
+    b.lit = dt ? clamp(b.lit + Math.sign(goal - b.lit) * (dt / SWEEP)) : goal;
+    const e = (b.leaving ? 1 - b.lit : b.lit) * 122, moving = b.lit > 0 && b.lit < 1, state = b.lit ? "in" : "out";
+    const clip = b.lit === 1 ? "none" : !b.lit ? "polygon(0 0, 0 0, 0 0)" : b.leaving ? `polygon(${e - 22}% 0, 130% 0, 130% 100%, ${e}% 100%)` : `polygon(0 0, ${e - 22}% 0, ${e}% 100%, 0 100%)`;
+    const move = !b.lit ? "none" : y < b.from ? `0 ${(y - b.from).toFixed(1)}px` : y > b.to ? `0 ${(y - b.to).toFixed(1)}px` : "none";
+    if (b.el.style.clipPath !== clip) b.el.style.clipPath = clip;
+    if (b.el.style.translate !== move) b.el.style.translate = move;
+    if (moving) sweep = `${b.leaving ? "shade" : "shine"}|polygon(${e - 36}% 0, ${e - 22}% 0, ${e}% 100%, ${e - 14}% 100%)`;
+    if (b.state !== state) { b.el.dataset.light = b.state = state; changed = true; }
   }
+  if (band) {
+    const [kind, clip] = sweep.split("|");
+    if (band.dataset.kind !== (kind || "off")) band.dataset.kind = kind || "off";
+    if (clip) band.style.clipPath = clip;
+  }
+  return changed;
 }
 
 function measure(stops: Stop[]) {
+  const old = beats;
   beats = [];
   const pairs: [number, number][] = [[0, 0]], top = (el: Element) => el.getBoundingClientRect().top + scrollY;
   const end = document.documentElement.scrollHeight - innerHeight;
@@ -55,7 +59,8 @@ function measure(stops: Stop[]) {
     if (i) pairs.push([top(section) - innerHeight / 2, s.start]);
     section.querySelectorAll<HTMLElement>("[data-from]").forEach((beat) => {
       const stay = beat.firstElementChild as HTMLElement, y = top(beat), end = y + Math.max(1, beat.offsetHeight - stay.offsetHeight);
-      beats.push({ el: stay, from: y, to: end, state: "" });
+      const was = old.find((x) => x.el === stay);
+      beats.push({ el: stay, from: y, to: end, lit: was?.lit ?? 0, leaving: was?.leaving ?? false, state: was?.state ?? "" });
       pairs.push([y, lerp(s.start, s.end, Number(beat.dataset.from))], [end, lerp(s.start, s.end, Number(beat.dataset.to))]);
     });
   });
@@ -84,7 +89,7 @@ export function hasWebGL() {
 
 export function Driver({ stops }: { stops: Stop[] }) {
   const [Stage, setStage] = useState<ComponentType<{ onFail: () => void }> | null>(null);
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null), band = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const query = new URLSearchParams(location.search), root = document.documentElement;
@@ -103,7 +108,6 @@ export function Driver({ stops }: { stops: Stop[] }) {
       if (String(boxes) !== String(world.quiet)) { world.quiet = boxes; world.touch(); }
     };
     const read = () => {
-      light(scrollY);
       hush();
       if (held !== null) return;
       const p = progressAt(scrollY);
@@ -117,7 +121,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
       box.current.style.opacity = "0";
       setTimeout(() => { world.seek(stillAt); if (box.current) box.current.style.opacity = "1"; }, 200);
     };
-    const fit = () => { measure(stops); lenis?.resize(); read(); };
+    const fit = () => { measure(stops); lenis?.resize(); light(scrollY, 0, band.current); read(); };
     const seek = (p: number) => {
       held = p;
       const y = scrollFor(p);
@@ -135,7 +139,13 @@ export function Driver({ stops }: { stops: Stop[] }) {
     };
 
     // A visitor who scrolls, swipes or uses the arrow keys takes the marble back.
-    const taken = (e: Event) => { if (running.value && !(e instanceof KeyboardEvent && !/^(Arrow|Page|Home|End| )/.test(e.key))) { pause(); held = null; } };
+    const taken = (e: Event) => {
+      if (!running.value) return;
+      // Other keys don't move the page, and Space on a button presses the button.
+      if (e instanceof KeyboardEvent && (!/^(Arrow|Page|Home|End| )/.test(e.key) || (e.key === " " && (e.target as Element).closest?.("button, a, input, select, textarea, summary")))) return;
+      pause();
+      held = null;
+    };
     for (const e of TAKES_OVER) addEventListener(e, taken, { passive: true });
 
     let frame = 0, last = performance.now(), wasRunning = false;
@@ -151,6 +161,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
       } else if (wasRunning) requestAnimationFrame(() => { held = null; });
       wasRunning = auto !== null;
       lenis?.raf(t);
+      if (light(scrollY, world.still || world.reduced ? 0 : dt, band.current)) hush();
       world.step(dt);
       sound.tick(dt);
       last = t;
@@ -191,6 +202,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
         if (gone) return;
         if (query.has("quality")) q.setQuality(query.get("quality") as "low"); else q.chooseQuality();
         setStage(() => m.default);
+        if (!world.still) setTimeout(sound.warm, 2500);
       }).catch(() => { root.dataset.world = "off"; });
       // The words and the picture must be on screen before the heavy work begins.
       const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(() => start(), { timeout: 1500 }) : setTimeout(start, 200));
@@ -214,7 +226,7 @@ export function Driver({ stops }: { stops: Stop[] }) {
     };
   }, [stops]);
 
-  return <div className="stage" ref={box} aria-hidden="true">{Stage && <Stage onFail={() => { document.documentElement.dataset.world = "off"; setStage(null); }} />}</div>;
+  return <><div className="sweep" ref={band} data-kind="off" aria-hidden="true" /><div className="stage" ref={box} aria-hidden="true">{Stage && <Stage onFail={() => { document.documentElement.dataset.world = "off"; setStage(null); }} />}</div></>;
 }
 
 /** The still picture for a place in the night: the middle of the block of words we are in. */

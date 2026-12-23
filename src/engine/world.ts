@@ -57,9 +57,9 @@ class World {
   /** Called once per frame, before anything reads the world. */
   step(dt: number) {
     const before = this.progress;
+    if (!this.still) this.clock += dt;
     if (this.still || this.reduced) this.progress = this.target;
     else {
-      this.clock += dt;
       this.progress = damp(before, this.target, 9, dt);
       if (Math.abs(this.progress - this.target) < 1e-6) this.progress = this.target;
     }

@@ -17,6 +17,11 @@ button, input, select { font: inherit; color: inherit; }
 
 .stage { position: fixed; inset: 0; z-index: 0; transition: opacity 200ms linear; }
 .stage canvas { display: block; }
+/* The band of light or shadow that brings words in or takes them away. */
+.sweep { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.sweep[data-kind="off"] { display: none; }
+.sweep[data-kind="shade"] { background: var(--rim); opacity: .42; }
+.sweep[data-kind="shine"] { background: var(--bone); opacity: .2; }
 main { position: relative; z-index: 1; }
 main > section { position: relative; }
 
